@@ -139,7 +139,7 @@ function schemaErrors(schema, data, file) {
 /** The places where a schema offers a choice of fields. */
 function oneOfOptions(path) {
   if (/\/(rule|when|not|all\/\d+|any\/\d+)$/.test(path)) return 'all, any, not, fact with op, points with op';
-  return /^\/levers\//.test(path) ? 'set, add' : 'input, inputs';
+  return /^\/levers\//.test(path) ? 'set, add, raise_to' : 'input, inputs';
 }
 
 const flatten = (factors) => factors.flatMap((f) => [f, ...flatten(f.factors ?? [])]);

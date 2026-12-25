@@ -18,7 +18,7 @@
  *   points: Record<string, PointsResult>,
  *   competitiveness: null | { grid: string, score: number, missing: string[],
  *     draws: Array<{ date: string, category: string, condition: string|null, cutoff: number,
- *       margin: number, source: string }> }
+ *       margin: number, older_scoring: boolean, source: string }> }
  * }} RouteResult
  */
 
@@ -36,7 +36,7 @@ const inEffect = ({ effective_from: from, effective_until: until }, asOf) =>
 function compareWithDraws({ route, shared }, points, asOf) {
   const { grid, program, draws: file } = route.competitiveness ?? {};
   if (!shared[file]) return null;
-  const { categories, draws: all } = shared[file];
+  const { categories, draws: all, scoring_changed: changed } = shared[file];
 
   const score = points[grid].total;
   const seen = {};
@@ -50,7 +50,7 @@ function compareWithDraws({ route, shared }, points, asOf) {
     })
     .map(({ date, category, cutoff, source }) => {
       const { label, condition = null } = categories[category];
-      return { date, category: label, condition, cutoff, margin: score - cutoff, source };
+      return { date, category: label, condition, cutoff, margin: score - cutoff, older_scoring: date < (changed?.date ?? ''), source };
     });
   return { grid, score, missing: [...new Set(points[grid].lines.flatMap((l) => l.missing))], draws };
 }

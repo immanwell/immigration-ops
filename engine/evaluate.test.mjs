@@ -140,6 +140,10 @@ test('the score is set against the three newest draws of each category the route
     ['2026-10-01', 'General', 63, 0], ['2026-09-01', 'General', 60, 3]]);
   assert.equal(competitiveness.draws[0].source, 'draws-src');
   assert.deepEqual(competitiveness.draws.slice(0, 2).map((d) => d.condition), [null, 'A trade']);
+  assert.ok(competitiveness.draws.every((d) => d.older_scoring === false));
+  const changed = { draws: { ...shared.draws, scoring_changed: { date: '2026-10-15', source: 'draws-src' } } };
+  assert.deepEqual(evaluateRoute({ ...drawn, shared: changed }, profile, dates).competitiveness.draws.map((d) => d.older_scoring),
+    [false, false, true, true]);
 
   const { languages, ...rest } = profile;
   assert.deepEqual(evaluateRoute(drawn, rest, dates).competitiveness.missing, ['zz.language.level']);

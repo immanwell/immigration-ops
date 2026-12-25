@@ -21,9 +21,16 @@ function compare(before, after) {
   };
 }
 
+const changesNothing = ({ eligibility, points }) =>
+  eligibility.before === eligibility.after && Object.values(points).every(({ delta }) => delta === 0);
+
 /** The facts a lever changes, or null when it needs a number the profile does not have. */
-function changesOf({ set, add }, facts) {
+function changesOf({ set, add, raise_to: floors }, facts) {
   if (set) return set;
+  if (floors) {
+    return Object.fromEntries(Object.entries(floors).map(([path, value]) =>
+      [path, Math.max(value, getFact(facts, path).value ?? value)]));
+  }
   const paths = Object.keys(add);
   if (paths.some((path) => typeof getFact(facts, path).value !== 'number')) return null;
   return Object.fromEntries(paths.map((path) => [path, getFact(facts, path).value + add[path]]));
@@ -50,8 +57,8 @@ function without(profile, keys) {
  * @param {object} profile
  * @param {{ asOf: string, today?: string }} opts
  * @returns {LeverResult[]} the route's levers, then one `without:<path>` per uncertain entry.
- *   A lever the person has already reached or passed is left out, and so is an uncertain entry
- *   that makes no difference.
+ *   A lever the person has already reached or passed is left out, and so is anything that makes
+ *   no difference.
  */
 export function runLevers(pack, profile, opts) {
   const before = evaluateRoute(pack, profile, opts);
@@ -66,15 +73,14 @@ export function runLevers(pack, profile, opts) {
     const effect = compare(before, evaluateRoute(pack, profile, { ...opts, overrides: changes }));
     // Losing points means the person is already past this step.
     if (Object.values(effect.points).some(({ delta }) => delta < 0)) continue;
+    if (changesNothing(effect)) continue;
     results.push({ id: lever.id, label: lever.label, ...effect });
   }
 
   for (const { keys, state } of uncertainEntries(profile)) {
     const path = keys.join('/');
     const effect = compare(before, evaluateRoute(pack, without(profile, keys), opts));
-    const same = effect.eligibility.before === effect.eligibility.after
-      && Object.values(effect.points).every(({ delta }) => delta === 0);
-    if (same) continue;
+    if (changesNothing(effect)) continue;
     results.push({ id: `without:${path}`, label: `Without this ${state} entry: ${path}`, ...effect });
   }
   return results;

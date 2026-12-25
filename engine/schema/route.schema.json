@@ -89,6 +89,12 @@
           "label": { "$ref": "#/$defs/text" },
           "when": { "description": "Show the lever only to people this is met for.", "$ref": "#/$defs/rule" },
           "set": { "description": "Fact paths and the values to try.", "type": "object", "minProperties": 1 },
+          "raise_to": {
+            "description": "Fact paths and the least each number becomes. A higher one stays.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "number" }
+          },
           "add": {
             "description": "Fact paths and how much to add to the person's own number.",
             "type": "object",
@@ -96,7 +102,7 @@
             "additionalProperties": { "type": "number" }
           }
         },
-        "oneOf": [{ "required": ["set"] }, { "required": ["add"] }]
+        "oneOf": [{ "required": ["set"] }, { "required": ["add"] }, { "required": ["raise_to"] }]
       }
     },
     "documents": {

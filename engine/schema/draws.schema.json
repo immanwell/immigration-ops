@@ -22,6 +22,13 @@
     "sources": {
       "$ref": "route#/properties/sources"
     },
+    "scoring_changed": {
+      "description": "Draws before this date used an earlier way of working out the score.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "source"],
+      "properties": { "date": { "$ref": "route#/$defs/date" }, "source": { "$ref": "route#/$defs/slug" } }
+    },
     "categories": {
       "type": "object",
       "additionalProperties": {
