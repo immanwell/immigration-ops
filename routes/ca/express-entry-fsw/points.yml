@@ -8,7 +8,7 @@
 # `two-or-more` is two or more credentials with at least one of three years.
 grids:
   fsw-grid:
-    label: Federal Skilled Worker selection factors
+    label: Selection factors
     max: 100
     factors:
       - id: language
@@ -166,7 +166,7 @@ grids:
             source: skilled-workers
 
   crs:
-    label: Comprehensive Ranking System
+    label: Ranking score (CRS)
     max: 1270
     factors:
       - id: core

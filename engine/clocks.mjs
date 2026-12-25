@@ -3,8 +3,9 @@
  * completed, a rule starting or ending.
  *
  * @typedef {import('./rules.mjs').Status} Status
+ * `facts` are the ones that caused the change, and `notes` the reasons they give for it.
  * @typedef {{ as_of: string, reason: 'birthday'|'rule-date'|'profile', facts: string[],
- *   eligibility: Status, points: Record<string, { total: number, delta: number }> }} ClockResult
+ *   notes: string[], eligibility: Status, points: Record<string, { total: number, delta: number }> }} ClockResult
  */
 
 import { evaluateRoute, resolveFacts } from './evaluate.mjs';
@@ -65,7 +66,10 @@ export function runClocks(pack, profile, { asOf, today, months = 24 }) {
     }
 
     const next = resultOn(changed);
-    const facts = changedFacts(...[changed - 1, changed].map((at) => resolveFacts(pack, profile, toIso(at))));
+    const [factsBefore, factsAfter] = [changed - 1, changed].map((at) => resolveFacts(pack, profile, toIso(at)));
+    // Years of work grow every day. A fact is a cause only if putting it back changes the outcome.
+    const facts = changedFacts(factsBefore, factsAfter).filter((path) => outcome(evaluateRoute(pack, profile, {
+      asOf: toIso(changed), today, overrides: { [path]: factsBefore.get(path)?.value } })) !== outcome(next));
     let reason = 'profile';
     if (facts.includes('person.age')) reason = 'birthday';
     else if (rulesInForce(resultOn(changed - 1)) !== rulesInForce(next)) reason = 'rule-date';
@@ -74,6 +78,7 @@ export function runClocks(pack, profile, { asOf, today, months = 24 }) {
       as_of: toIso(changed),
       reason,
       facts,
+      notes: [...new Set(facts.map((path) => factsAfter.get(path)?.reason).filter(Boolean))],
       eligibility: next.eligibility.status,
       points: Object.fromEntries(Object.entries(next.points).map(([id, { total }]) =>
         [id, { total, delta: total - current.points[id].total }])),

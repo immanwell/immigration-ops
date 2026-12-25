@@ -1,0 +1,56 @@
+# Amara is invented. This profile and the report beside it show what the tool produces.
+person:
+  name: Amara
+  date_of_birth: 1993-09-14
+  citizenships: [GH]
+  residence: GH
+  marital_status: single
+  partner_accompanying: false
+  family_size: 1
+  authorised_to_work_in: []
+
+education:
+  - { level: bachelor, completed: 2016-07-15, country: GH, credential_assessment: 2026-08-20 }
+
+languages:
+  - test: ielts-general
+    date: 2026-09-05
+    first_official_language: true
+    scores: { listening: 8, reading: 7, writing: 6.5, speaking: 7.5 }
+  - test: tef-canada
+    state: planned
+    date: null
+    score_column: ancien-score
+    scores: { listening: 249, reading: 207, writing: 310, speaking: 310 }
+
+experience:
+  - title: Registered nurse, district hospital
+    start: 2019-03-01
+    end: null
+    hours_per_week: 40
+    country: GH
+    occupation: { CA: "31301" }
+    self_employed: false
+    during_full_time_study: false
+    paid: true
+  - title: Home care, own practice
+    start: 2017-06-01
+    end: 2018-12-31
+    hours_per_week: 30
+    country: GH
+    occupation: { CA: "31301" }
+    self_employed: true
+    during_full_time_study: false
+    paid: true
+
+funds: { amount: 190000, currency: GHS }
+
+nominations: []
+job_offers: []
+certificates: []
+family: []
+
+preferences:
+  countries: [CA]
+  home_currency: GHS
+  fx: { CAD: 10 } # invented

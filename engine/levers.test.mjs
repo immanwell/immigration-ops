@@ -66,7 +66,7 @@ test('raising to a level never lowers one that is already higher', () => {
 
 test('a planned entry shows what happens without it', () => {
   const l = lever('without:languages/0', withLevel(9, { state: 'planned' }));
-  assert.equal(l.label, 'Without this planned entry: languages/0');
+  assert.equal(l.label, 'Without this planned entry: toy-test');
   assert.deepEqual(l.eligibility, { before: 'met', after: 'unknown' });
   assert.deepEqual(l.points['toy-grid'], { before: 63, after: 33, delta: -30 });
 });

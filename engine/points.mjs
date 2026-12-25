@@ -121,7 +121,8 @@ const KINDS = {
     const points = Math.min(cap, join(lines.map((l) => l.points)));
     return {
       points,
-      max: Math.min(cap, join(lines.map((l) => l.max))),
+      // Factors that do not apply have no line, so their sum can fall short of the official limit.
+      max: factor.cap ?? join(lines.map((l) => l.max)),
       assumed,
       missing: points === cap ? [] : unique(lines.flatMap((l) => l.missing)),
       children: lines,

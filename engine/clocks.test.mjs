@@ -19,7 +19,7 @@ const level = (overall) => [{ ...profile.languages[0], scores: { overall } }];
 test('a birthday that costs points is found on the day', () => {
   // 35 until 10 April 2027, then the lower age band.
   assert.deepEqual(runClocks(pack, { ...profile, person: person('1991-04-10') }, dates), [
-    { as_of: '2027-04-10', reason: 'birthday', facts: ['person.age'], eligibility: 'met',
+    { as_of: '2027-04-10', reason: 'birthday', facts: ['person.age'], notes: [], eligibility: 'met',
       points: { 'toy-grid': { total: 57, delta: -6 } } }]);
 });
 
@@ -32,7 +32,7 @@ test('a job still held reaches a band on the exact day', () => {
     experience: [{ start: '2024-06-01', hours_per_week: 40 }] };
   // Three full years are complete at the end of 31 May 2027.
   assert.deepEqual(runClocks(pack, p, dates), [
-    { as_of: '2027-05-31', reason: 'profile', facts: ['experience.years'], eligibility: 'met',
+    { as_of: '2027-05-31', reason: 'profile', facts: ['experience.years'], notes: [], eligibility: 'met',
       points: { 'toy-grid': { total: 59, delta: 5 } } }]);
 });
 
@@ -55,12 +55,22 @@ test('a test that expires is found, and the answer becomes unknown', () => {
     ['2028-01-16', 'profile', ['zz.language.level'], 'unknown']);
 });
 
+test('only the facts that caused a change are named, with their reasons', () => {
+  const [toyResolver] = pack.resolvers;
+  const expired = (facts) => new Map(facts).set('zz.language.level', { value: undefined, state: 'missing', reason: 'expired' });
+  const expiring = { ...pack, resolvers: [(facts, ctx) => (ctx.asOf > '2028-01-15' ? expired(facts) : toyResolver(facts, ctx))] };
+  // Still employed, so the years of work change every day, this one included.
+  const p = { ...profile, experience: [{ start: '2020-01-01', hours_per_week: 40 }] };
+  const [clock] = runClocks(expiring, p, dates);
+  assert.deepEqual([clock.as_of, clock.facts, clock.notes], ['2028-01-16', ['zz.language.level'], ['expired']]);
+});
+
 test('a rule that ends is found the day after its last day', () => {
   const route = structuredClone(pack.route);
   route.requirements[0].effective_until = '2027-03-31';
   route.requirements[1].rule.value = 10;
   assert.deepEqual(runClocks({ ...pack, route }, { ...profile, languages: level(6) }, dates), [
-    { as_of: '2027-04-01', reason: 'rule-date', facts: [], eligibility: 'met',
+    { as_of: '2027-04-01', reason: 'rule-date', facts: [], notes: [], eligibility: 'met',
       points: { 'toy-grid': { total: 33, delta: 0 } } }]);
 });
 
