@@ -41,6 +41,12 @@ test('a lever already reached or passed is left out', () => {
   assert.equal(lever('lower', profile, lower), undefined);
 });
 
+test('a lever can be shown only to the people it fits', () => {
+  const only = (value) => packWithLevers([{ ...pack.route.levers[1], when: { fact: 'education.highest_level', op: 'eq', value } }]);
+  assert.equal(lever('masters', profile, only('bachelor')).points['toy-grid'].delta, 2);
+  assert.equal(lever('masters', profile, only('doctorate')), undefined);
+});
+
 test('an add lever starts from the number the person has', () => {
   const oneUp = packWithLevers([{ id: 'one-up', label: 'One level higher', add: { 'zz.language.level': 1 } }]);
   assert.equal(lever('one-up', withLevel(8), oneUp).points['toy-grid'].delta, 4);

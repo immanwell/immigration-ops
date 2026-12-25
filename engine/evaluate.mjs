@@ -13,10 +13,12 @@
  *   pack: { verified: string, review_by: string, overdue: boolean },
  *   availability: { status: 'active'|'pilot'|'paused'|'closed', in_effect: boolean },
  *   eligibility: RuleResult & {
- *     requirements: Array<{ id: string, label: string, source: string } & RuleResult> },
+ *     requirements: Array<{ id: string, label: string, source: string } & RuleResult>,
+ *     not_checked: Array<{ id: string, label: string, source: string }> },
  *   points: Record<string, PointsResult>,
  *   competitiveness: null | { grid: string, score: number, missing: string[],
- *     draws: Array<{ date: string, category: string, cutoff: number, margin: number, source: string }> }
+ *     draws: Array<{ date: string, category: string, condition: string|null, cutoff: number,
+ *       margin: number, source: string }> }
  * }} RouteResult
  */
 
@@ -32,20 +34,24 @@ const inEffect = ({ effective_from: from, effective_until: until }, asOf) =>
 
 /** Sets the score against recent draws, newest first. `missing` means the score may still rise. */
 function compareWithDraws({ route, shared }, points, asOf) {
-  const { grid, draws: file } = route.competitiveness ?? {};
-  const all = shared[file]?.draws;
-  if (!all) return null;
+  const { grid, program, draws: file } = route.competitiveness ?? {};
+  if (!shared[file]) return null;
+  const { categories, draws: all } = shared[file];
 
   const score = points[grid].total;
   const seen = {};
   const draws = all
-    .filter(({ date }) => date <= asOf)
+    // A cut-off from a round the person could not have been invited in says nothing about them.
+    .filter(({ date, category }) => date <= asOf && categories[category].open_to.includes(program))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .filter(({ category }) => {
       seen[category] = (seen[category] ?? 0) + 1;
       return seen[category] <= DRAWS_PER_CATEGORY;
     })
-    .map(({ date, category, cutoff, source }) => ({ date, category, cutoff, margin: score - cutoff, source }));
+    .map(({ date, category, cutoff, source }) => {
+      const { label, condition = null } = categories[category];
+      return { date, category: label, condition, cutoff, margin: score - cutoff, source };
+    });
   return { grid, score, missing: [...new Set(points[grid].lines.flatMap((l) => l.missing))], draws };
 }
 
@@ -95,7 +101,7 @@ export function evaluateRoute(pack, profile, { asOf, today = new Date().toISOStr
     as_of: asOf,
     pack: { verified: route.verified, review_by: reviewBy, overdue: today > reviewBy },
     availability: { status: route.status, in_effect: inEffect(route, asOf) },
-    eligibility: { ...eligibility, requirements },
+    eligibility: { ...eligibility, requirements, not_checked: route.not_checked ?? [] },
     points,
     competitiveness: compareWithDraws(pack, points, asOf),
   };

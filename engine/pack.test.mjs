@@ -110,8 +110,21 @@ test('names that point at something else have to exist', () => {
   assert.match(onlyError('route', (r) => { r.points = []; }), /toy-grid/);
   assert.match(onlyError('route', (r) => { r.requirements[1].rule.points = 'gone'; }), /grid-min.*gone/);
   assert.match(onlyError('route', (r) => { r.requirements[1].id = 'lang-min'; }), /lang-min.*twice/);
-  const draws = { kind: 'draw-cutoffs', grid: 'toy-grid', draws: 'gone' };
+  const draws = { kind: 'draw-cutoffs', grid: 'toy-grid', draws: 'gone', program: 'toy' };
   assert.match(onlyError('route', (r) => { r.competitiveness = draws; }), /_shared\/gone\.yml/);
+});
+
+test('a draws file is checked with the route that uses it', () => {
+  const route = { ...pack.route, competitiveness: { kind: 'draw-cutoffs', grid: 'toy-grid', draws: 'draws', program: 'toy' } };
+  const src = { id: 's', url: 'https://www.gov.example/d', kind: 'official', checked: '2026-11-20' };
+  const errors = (change = {}) => validatePack({ ...pack, route, shared: { draws: {
+    verified: '2026-11-20', review_by: '2099-12-31', sources: [src],
+    categories: { general: { label: 'General', open_to: ['toy'], source: 's' } },
+    draws: [{ number: 1, date: '2026-11-01', category: 'general', cutoff: 50, source: 's' }], ...change } } });
+  assert.deepEqual(errors(), []);
+  assert.match(errors({ draws: [{ number: 7, date: '2026-11-01', category: 'gone', cutoff: 50, source: 's' }] }).join(), /draw 7.*gone/);
+  assert.match(errors({ draws: [{ number: 7, date: '2026-11-01', category: 'general', source: 's' }] }).join(), /draws\.yml.*cutoff/);
+  assert.match(errors({ categories: { general: { label: 'General', open_to: ['other'], source: 's' } } }).join(), /open to "toy"/);
 });
 
 test('a grid that would score someone wrongly is caught before anyone is scored', () => {

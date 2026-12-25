@@ -139,6 +139,7 @@
         "id": true, "label": true, "source": true, "when": true,
         "kind": { "const": "group" },
         "cap": { "type": "number", "exclusiveMinimum": 0 },
+        "take": { "description": "Add the factors up, which is the default, or count only the highest.", "enum": ["sum", "highest"] },
         "factors": { "$ref": "#/$defs/factors" }
       },
       "allOf": [{ "$ref": "#/$defs/common" }]

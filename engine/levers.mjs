@@ -11,6 +11,7 @@
 
 import { evaluateRoute, resolveFacts } from './evaluate.mjs';
 import { getFact } from './facts.mjs';
+import { evaluateRule } from './rules.mjs';
 
 function compare(before, after) {
   return {
@@ -58,6 +59,7 @@ export function runLevers(pack, profile, opts) {
   const results = [];
 
   for (const lever of pack.route.levers ?? []) {
+    if (lever.when && evaluateRule(lever.when, { facts }).status !== 'met') continue;
     const changes = changesOf(lever, facts);
     if (!changes) continue;
     if (Object.entries(changes).every(([path, value]) => getFact(facts, path).value === value)) continue;

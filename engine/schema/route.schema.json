@@ -56,13 +56,24 @@
         }
       }
     },
+    "not_checked": {
+      "description": "Conditions of the route the engine cannot check. Every result lists them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "source"],
+        "properties": { "id": { "$ref": "#/$defs/slug" }, "label": { "$ref": "#/$defs/text" }, "source": { "$ref": "#/$defs/slug" } }
+      }
+    },
     "points": { "description": "Grids from points.yml.", "type": "array", "items": { "$ref": "#/$defs/slug" } },
     "competitiveness": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "grid", "draws"],
+      "required": ["kind", "grid", "draws", "program"],
       "properties": {
         "kind": { "const": "draw-cutoffs" },
+        "program": { "description": "Only draws open to this program are compared.", "$ref": "#/$defs/slug" },
         "grid": { "$ref": "#/$defs/slug" },
         "draws": { "description": "A file in the country's _shared folder, without .yml.", "$ref": "#/$defs/slug" }
       }
@@ -76,6 +87,7 @@
         "properties": {
           "id": { "$ref": "#/$defs/slug" },
           "label": { "$ref": "#/$defs/text" },
+          "when": { "description": "Show the lever only to people this is met for.", "$ref": "#/$defs/rule" },
           "set": { "description": "Fact paths and the values to try.", "type": "object", "minProperties": 1 },
           "add": {
             "description": "Fact paths and how much to add to the person's own number.",
@@ -114,7 +126,7 @@
           "label": { "$ref": "#/$defs/text" },
           "amount": { "type": "number", "minimum": 0 },
           "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-          "per": { "enum": ["applicant", "family"] },
+          "per": { "enum": ["applicant", "partner", "child", "person", "family"] },
           "source": { "$ref": "#/$defs/slug" }
         }
       }
