@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "points",
+  "title": "routes/<country>/<route>/points.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["grids"],
+  "properties": {
+    "grids": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factors"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "max": { "type": "number", "exclusiveMinimum": 0 },
+          "factors": { "$ref": "#/$defs/factors" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "points": { "type": "number", "minimum": 0 },
+    "path": { "type": "string", "minLength": 1 },
+    "paths": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/path" } },
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "discriminator": { "propertyName": "kind" },
+        "oneOf": [
+          { "$ref": "#/$defs/bands" },
+          { "$ref": "#/$defs/lookup" },
+          { "$ref": "#/$defs/matrix" },
+          { "$ref": "#/$defs/group" }
+        ]
+      }
+    },
+    "common": {
+      "type": "object",
+      "required": ["id", "label", "source"],
+      "properties": {
+        "id": { "$ref": "route#/$defs/slug" },
+        "label": { "$ref": "route#/$defs/text" },
+        "source": { "$ref": "route#/$defs/slug" },
+        "when": { "$ref": "route#/$defs/rule" },
+        "default": { "$ref": "#/$defs/points" }
+      }
+    },
+    "band": {
+      "description": "From min up to and including max, or up to but not including below.",
+      "type": "object",
+      "properties": { "min": { "type": "number" }, "max": { "type": "number" }, "below": { "type": "number" } },
+      "not": { "required": ["max", "below"] }
+    },
+    "bands": {
+      "type": "object",
+      "required": ["kind", "bands"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "label": true, "source": true, "when": true, "default": true,
+        "kind": { "const": "bands" },
+        "input": { "$ref": "#/$defs/path" },
+        "inputs": { "$ref": "#/$defs/paths" },
+        "bands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["points"],
+            "additionalProperties": false,
+            "properties": { "min": true, "max": true, "below": true, "points": { "$ref": "#/$defs/points" } },
+            "allOf": [{ "$ref": "#/$defs/band" }]
+          }
+        }
+      },
+      "oneOf": [{ "required": ["input"] }, { "required": ["inputs"] }],
+      "allOf": [{ "$ref": "#/$defs/common" }]
+    },
+    "lookup": {
+      "type": "object",
+      "required": ["kind", "input", "map"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "label": true, "source": true, "when": true, "default": true,
+        "kind": { "const": "lookup" },
+        "input": { "$ref": "#/$defs/path" },
+        "map": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/points" } }
+      },
+      "allOf": [{ "$ref": "#/$defs/common" }]
+    },
+    "axis": {
+      "type": "object",
+      "required": ["bands"],
+      "additionalProperties": false,
+      "properties": {
+        "input": { "$ref": "#/$defs/path" },
+        "inputs": { "$ref": "#/$defs/paths" },
+        "bands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["key"],
+            "additionalProperties": false,
+            "properties": { "min": true, "max": true, "below": true, "key": { "type": "string", "minLength": 1 } },
+            "allOf": [{ "$ref": "#/$defs/band" }]
+          }
+        }
+      },
+      "oneOf": [{ "required": ["input"] }, { "required": ["inputs"] }]
+    },
+    "matrix": {
+      "type": "object",
+      "required": ["kind", "rows", "cols", "cells"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "label": true, "source": true, "when": true, "default": true,
+        "kind": { "const": "matrix" },
+        "rows": { "$ref": "#/$defs/axis" },
+        "cols": { "$ref": "#/$defs/axis" },
+        "cells": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/points" } }
+        }
+      },
+      "allOf": [{ "$ref": "#/$defs/common" }]
+    },
+    "group": {
+      "type": "object",
+      "required": ["kind", "factors"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "label": true, "source": true, "when": true,
+        "kind": { "const": "group" },
+        "cap": { "type": "number", "exclusiveMinimum": 0 },
+        "factors": { "$ref": "#/$defs/factors" }
+      },
+      "allOf": [{ "$ref": "#/$defs/common" }]
+    }
+  }
+}

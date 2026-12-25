@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fixture",
+  "title": "routes/<country>/<route>/fixtures/<name>.yml",
+  "description": "A fictional persona and the result worked out by hand from the official page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "as_of", "profile", "expect"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "as_of": { "type": "string", "format": "iso-date" },
+    "profile": { "type": "object" },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eligibility"],
+      "properties": {
+        "eligibility": { "$ref": "#/$defs/status" },
+        "points": { "type": "object", "additionalProperties": { "type": "number" } },
+        "requirements": { "type": "object", "additionalProperties": { "$ref": "#/$defs/status" } }
+      }
+    }
+  },
+  "$defs": { "status": { "enum": ["met", "not_met", "unknown"] } }
+}
