@@ -1,0 +1,26 @@
+# All six years are self-employed. The official pages count them on the selection grid, and do not
+# say whether they count for the minimum year or for the ranking score. So the answer is unknown.
+# Selection grid: language 24, two credentials = 22, six years = 15, age 30 = 12. Total 73.
+# Ranking score: age 105, two credentials 128, CLB 9 = 124. Core 357.
+#   Transferability: two credentials with CLB 9 = 50. Foreign work is left out, and could add 50.
+#   357 + 50 = 407.
+name: Unknown, all work is self-employed
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1996-04-04, partner_accompanying: false, family_size: 1, authorised_to_work_in: [] }
+  education:
+    - { level: bachelor, completed: 2017-06-30, country: ZZ, credential_assessment: 2026-01-10 }
+    - { level: post-secondary-1y, completed: 2018-06-30, country: ZZ, credential_assessment: 2026-01-10 }
+  languages:
+    - { test: ielts-general, date: 2026-03-03, first_official_language: true, scores: { speaking: 7, listening: 8, reading: 7, writing: 7 } }
+  experience:
+    - { start: 2019-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21234" }, self_employed: true, during_full_time_study: false, paid: true }
+  funds: { amount: 18000, currency: CAD }
+  nominations: []
+  job_offers: []
+  certificates: []
+  family: []
+expect:
+  eligibility: unknown
+  points: { fsw-grid: 73, crs: 407 }
+  requirements: { language: met, work-experience: unknown, education: met, selection-grid: met, settlement-funds: met }

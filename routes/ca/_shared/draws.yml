@@ -1,0 +1,130 @@
+# Rounds of invitations, newest first.
+#
+# Only some rounds are open to each program. `condition` is what a person needs on top of being in
+# the pool. It is a summary: the instructions for each round have the full text.
+#
+# Every round from 436 on is here, plus the latest for education occupations and the last two
+# general ones, which date from April 2024.
+verified: 2026-12-25
+review_by: 2027-01-25
+
+sources:
+  - id: rounds
+    title: "Express Entry: Rounds of invitations"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html
+    kind: official
+    checked: 2026-12-25
+  - id: rounds-data
+    title: "Data file behind the rounds of invitations page"
+    url: https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json
+    kind: official
+    checked: 2026-12-25
+  - id: categories
+    title: "Express Entry: Category-based selection"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html
+    kind: official
+    checked: 2026-12-25
+  - id: ranking-criteria
+    title: Comprehensive Ranking System criteria
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html
+    kind: official
+    checked: 2026-12-25
+
+# Scores were worked out differently before this date. Job offers and high-wage work now earn
+# points that nobody had in the earlier rounds.
+scoring_changed: { date: 2026-11-03, source: ranking-criteria }
+
+categories:
+  general:
+    label: "General, open to every program"
+    open_to: [fsw, cec, fst, pnp]
+    source: rounds
+  french:
+    label: "French-language proficiency"
+    open_to: [fsw, cec, fst]
+    condition: "NCLC 7 or higher in all four French abilities"
+    source: categories
+  stem:
+    label: "STEM occupations"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed STEM occupation in the past 3 years, in Canada or abroad"
+    source: categories
+  trades:
+    label: "Trades occupations"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed trade occupation in the past 3 years, in Canada or abroad"
+    source: categories
+  transport:
+    label: "Transport occupations"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed transport occupation in the past 3 years, in Canada or abroad"
+    source: categories
+  healthcare:
+    label: "Healthcare and social services occupations"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed healthcare or social services occupation in the past 3 years, in Canada or abroad"
+    source: categories
+  education:
+    label: "Education occupations"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed education occupation in the past 3 years, in Canada or abroad"
+    source: categories
+  physicians:
+    label: "Physicians with Canadian work experience"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed physician occupation in the past 3 years, in Canada"
+    source: categories
+  senior-managers:
+    label: "Senior managers with Canadian work experience"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed senior management occupation in the past 3 years, in Canada"
+    source: categories
+  researchers:
+    label: "Researchers with Canadian work experience"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in Canada in NOC 41200 in the past 3 years"
+    source: categories
+  military:
+    label: "Skilled military recruits"
+    open_to: [fsw, cec, fst]
+    condition: "A foreign skilled military applicant with an offer from the Canadian Armed Forces"
+    source: categories
+  cec:
+    label: "Canadian Experience Class"
+    open_to: [cec]
+    source: rounds
+  pnp:
+    label: "Provincial Nominee Program"
+    open_to: [pnp]
+    source: rounds
+
+draws:
+  - { number: 461, date: 2026-12-17, category: researchers, cutoff: 518, invited: 500, source: rounds-data }
+  - { number: 460, date: 2026-12-16, category: french, cutoff: 424, invited: 3000, source: rounds-data }
+  - { number: 459, date: 2026-12-14, category: military, cutoff: 367, invited: 2, source: rounds-data }
+  - { number: 458, date: 2026-12-09, category: cec, cutoff: 550, invited: 6000, source: rounds-data }
+  - { number: 457, date: 2026-12-07, category: pnp, cutoff: 688, invited: 717, source: rounds-data }
+  - { number: 456, date: 2026-11-26, category: stem, cutoff: 547, invited: 600, source: rounds-data }
+  - { number: 455, date: 2026-11-25, category: french, cutoff: 401, invited: 6000, source: rounds-data }
+  - { number: 454, date: 2026-11-23, category: pnp, cutoff: 673, invited: 1999, source: rounds-data }
+  - { number: 453, date: 2026-10-28, category: transport, cutoff: 477, invited: 150, source: rounds-data }
+  - { number: 452, date: 2026-10-27, category: french, cutoff: 407, invited: 5000, source: rounds-data }
+  - { number: 451, date: 2026-10-26, category: pnp, cutoff: 761, invited: 792, source: rounds-data }
+  - { number: 450, date: 2026-10-16, category: french, cutoff: 435, invited: 5000, source: rounds-data }
+  - { number: 449, date: 2026-10-15, category: cec, cutoff: 519, invited: 2500, source: rounds-data }
+  - { number: 448, date: 2026-10-13, category: pnp, cutoff: 772, invited: 752, source: rounds-data }
+  - { number: 447, date: 2026-10-01, category: trades, cutoff: 476, invited: 3500, source: rounds-data }
+  - { number: 446, date: 2026-09-29, category: cec, cutoff: 518, invited: 2000, source: rounds-data }
+  - { number: 445, date: 2026-09-28, category: pnp, cutoff: 725, invited: 733, source: rounds-data }
+  - { number: 444, date: 2026-09-16, category: senior-managers, cutoff: 389, invited: 250, source: rounds-data }
+  - { number: 443, date: 2026-09-15, category: cec, cutoff: 519, invited: 2000, source: rounds-data }
+  - { number: 442, date: 2026-09-14, category: pnp, cutoff: 734, invited: 576, source: rounds-data }
+  - { number: 441, date: 2026-09-04, category: healthcare, cutoff: 475, invited: 3500, source: rounds-data }
+  - { number: 440, date: 2026-09-03, category: physicians, cutoff: 198, invited: 229, source: rounds-data }
+  - { number: 439, date: 2026-09-01, category: cec, cutoff: 521, invited: 2000, source: rounds-data }
+  - { number: 438, date: 2026-08-31, category: pnp, cutoff: 697, invited: 562, source: rounds-data }
+  - { number: 437, date: 2026-08-19, category: french, cutoff: 382, invited: 5000, source: rounds-data }
+  - { number: 436, date: 2026-08-18, category: cec, cutoff: 523, invited: 1000, source: rounds-data }
+  - { number: 367, date: 2025-09-17, category: education, cutoff: 462, invited: 2500, source: rounds-data }
+  - { number: 294, date: 2024-04-23, category: general, cutoff: 529, invited: 2095, source: rounds-data }
+  - { number: 292, date: 2024-04-10, category: general, cutoff: 549, invited: 1280, source: rounds-data }

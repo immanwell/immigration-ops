@@ -19,7 +19,7 @@ const withFactors = (factors, path) =>
 
 /** Everything in a pack that states a value, with the source it cites. */
 function citations({ route, grids }) {
-  const inRoute = ['requirements', 'documents', 'fees', 'timeline'].flatMap((list) =>
+  const inRoute = ['requirements', 'not_checked', 'documents', 'fees', 'timeline'].flatMap((list) =>
     (route[list] ?? []).map(({ id, source }) => ({ where: `route.yml: ${list}/${id}`, source })));
   const inGrids = Object.entries(grids).flatMap(([id, grid]) => withFactors(grid.factors, `points.yml: ${id}`));
   return [...inRoute, ...inGrids];

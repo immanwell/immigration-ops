@@ -118,26 +118,41 @@ test('a closed route still evaluates and carries its status and dates', () => {
   assert.equal(later.availability.in_effect, false);
 });
 
-test('the score is set against the three newest draws of each category', () => {
-  const draw = (date, category, cutoff) => ({ date, category, cutoff, source: 'draws-src' });
-  const shared = { draws: { draws: [
-    draw('2026-08-01', 'general', 50), draw('2026-11-01', 'general', 65), draw('2026-09-01', 'general', 60),
-    draw('2026-10-01', 'general', 63), draw('2026-10-15', 'trades', 40), draw('2026-12-20', 'general', 10)] } };
+test('the score is set against the three newest draws of each category the route can enter', () => {
+  const draw = (date, category, cutoff) => ({ number: 1, date, category, cutoff, source: 'draws-src' });
+  const category = (label, open_to, condition) => ({ label, open_to, ...(condition && { condition }), source: 'draws-src' });
+  const shared = { draws: {
+    categories: { general: category('General', ['toy', 'other']), trades: category('Trades', ['toy'], 'A trade'), closed: category('Closed', ['other']) },
+    draws: [
+      draw('2026-08-01', 'general', 50), draw('2026-11-01', 'general', 65), draw('2026-09-01', 'general', 60),
+      draw('2026-10-01', 'general', 63), draw('2026-10-15', 'trades', 40), draw('2026-12-20', 'general', 10),
+      draw('2026-11-20', 'closed', 5)] } };
   const drawn = packWith((r) => {
-    r.competitiveness = { kind: 'draw-cutoffs', grid: 'toy-grid', draws: 'draws' };
+    r.competitiveness = { kind: 'draw-cutoffs', grid: 'toy-grid', draws: 'draws', program: 'toy' };
   }, { shared });
   const { competitiveness } = evaluateRoute(drawn, profile, dates);
   assert.equal(competitiveness.grid, 'toy-grid');
   assert.equal(competitiveness.score, 63);
   assert.deepEqual(competitiveness.missing, []);
-  // Newest first, and nothing from after the date being evaluated.
+  // Newest first, nothing from after the date being evaluated, and nothing closed to the route.
   assert.deepEqual(competitiveness.draws.map((d) => [d.date, d.category, d.cutoff, d.margin]), [
-    ['2026-11-01', 'general', 65, -2], ['2026-10-15', 'trades', 40, 23],
-    ['2026-10-01', 'general', 63, 0], ['2026-09-01', 'general', 60, 3]]);
+    ['2026-11-01', 'General', 65, -2], ['2026-10-15', 'Trades', 40, 23],
+    ['2026-10-01', 'General', 63, 0], ['2026-09-01', 'General', 60, 3]]);
   assert.equal(competitiveness.draws[0].source, 'draws-src');
+  assert.deepEqual(competitiveness.draws.slice(0, 2).map((d) => d.condition), [null, 'A trade']);
+  assert.ok(competitiveness.draws.every((d) => d.older_scoring === false));
+  const changed = { draws: { ...shared.draws, scoring_changed: { date: '2026-10-15', source: 'draws-src' } } };
+  assert.deepEqual(evaluateRoute({ ...drawn, shared: changed }, profile, dates).competitiveness.draws.map((d) => d.older_scoring),
+    [false, false, true, true]);
 
   const { languages, ...rest } = profile;
   assert.deepEqual(evaluateRoute(drawn, rest, dates).competitiveness.missing, ['zz.language.level']);
+});
+
+test('conditions the engine cannot check are listed with every result', () => {
+  const extra = [{ id: 'health', label: 'Pass a medical exam', source: 'toy-src' }];
+  assert.deepEqual(evaluateRoute(packWith((r) => { r.not_checked = extra; }), profile, dates).eligibility.not_checked, extra);
+  assert.deepEqual(evaluateRoute(pack, profile, dates).eligibility.not_checked, []);
 });
 
 test('neither the pack nor the profile is changed', () => {

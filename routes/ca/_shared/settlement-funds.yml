@@ -1,0 +1,18 @@
+# Money a person needs to show, by family size. The family includes a partner and dependent children
+# who are not coming, or who are already citizens or permanent residents.
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: proof-of-funds
+    title: "Express Entry: Proof of funds"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html
+    kind: official
+    checked: 2026-12-25
+
+# The page's table says "Updated July 7, 2025".
+currency: CAD
+required:
+  source: proof-of-funds
+  by_family_size: [15263, 19001, 23360, 28362, 32168, 36280, 40392]
+  each_further_person: 4112

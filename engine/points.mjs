@@ -116,10 +116,12 @@ const KINDS = {
   group(factor, facts) {
     const { cap = Infinity } = factor;
     const { lines, assumed } = scoreFactors(factor.factors, facts);
-    const points = Math.min(cap, sum(lines.map((l) => l.points)));
+    // "The greater of" two things, where the usual rule is their sum.
+    const join = factor.take === 'highest' ? (numbers) => Math.max(0, ...numbers) : sum;
+    const points = Math.min(cap, join(lines.map((l) => l.points)));
     return {
       points,
-      max: Math.min(cap, sum(lines.map((l) => l.max))),
+      max: Math.min(cap, join(lines.map((l) => l.max))),
       assumed,
       missing: points === cap ? [] : unique(lines.flatMap((l) => l.missing)),
       children: lines,

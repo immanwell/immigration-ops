@@ -124,6 +124,16 @@ test('several inputs are added together before the band is chosen', () => {
   assert.deepEqual(one(factor, { x: 1 }).lines[0].missing, ['y']);
 });
 
+test('a group can count only its highest factor', () => {
+  const band = (id, input, points) => ({ id, label: id, kind: 'bands', input, bands: [{ min: 1, points }], default: 0, source: 's' });
+  const group = { kind: 'group', take: 'highest', factors: [band('a', 'x', 70), band('b', 'y', 50)] };
+  const r = one(group, { x: 1, y: 1 });
+  assert.deepEqual([r.lines[0].points, r.lines[0].max], [70, 70]);
+  // Still open, because the unknown factor is worth more.
+  const partial = one(group, { y: 1 });
+  assert.deepEqual([partial.lines[0].points, partial.lines[0].missing], [50, ['x']]);
+});
+
 test('the total never passes the grid maximum', () => {
   assert.equal(scoreGrid({ ...toy, max: 50 }, 'toy-grid', factsWith()).total, 50);
 });

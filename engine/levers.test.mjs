@@ -41,11 +41,27 @@ test('a lever already reached or passed is left out', () => {
   assert.equal(lever('lower', profile, lower), undefined);
 });
 
+test('a lever can be shown only to the people it fits', () => {
+  const only = (value) => packWithLevers([{ ...pack.route.levers[1], when: { fact: 'education.highest_level', op: 'eq', value } }]);
+  assert.equal(lever('masters', profile, only('bachelor')).points['toy-grid'].delta, 2);
+  assert.equal(lever('masters', profile, only('doctorate')), undefined);
+});
+
 test('an add lever starts from the number the person has', () => {
   const oneUp = packWithLevers([{ id: 'one-up', label: 'One level higher', add: { 'zz.language.level': 1 } }]);
   assert.equal(lever('one-up', withLevel(8), oneUp).points['toy-grid'].delta, 4);
-  assert.equal(lever('one-up', withLevel(7), oneUp).points['toy-grid'].delta, 0);
+  // Level 7 to 8 is in the same band, so there is nothing to show.
+  assert.equal(lever('one-up', withLevel(7), oneUp), undefined);
   assert.equal(lever('one-up', { ...profile, languages: [] }, oneUp), undefined);
+});
+
+test('raising to a level never lowers one that is already higher', () => {
+  const raise = packWithLevers([{ id: 'raise', label: 'At least level 7 and four years', raise_to: { 'zz.language.level': 7, 'experience.years': 4 } }]);
+  const p = { ...withLevel(9), experience: [{ start: '2022-01-01', end: '2023-12-31', hours_per_week: 40 }], education: [] };
+  // Level 9 with two years is 24 + 10, over the cap already, so use a grid without it.
+  const grids = structuredClone(raise.grids);
+  delete grids['toy-grid'].factors[2].cap;
+  assert.deepEqual(lever('raise', p, { ...raise, grids }).points['toy-grid'], { before: 46, after: 56, delta: 10 });
 });
 
 test('a planned entry shows what happens without it', () => {

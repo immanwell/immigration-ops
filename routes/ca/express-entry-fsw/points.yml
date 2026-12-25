@@ -1,0 +1,781 @@
+# The two grids of the Federal Skilled Worker Program through Express Entry.
+#
+# fsw-grid  the selection grid. 67 points or more are needed to enter the pool.
+# crs       the Comprehensive Ranking System, which ranks people in the pool. In force since
+#           2026-11-03, when job offers and high-wage occupations came in.
+#
+# Education levels: `three-year` is a bachelor's degree or any program of three or more years.
+# `two-or-more` is two or more credentials with at least one of three years.
+grids:
+  fsw-grid:
+    label: Federal Skilled Worker selection factors
+    max: 100
+    factors:
+      - id: language
+        label: Language skills
+        kind: group
+        cap: 28
+        source: skilled-workers
+        factors:
+          - id: first-speaking
+            label: First official language, speaking
+            kind: bands
+            input: ca.language.first.clb.speaking
+            bands:
+              - { min: 7, below: 8, points: 4 }
+              - { min: 8, below: 9, points: 5 }
+              - { min: 9, points: 6 }
+            default: 0
+            source: skilled-workers
+          - id: first-listening
+            label: First official language, listening
+            kind: bands
+            input: ca.language.first.clb.listening
+            bands:
+              - { min: 7, below: 8, points: 4 }
+              - { min: 8, below: 9, points: 5 }
+              - { min: 9, points: 6 }
+            default: 0
+            source: skilled-workers
+          - id: first-reading
+            label: First official language, reading
+            kind: bands
+            input: ca.language.first.clb.reading
+            bands:
+              - { min: 7, below: 8, points: 4 }
+              - { min: 8, below: 9, points: 5 }
+              - { min: 9, points: 6 }
+            default: 0
+            source: skilled-workers
+          - id: first-writing
+            label: First official language, writing
+            kind: bands
+            input: ca.language.first.clb.writing
+            bands:
+              - { min: 7, below: 8, points: 4 }
+              - { min: 8, below: 9, points: 5 }
+              - { min: 9, points: 6 }
+            default: 0
+            source: skilled-workers
+          - id: second-language
+            label: Second official language at CLB 5 or higher in all abilities
+            kind: bands
+            input: ca.language.second.clb_min
+            bands:
+              - { min: 5, points: 4 }
+            default: 0
+            source: skilled-workers
+      - id: education
+        label: Education
+        kind: lookup
+        input: ca.education.level
+        map: { none: 0, secondary: 5, one-year: 15, two-year: 19, three-year: 21, two-or-more: 22, master: 23, professional: 23, doctorate: 25 }
+        source: education-assessment
+      - id: experience
+        label: Skilled work experience
+        kind: bands
+        input: ca.experience.skilled_years
+        bands:
+          - { min: 1, below: 2, points: 9 }
+          - { min: 2, below: 4, points: 11 }
+          - { min: 4, below: 6, points: 13 }
+          - { min: 6, points: 15 }
+        default: 0
+        source: skilled-workers
+      - id: age
+        label: Age
+        kind: bands
+        input: person.age
+        bands:
+          - { min: 18, max: 35, points: 12 }
+          - { min: 36, max: 36, points: 11 }
+          - { min: 37, max: 37, points: 10 }
+          - { min: 38, max: 38, points: 9 }
+          - { min: 39, max: 39, points: 8 }
+          - { min: 40, max: 40, points: 7 }
+          - { min: 41, max: 41, points: 6 }
+          - { min: 42, max: 42, points: 5 }
+          - { min: 43, max: 43, points: 4 }
+          - { min: 44, max: 44, points: 3 }
+          - { min: 45, max: 45, points: 2 }
+          - { min: 46, max: 46, points: 1 }
+        default: 0
+        source: skilled-workers
+      - id: arranged-employment
+        label: Arranged employment in Canada
+        kind: lookup
+        input: ca.job_offer.qualifying
+        map: { true: 10, false: 0 }
+        source: skilled-workers
+      - id: adaptability
+        label: Adaptability
+        kind: group
+        cap: 10
+        source: skilled-workers
+        factors:
+          - id: partner-language
+            label: Partner at CLB 4 or higher in all abilities
+            kind: bands
+            when: { fact: person.partner_accompanying, op: eq, value: true }
+            input: ca.partner.language.clb_min
+            bands:
+              - { min: 4, points: 5 }
+            default: 0
+            source: skilled-workers
+          - id: past-study
+            label: Two years of full-time study in Canada
+            kind: lookup
+            input: ca.education.two_years_in_canada
+            map: { true: 5, false: 0 }
+            source: skilled-workers
+          - id: partner-past-study
+            label: Partner's two years of full-time study in Canada
+            kind: lookup
+            when: { fact: person.partner_accompanying, op: eq, value: true }
+            input: ca.partner.education.two_years_in_canada
+            map: { true: 5, false: 0 }
+            source: skilled-workers
+          - id: past-work
+            label: One year of full-time skilled work in Canada
+            kind: bands
+            input: ca.experience.past_work_in_canada_years
+            bands:
+              - { min: 1, points: 10 }
+            default: 0
+            source: skilled-workers
+          - id: partner-past-work
+            label: Partner's year of full-time work in Canada
+            kind: bands
+            when: { fact: person.partner_accompanying, op: eq, value: true }
+            input: ca.partner.experience.past_work_in_canada_years
+            bands:
+              - { min: 1, points: 5 }
+            default: 0
+            source: skilled-workers
+          - id: arranged-employment-adaptability
+            label: Arranged employment in Canada
+            kind: lookup
+            input: ca.job_offer.qualifying
+            map: { true: 5, false: 0 }
+            source: skilled-workers
+          - id: relative
+            label: Relative in Canada
+            kind: lookup
+            input: ca.family.relative_in_canada
+            map: { true: 5, false: 0 }
+            source: skilled-workers
+
+  crs:
+    label: Comprehensive Ranking System
+    max: 1270
+    factors:
+      - id: core
+        label: Core factors, without a partner
+        kind: group
+        when: { fact: person.partner_accompanying, op: eq, value: false }
+        cap: 570
+        source: ranking-criteria
+        factors:
+          - id: core-age
+            label: Age
+            kind: bands
+            input: person.age
+            bands:
+              - { min: 18, max: 18, points: 99 }
+              - { min: 19, max: 19, points: 105 }
+              - { min: 20, max: 29, points: 110 }
+              - { min: 30, max: 30, points: 105 }
+              - { min: 31, max: 31, points: 99 }
+              - { min: 32, max: 32, points: 94 }
+              - { min: 33, max: 33, points: 88 }
+              - { min: 34, max: 34, points: 83 }
+              - { min: 35, max: 35, points: 77 }
+              - { min: 36, max: 36, points: 72 }
+              - { min: 37, max: 37, points: 66 }
+              - { min: 38, max: 38, points: 61 }
+              - { min: 39, max: 39, points: 55 }
+              - { min: 40, max: 40, points: 50 }
+              - { min: 41, max: 41, points: 39 }
+              - { min: 42, max: 42, points: 28 }
+              - { min: 43, max: 43, points: 17 }
+              - { min: 44, max: 44, points: 6 }
+            default: 0
+            source: ranking-criteria
+          - id: core-education
+            label: Level of education
+            kind: lookup
+            input: ca.education.level
+            map: { none: 0, secondary: 30, one-year: 90, two-year: 98, three-year: 120, two-or-more: 128, master: 135, professional: 135, doctorate: 150 }
+            source: ranking-criteria
+          - id: core-language
+            label: Official languages
+            kind: group
+            cap: 160
+            source: ranking-criteria
+            factors:
+              - id: core-first-speaking
+                label: First official language, speaking
+                kind: bands
+                input: ca.language.first.clb.speaking
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 9 }
+                  - { min: 7, below: 8, points: 17 }
+                  - { min: 8, below: 9, points: 23 }
+                  - { min: 9, below: 10, points: 31 }
+                  - { min: 10, points: 34 }
+                default: 0
+                source: ranking-criteria
+              - id: core-first-listening
+                label: First official language, listening
+                kind: bands
+                input: ca.language.first.clb.listening
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 9 }
+                  - { min: 7, below: 8, points: 17 }
+                  - { min: 8, below: 9, points: 23 }
+                  - { min: 9, below: 10, points: 31 }
+                  - { min: 10, points: 34 }
+                default: 0
+                source: ranking-criteria
+              - id: core-first-reading
+                label: First official language, reading
+                kind: bands
+                input: ca.language.first.clb.reading
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 9 }
+                  - { min: 7, below: 8, points: 17 }
+                  - { min: 8, below: 9, points: 23 }
+                  - { min: 9, below: 10, points: 31 }
+                  - { min: 10, points: 34 }
+                default: 0
+                source: ranking-criteria
+              - id: core-first-writing
+                label: First official language, writing
+                kind: bands
+                input: ca.language.first.clb.writing
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 9 }
+                  - { min: 7, below: 8, points: 17 }
+                  - { min: 8, below: 9, points: 23 }
+                  - { min: 9, below: 10, points: 31 }
+                  - { min: 10, points: 34 }
+                default: 0
+                source: ranking-criteria
+              - id: core-second-language
+                label: Second official language
+                kind: group
+                cap: 24
+                source: ranking-criteria
+                factors:
+                  - id: core-second-speaking
+                    label: Second official language, speaking
+                    kind: bands
+                    input: ca.language.second.clb.speaking
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-second-listening
+                    label: Second official language, listening
+                    kind: bands
+                    input: ca.language.second.clb.listening
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-second-reading
+                    label: Second official language, reading
+                    kind: bands
+                    input: ca.language.second.clb.reading
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-second-writing
+                    label: Second official language, writing
+                    kind: bands
+                    input: ca.language.second.clb.writing
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+          - id: core-labour-market
+            label: Labour market integration, the higher of Canadian work or a job offer
+            kind: group
+            take: highest
+            cap: 150
+            source: ranking-criteria
+            factors:
+              - id: core-canadian-work
+                label: Canadian work experience
+                kind: group
+                cap: 150
+                source: ranking-criteria
+                factors:
+                  - id: core-canadian-years
+                    label: Length of Canadian work experience
+                    kind: bands
+                    input: ca.experience.canadian_skilled_years
+                    bands:
+                      - { min: 1, below: 2, points: 40 }
+                      - { min: 2, below: 3, points: 53 }
+                      - { min: 3, below: 4, points: 64 }
+                      - { min: 4, below: 5, points: 72 }
+                      - { min: 5, points: 80 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-high-wage-work
+                    label: A year in a high-wage occupation in Canada
+                    kind: group
+                    take: highest
+                    cap: 70
+                    source: ranking-criteria
+                    factors:
+                      - id: core-high-wage-2x
+                        label: At least 2 times the median wage
+                        kind: bands
+                        input: ca.experience.high_wage_years_2x
+                        bands:
+                          - { min: 1, points: 70 }
+                        default: 0
+                        source: ranking-criteria
+                      - id: core-high-wage-1-5x
+                        label: At least 1.5 times the median wage
+                        kind: bands
+                        input: ca.experience.high_wage_years_1_5x
+                        bands:
+                          - { min: 1, points: 40 }
+                        default: 0
+                        source: ranking-criteria
+                      - id: core-high-wage-1-3x
+                        label: At least 1.3 times the median wage
+                        kind: bands
+                        input: ca.experience.high_wage_years_1_3x
+                        bands:
+                          - { min: 1, points: 20 }
+                        default: 0
+                        source: ranking-criteria
+              - id: core-job-offer
+                label: Job offer in a high-wage occupation
+                kind: lookup
+                input: ca.job_offer.high_wage_level
+                map: { none: 0, 1.3x: 50, 1.5x: 70, 2x: 100 }
+                source: ranking-criteria
+      - id: core-with-partner
+        label: Core factors, with a partner
+        kind: group
+        when: { fact: person.partner_accompanying, op: eq, value: true }
+        cap: 530
+        source: ranking-criteria
+        factors:
+          - id: core-with-partner-age
+            label: Age
+            kind: bands
+            input: person.age
+            bands:
+              - { min: 18, max: 18, points: 90 }
+              - { min: 19, max: 19, points: 95 }
+              - { min: 20, max: 29, points: 100 }
+              - { min: 30, max: 30, points: 95 }
+              - { min: 31, max: 31, points: 90 }
+              - { min: 32, max: 32, points: 85 }
+              - { min: 33, max: 33, points: 80 }
+              - { min: 34, max: 34, points: 75 }
+              - { min: 35, max: 35, points: 70 }
+              - { min: 36, max: 36, points: 65 }
+              - { min: 37, max: 37, points: 60 }
+              - { min: 38, max: 38, points: 55 }
+              - { min: 39, max: 39, points: 50 }
+              - { min: 40, max: 40, points: 45 }
+              - { min: 41, max: 41, points: 35 }
+              - { min: 42, max: 42, points: 25 }
+              - { min: 43, max: 43, points: 15 }
+              - { min: 44, max: 44, points: 5 }
+            default: 0
+            source: ranking-criteria
+          - id: core-with-partner-education
+            label: Level of education
+            kind: lookup
+            input: ca.education.level
+            map: { none: 0, secondary: 28, one-year: 84, two-year: 91, three-year: 112, two-or-more: 119, master: 126, professional: 126, doctorate: 140 }
+            source: ranking-criteria
+          - id: core-with-partner-language
+            label: Official languages
+            kind: group
+            cap: 150
+            source: ranking-criteria
+            factors:
+              - id: core-with-partner-first-speaking
+                label: First official language, speaking
+                kind: bands
+                input: ca.language.first.clb.speaking
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 8 }
+                  - { min: 7, below: 8, points: 16 }
+                  - { min: 8, below: 9, points: 22 }
+                  - { min: 9, below: 10, points: 29 }
+                  - { min: 10, points: 32 }
+                default: 0
+                source: ranking-criteria
+              - id: core-with-partner-first-listening
+                label: First official language, listening
+                kind: bands
+                input: ca.language.first.clb.listening
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 8 }
+                  - { min: 7, below: 8, points: 16 }
+                  - { min: 8, below: 9, points: 22 }
+                  - { min: 9, below: 10, points: 29 }
+                  - { min: 10, points: 32 }
+                default: 0
+                source: ranking-criteria
+              - id: core-with-partner-first-reading
+                label: First official language, reading
+                kind: bands
+                input: ca.language.first.clb.reading
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 8 }
+                  - { min: 7, below: 8, points: 16 }
+                  - { min: 8, below: 9, points: 22 }
+                  - { min: 9, below: 10, points: 29 }
+                  - { min: 10, points: 32 }
+                default: 0
+                source: ranking-criteria
+              - id: core-with-partner-first-writing
+                label: First official language, writing
+                kind: bands
+                input: ca.language.first.clb.writing
+                bands:
+                  - { min: 4, below: 6, points: 6 }
+                  - { min: 6, below: 7, points: 8 }
+                  - { min: 7, below: 8, points: 16 }
+                  - { min: 8, below: 9, points: 22 }
+                  - { min: 9, below: 10, points: 29 }
+                  - { min: 10, points: 32 }
+                default: 0
+                source: ranking-criteria
+              - id: core-with-partner-second-language
+                label: Second official language
+                kind: group
+                cap: 22
+                source: ranking-criteria
+                factors:
+                  - id: core-with-partner-second-speaking
+                    label: Second official language, speaking
+                    kind: bands
+                    input: ca.language.second.clb.speaking
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-with-partner-second-listening
+                    label: Second official language, listening
+                    kind: bands
+                    input: ca.language.second.clb.listening
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-with-partner-second-reading
+                    label: Second official language, reading
+                    kind: bands
+                    input: ca.language.second.clb.reading
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-with-partner-second-writing
+                    label: Second official language, writing
+                    kind: bands
+                    input: ca.language.second.clb.writing
+                    bands:
+                      - { min: 5, below: 7, points: 1 }
+                      - { min: 7, below: 9, points: 3 }
+                      - { min: 9, points: 6 }
+                    default: 0
+                    source: ranking-criteria
+          - id: core-with-partner-labour-market
+            label: Labour market integration, the higher of Canadian work or a job offer
+            kind: group
+            take: highest
+            cap: 140
+            source: ranking-criteria
+            factors:
+              - id: core-with-partner-canadian-work
+                label: Canadian work experience
+                kind: group
+                cap: 140
+                source: ranking-criteria
+                factors:
+                  - id: core-with-partner-canadian-years
+                    label: Length of Canadian work experience
+                    kind: bands
+                    input: ca.experience.canadian_skilled_years
+                    bands:
+                      - { min: 1, below: 2, points: 35 }
+                      - { min: 2, below: 3, points: 46 }
+                      - { min: 3, below: 4, points: 56 }
+                      - { min: 4, below: 5, points: 63 }
+                      - { min: 5, points: 70 }
+                    default: 0
+                    source: ranking-criteria
+                  - id: core-with-partner-high-wage-work
+                    label: A year in a high-wage occupation in Canada
+                    kind: group
+                    take: highest
+                    cap: 70
+                    source: ranking-criteria
+                    factors:
+                      - id: core-with-partner-high-wage-2x
+                        label: At least 2 times the median wage
+                        kind: bands
+                        input: ca.experience.high_wage_years_2x
+                        bands:
+                          - { min: 1, points: 70 }
+                        default: 0
+                        source: ranking-criteria
+                      - id: core-with-partner-high-wage-1-5x
+                        label: At least 1.5 times the median wage
+                        kind: bands
+                        input: ca.experience.high_wage_years_1_5x
+                        bands:
+                          - { min: 1, points: 40 }
+                        default: 0
+                        source: ranking-criteria
+                      - id: core-with-partner-high-wage-1-3x
+                        label: At least 1.3 times the median wage
+                        kind: bands
+                        input: ca.experience.high_wage_years_1_3x
+                        bands:
+                          - { min: 1, points: 20 }
+                        default: 0
+                        source: ranking-criteria
+              - id: core-with-partner-job-offer
+                label: Job offer in a high-wage occupation
+                kind: lookup
+                input: ca.job_offer.high_wage_level
+                map: { none: 0, 1.3x: 50, 1.5x: 70, 2x: 100 }
+                source: ranking-criteria
+      - id: partner
+        label: Partner factors
+        kind: group
+        when: { fact: person.partner_accompanying, op: eq, value: true }
+        cap: 40
+        source: ranking-criteria
+        factors:
+          - id: partner-education
+            label: Partner's level of education
+            kind: lookup
+            input: ca.partner.education.level
+            map: { none: 0, secondary: 2, one-year: 6, two-year: 7, three-year: 8, two-or-more: 9, master: 10, professional: 10, doctorate: 10 }
+            source: ranking-criteria
+          - id: partner-speaking
+            label: Partner's first official language, speaking
+            kind: bands
+            input: ca.partner.language.clb.speaking
+            bands:
+              - { min: 5, below: 7, points: 1 }
+              - { min: 7, below: 9, points: 3 }
+              - { min: 9, points: 5 }
+            default: 0
+            source: ranking-criteria
+          - id: partner-listening
+            label: Partner's first official language, listening
+            kind: bands
+            input: ca.partner.language.clb.listening
+            bands:
+              - { min: 5, below: 7, points: 1 }
+              - { min: 7, below: 9, points: 3 }
+              - { min: 9, points: 5 }
+            default: 0
+            source: ranking-criteria
+          - id: partner-reading
+            label: Partner's first official language, reading
+            kind: bands
+            input: ca.partner.language.clb.reading
+            bands:
+              - { min: 5, below: 7, points: 1 }
+              - { min: 7, below: 9, points: 3 }
+              - { min: 9, points: 5 }
+            default: 0
+            source: ranking-criteria
+          - id: partner-writing
+            label: Partner's first official language, writing
+            kind: bands
+            input: ca.partner.language.clb.writing
+            bands:
+              - { min: 5, below: 7, points: 1 }
+              - { min: 7, below: 9, points: 3 }
+              - { min: 9, points: 5 }
+            default: 0
+            source: ranking-criteria
+          - id: partner-canadian-work
+            label: Partner's Canadian work experience
+            kind: bands
+            input: ca.partner.experience.canadian_skilled_years
+            bands:
+              - { min: 1, below: 2, points: 5 }
+              - { min: 2, below: 3, points: 7 }
+              - { min: 3, below: 4, points: 8 }
+              - { min: 4, below: 5, points: 9 }
+              - { min: 5, points: 10 }
+            default: 0
+            source: ranking-criteria
+      - id: transferability
+        label: Skill transferability
+        kind: group
+        cap: 100
+        source: ranking-criteria
+        factors:
+          - id: education-combined
+            label: Education with language or Canadian work
+            kind: group
+            cap: 50
+            source: ranking-criteria
+            factors:
+              - id: education-clb-7
+                label: Education with CLB 7 or 8 as the lowest ability
+                kind: lookup
+                when: { all: [{ fact: ca.language.first.clb_min, op: gte, value: 7 }, { fact: ca.language.first.clb_min, op: lt, value: 9 }] }
+                input: ca.education.level
+                map: { none: 0, secondary: 0, one-year: 13, two-year: 13, three-year: 13, two-or-more: 25, master: 25, professional: 25, doctorate: 25 }
+                source: ranking-criteria
+              - id: education-clb-9
+                label: Education with CLB 9 or higher in every ability
+                kind: lookup
+                when: { fact: ca.language.first.clb_min, op: gte, value: 9 }
+                input: ca.education.level
+                map: { none: 0, secondary: 0, one-year: 25, two-year: 25, three-year: 25, two-or-more: 50, master: 50, professional: 50, doctorate: 50 }
+                source: ranking-criteria
+              - id: education-one-year
+                label: Education with one year of Canadian work
+                kind: lookup
+                when: { all: [{ fact: ca.experience.canadian_skilled_years, op: gte, value: 1 }, { fact: ca.experience.canadian_skilled_years, op: lt, value: 2 }] }
+                input: ca.education.level
+                map: { none: 0, secondary: 0, one-year: 13, two-year: 13, three-year: 13, two-or-more: 25, master: 25, professional: 25, doctorate: 25 }
+                source: ranking-criteria
+              - id: education-two-years
+                label: Education with two or more years of Canadian work
+                kind: lookup
+                when: { fact: ca.experience.canadian_skilled_years, op: gte, value: 2 }
+                input: ca.education.level
+                map: { none: 0, secondary: 0, one-year: 25, two-year: 25, three-year: 25, two-or-more: 50, master: 50, professional: 50, doctorate: 50 }
+                source: ranking-criteria
+          - id: foreign-work-combined
+            label: Foreign work with language or Canadian work
+            kind: group
+            cap: 50
+            source: ranking-criteria
+            factors:
+              - id: foreign-clb-7
+                label: Foreign work with CLB 7 or 8 as the lowest ability
+                kind: bands
+                when: { all: [{ fact: ca.language.first.clb_min, op: gte, value: 7 }, { fact: ca.language.first.clb_min, op: lt, value: 9 }] }
+                input: ca.experience.foreign_skilled_years
+                bands:
+                  - { min: 1, below: 3, points: 13 }
+                  - { min: 3, points: 25 }
+                default: 0
+                source: ranking-criteria
+              - id: foreign-clb-9
+                label: Foreign work with CLB 9 or higher in every ability
+                kind: bands
+                when: { fact: ca.language.first.clb_min, op: gte, value: 9 }
+                input: ca.experience.foreign_skilled_years
+                bands:
+                  - { min: 1, below: 3, points: 25 }
+                  - { min: 3, points: 50 }
+                default: 0
+                source: ranking-criteria
+              - id: foreign-one-year
+                label: Foreign work with one year of Canadian work
+                kind: bands
+                when: { all: [{ fact: ca.experience.canadian_skilled_years, op: gte, value: 1 }, { fact: ca.experience.canadian_skilled_years, op: lt, value: 2 }] }
+                input: ca.experience.foreign_skilled_years
+                bands:
+                  - { min: 1, below: 3, points: 13 }
+                  - { min: 3, points: 25 }
+                default: 0
+                source: ranking-criteria
+              - id: foreign-two-years
+                label: Foreign work with two or more years of Canadian work
+                kind: bands
+                when: { fact: ca.experience.canadian_skilled_years, op: gte, value: 2 }
+                input: ca.experience.foreign_skilled_years
+                bands:
+                  - { min: 1, below: 3, points: 25 }
+                  - { min: 3, points: 50 }
+                default: 0
+                source: ranking-criteria
+          - id: trade-certificate
+            label: Trade certificate with language
+            kind: bands
+            when: { fact: ca.trade_certificate.exists, op: eq, value: true }
+            input: ca.language.first.clb_min
+            bands:
+              - { min: 5, below: 7, points: 25 }
+              - { min: 7, points: 50 }
+            default: 0
+            source: ranking-criteria
+      - id: additional
+        label: Additional points
+        kind: group
+        cap: 600
+        source: ranking-criteria
+        factors:
+          - id: nomination
+            label: Provincial or territorial nomination
+            kind: lookup
+            input: ca.nomination.exists
+            map: { true: 600, false: 0 }
+            source: ranking-criteria
+          - id: sibling
+            label: Brother or sister in Canada
+            kind: lookup
+            input: ca.family.sibling_in_canada
+            map: { true: 15, false: 0 }
+            source: ranking-criteria
+          - id: french
+            label: NCLC 7 or higher in all four French abilities
+            kind: bands
+            input: ca.language.fr_min
+            bands:
+              - { min: 7, points: 25 }
+            default: 0
+            source: ranking-criteria
+          - id: french-and-english
+            label: CLB 5 or higher in all four English abilities, on top of the French
+            kind: bands
+            when: { fact: ca.language.fr_min, op: gte, value: 7 }
+            input: ca.language.en_min
+            bands:
+              - { min: 5, points: 25 }
+            default: 0
+            source: ranking-criteria
+          - id: canadian-credential
+            label: Post-secondary education in Canada
+            kind: lookup
+            input: ca.education.canadian_credential
+            map: { none: 0, one-or-two-years: 15, three-or-more-years: 30 }
+            source: ranking-criteria

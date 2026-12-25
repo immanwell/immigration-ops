@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "draws",
+  "title": "A country's draws, in routes/<country>/_shared/",
+  "description": "Rounds of invitations with their cut-off scores.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verified",
+    "review_by",
+    "sources",
+    "categories",
+    "draws"
+  ],
+  "properties": {
+    "verified": {
+      "$ref": "route#/$defs/date"
+    },
+    "review_by": {
+      "$ref": "route#/$defs/date"
+    },
+    "sources": {
+      "$ref": "route#/properties/sources"
+    },
+    "scoring_changed": {
+      "description": "Draws before this date used an earlier way of working out the score.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "source"],
+      "properties": { "date": { "$ref": "route#/$defs/date" }, "source": { "$ref": "route#/$defs/slug" } }
+    },
+    "categories": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "open_to",
+          "source"
+        ],
+        "properties": {
+          "label": {
+            "$ref": "route#/$defs/text"
+          },
+          "open_to": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "route#/$defs/slug"
+            }
+          },
+          "condition": {
+            "description": "What a person needs beyond being in the pool.",
+            "$ref": "route#/$defs/text"
+          },
+          "source": {
+            "$ref": "route#/$defs/slug"
+          }
+        }
+      }
+    },
+    "draws": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "date",
+          "category",
+          "cutoff",
+          "source"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "date": {
+            "$ref": "route#/$defs/date"
+          },
+          "category": {
+            "$ref": "route#/$defs/slug"
+          },
+          "cutoff": {
+            "type": "number",
+            "minimum": 0
+          },
+          "invited": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "$ref": "route#/$defs/slug"
+          }
+        }
+      }
+    }
+  }
+}

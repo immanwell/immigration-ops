@@ -1,0 +1,21 @@
+# The same person as eligible-single, with 5.5 in writing, which is CLB 6.
+# Selection grid: language 6 + 6 + 6 + 0 = 18, education 21, experience 13, age 12. Total 64.
+# Ranking score: 110 + 120 + (3 x 31 + 9 = 102) = 332. Nothing for transferability below CLB 7.
+name: Not eligible, one language ability too low
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1997-06-15, partner_accompanying: false, family_size: 1, authorised_to_work_in: [] }
+  education: [{ level: bachelor, completed: 2019-06-30, country: ZZ, credential_assessment: 2026-02-01 }]
+  languages:
+    - { test: ielts-general, date: 2026-05-10, first_official_language: true, scores: { speaking: 7, listening: 8, reading: 7, writing: 5.5 } }
+  experience:
+    - { start: 2021-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "22220" }, self_employed: false, during_full_time_study: false, paid: true }
+  funds: { amount: 20000, currency: CAD }
+  nominations: []
+  job_offers: []
+  certificates: []
+  family: []
+expect:
+  eligibility: not_met
+  points: { fsw-grid: 64, crs: 332 }
+  requirements: { language: not_met, work-experience: met, education: met, selection-grid: not_met, settlement-funds: met }

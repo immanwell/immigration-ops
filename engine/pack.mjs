@@ -112,7 +112,7 @@ ajv.addFormat('iso-date', (text) => {
     return false;
   }
 });
-for (const name of ['route', 'points', 'country', 'fixture', 'shared']) {
+for (const name of ['route', 'points', 'country', 'fixture', 'shared', 'draws']) {
   ajv.addSchema(JSON.parse(readFileSync(new URL(`./schema/${name}.schema.json`, import.meta.url), 'utf8')));
 }
 
@@ -139,7 +139,7 @@ function schemaErrors(schema, data, file) {
 /** The places where a schema offers a choice of fields. */
 function oneOfOptions(path) {
   if (/\/(rule|when|not|all\/\d+|any\/\d+)$/.test(path)) return 'all, any, not, fact with op, points with op';
-  return /^\/levers\//.test(path) ? 'set, add' : 'input, inputs';
+  return /^\/levers\//.test(path) ? 'set, add, raise_to' : 'input, inputs';
 }
 
 const flatten = (factors) => factors.flatMap((f) => [f, ...flatten(f.factors ?? [])]);
@@ -182,7 +182,7 @@ function linkProblems({ route, grids, country, shared, dir }, at) {
   if (route.country !== country.code) report(at.route, `country ${route.country} does not match ${country.code} in country.yml`);
 
   const sources = route.sources.map((s) => s.id);
-  const lists = ['sources', 'requirements', 'levers', 'documents', 'fees', 'timeline'];
+  const lists = ['sources', 'requirements', 'not_checked', 'levers', 'documents', 'fees', 'timeline'];
   for (const list of lists) {
     const ids = (route[list] ?? []).map((item) => item.id);
     for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) report(at.route, `${list}: ${id} is there twice`);
@@ -205,6 +205,20 @@ function linkProblems({ route, grids, country, shared, dir }, at) {
     const { grid, draws } = route.competitiveness;
     if (!known.includes(grid)) report(at.route, `competitiveness: no grid called "${grid}" in points.yml`);
     if (!shared[draws]) report(at.route, `competitiveness: no file _shared/${draws}.yml`);
+    else {
+      const file = `${basename(dirname(dir))}/_shared/${draws}.yml`;
+      const malformed = schemaErrors('draws', shared[draws], file);
+      problems.push(...malformed);
+      if (malformed.length === 0) {
+        const { categories, draws: rounds } = shared[draws];
+        for (const { number, category } of rounds) {
+          if (!categories[category]) report(file, `draw ${number}: no category called "${category}"`);
+        }
+        if (!Object.values(categories).some((c) => c.open_to.includes(route.competitiveness.program))) {
+          report(at.route, `competitiveness: no category is open to "${route.competitiveness.program}"`);
+        }
+      }
+    }
   }
 
   for (const [gridId, grid] of Object.entries(grids)) {
