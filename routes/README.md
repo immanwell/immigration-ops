@@ -10,9 +10,9 @@ routes/<country>/<route>/points.yml   points grids, if the route has them
 routes/<country>/<route>/fixtures/    fictional test personas with results worked by hand
 ```
 
-The first pack, Canada's Express Entry (Federal Skilled Worker), arrives with v0.1.0. Until then
-[`engine/testdata/routes/zz/toy`](../engine/testdata/routes/zz/toy) shows a complete pack with
-invented numbers.
+The first pack is [Canada's Express Entry, Federal Skilled Worker](ca/express-entry-fsw).
+[`engine/testdata/routes/zz/toy`](../engine/testdata/routes/zz/toy) is a much smaller one with
+invented numbers, and easier to learn the format from.
 
 Check every pack with `npm run validate`. It fails when a value has no official source or a test
 persona gets a different result from the one worked by hand. The rules for contributors are in
