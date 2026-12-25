@@ -131,9 +131,11 @@ function schemaErrors(schema, data, file) {
   return [...new Set(lines)].map((line) => `${file}: ${line}`);
 }
 
-/** Rules and inputs are the two places a schema offers a choice of fields. */
-const oneOfOptions = (path) =>
-  (/\/(rule|when|not|all\/\d+|any\/\d+)$/.test(path) ? 'all, any, not, fact with op, points with op' : 'input, inputs');
+/** The places where a schema offers a choice of fields. */
+function oneOfOptions(path) {
+  if (/\/(rule|when|not|all\/\d+|any\/\d+)$/.test(path)) return 'all, any, not, fact with op, points with op';
+  return /^\/levers\//.test(path) ? 'set, add' : 'input, inputs';
+}
 
 const flatten = (factors) => factors.flatMap((f) => [f, ...flatten(f.factors ?? [])]);
 const gridsInRule = (rule) =>
