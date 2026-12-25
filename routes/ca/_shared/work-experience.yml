@@ -4,6 +4,8 @@
 # - The person did what the NOC lead statement says, and most of the main duties.
 # - For Canadian experience, they had temporary resident status for the whole period, including
 #   any period of full-time study (Instructions, 15.1(6)(d) and 19(8)(c)).
+# - Canadian experience is "working for a Canadian employer in Canada" (ranking criteria page).
+#   Remote work for an employer elsewhere is not.
 verified: 2026-12-25
 review_by: 2027-03-25
 
@@ -76,14 +78,15 @@ measures:
   # The program's minimum requirement: one year in a single occupation, the one the person applies
   # under. "At least 1 year of continuous work or 1,560 hours total (30 hours per week)", and "you
   # must have been paid wages or earned commission". The page counts self-employment for points,
-  # but does not mention it here.
+  # but does not mention it here. Work while studying may count if it "was continuous (no gaps in
+  # employment)", so a student job shorter than a year is left open.
   minimum:
     where: anywhere
     teer: [0, 1, 2, 3]
     within_years: 10
     full_time_hours: 30
     self_employed: unclear
-    full_time_study: true
+    full_time_study: continuous
     source: skilled-workers
   # Adaptability points for past work in Canada: "at least 1 year of full-time work", authorised.
   # The applicant's has to be in TEER 0 to 3. The partner's can be any job. No time limit is given,

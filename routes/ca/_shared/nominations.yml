@@ -1,0 +1,19 @@
+# Which nominations earn points in the ranking score. The nomination has to come from one of these
+# governments, "under its provincial nominee program express entry stream" (Instructions, 2(d) and
+# 28(1)). Quebec and Nunavut are not on the list.
+#
+# Not checked: that the province has verified the nomination and the person has accepted it.
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: ministerial-instructions
+    title: Ministerial Instructions respecting the Express Entry system, current
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system/current.html
+    kind: official
+    checked: 2026-12-25
+
+express_entry:
+  provinces: [ON, NS, NB, MB, BC, PE, SK, AB, NL, YT, NT]
+  others: [QC, NU]
+  source: ministerial-instructions

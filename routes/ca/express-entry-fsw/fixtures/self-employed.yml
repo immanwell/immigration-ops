@@ -14,7 +14,7 @@ profile:
   languages:
     - { test: ielts-general, date: 2026-03-03, first_official_language: true, scores: { speaking: 7, listening: 8, reading: 7, writing: 7 } }
   experience:
-    - { start: 2019-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21234" }, self_employed: true, during_full_time_study: false }
+    - { start: 2019-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21234" }, self_employed: true, during_full_time_study: false, paid: true }
   funds: { amount: 18000, currency: CAD }
   nominations: []
   job_offers: []

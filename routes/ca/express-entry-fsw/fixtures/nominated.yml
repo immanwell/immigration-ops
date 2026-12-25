@@ -12,9 +12,9 @@ profile:
   languages:
     - { test: celpip-general, date: 2025-11-15, first_official_language: true, scores: { speaking: 9, listening: 9, reading: 9, writing: 9 } }
   experience:
-    - { start: 2023-01-01, end: 2024-12-31, hours_per_week: 38, country: ZZ, occupation: { CA: "31301" }, self_employed: false, during_full_time_study: false }
+    - { start: 2023-01-01, end: 2024-12-31, hours_per_week: 38, country: ZZ, occupation: { CA: "31301" }, self_employed: false, during_full_time_study: false, paid: true }
   funds: { amount: 25000, currency: CAD }
-  nominations: [{ country: CA, province: SK }]
+  nominations: [{ country: CA, province: SK, express_entry_stream: true }]
   job_offers: []
   certificates: []
   family: [{ relation: sibling, lives_in: CA, status: citizen, adult: true }]

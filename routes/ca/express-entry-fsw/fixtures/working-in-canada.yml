@@ -15,8 +15,8 @@ profile:
   languages:
     - { test: pte-core, date: 2026-06-01, first_official_language: true, scores: { speaking: 89, listening: 89, reading: 88, writing: 90 } }
   experience:
-    - { start: 2023-01-01, end: 2023-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21231" }, self_employed: false, during_full_time_study: false }
-    - { start: 2024-06-01, end: 2026-05-31, hours_per_week: 40, country: CA, occupation: { CA: "21231" }, self_employed: false, during_full_time_study: false, authorised: true }
+    - { start: 2023-01-01, end: 2023-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21231" }, self_employed: false, during_full_time_study: false, paid: true }
+    - { start: 2024-06-01, end: 2026-05-31, hours_per_week: 40, country: CA, occupation: { CA: "21231" }, self_employed: false, during_full_time_study: false, paid: true, authorised: true }
   funds: { amount: 5000, currency: CAD }
   nominations: []
   job_offers: [{ country: CA, occupation: { CA: "21231" }, hours_per_week: 40, lasts_a_year: true, seasonal: false }]

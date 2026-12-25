@@ -3,7 +3,8 @@
 # Only some rounds are open to each program. `condition` is what a person needs on top of being in
 # the pool. It is a summary: the instructions for each round have the full text.
 #
-# Every round from 436 on is here, plus the last two general ones, which date from April 2024.
+# Every round from 436 on is here, plus the latest for education occupations and the last two
+# general ones, which date from April 2024.
 verified: 2026-12-25
 review_by: 2027-01-25
 
@@ -23,6 +24,15 @@ sources:
     url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html
     kind: official
     checked: 2026-12-25
+  - id: ranking-criteria
+    title: Comprehensive Ranking System criteria
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html
+    kind: official
+    checked: 2026-12-25
+
+# Scores were worked out differently before this date. Job offers and high-wage work now earn
+# points that nobody had in the earlier rounds.
+scoring_changed: { date: 2026-11-03, source: ranking-criteria }
 
 categories:
   general:
@@ -53,6 +63,11 @@ categories:
     label: "Healthcare and social services occupations"
     open_to: [fsw, cec, fst]
     condition: "At least 12 months of full-time work in one listed healthcare or social services occupation in the past 3 years, in Canada or abroad"
+    source: categories
+  education:
+    label: "Education occupations"
+    open_to: [fsw, cec, fst]
+    condition: "At least 12 months of full-time work in one listed education occupation in the past 3 years, in Canada or abroad"
     source: categories
   physicians:
     label: "Physicians with Canadian work experience"
@@ -110,5 +125,6 @@ draws:
   - { number: 438, date: 2026-08-31, category: pnp, cutoff: 697, invited: 562, source: rounds-data }
   - { number: 437, date: 2026-08-19, category: french, cutoff: 382, invited: 5000, source: rounds-data }
   - { number: 436, date: 2026-08-18, category: cec, cutoff: 523, invited: 1000, source: rounds-data }
+  - { number: 367, date: 2025-09-17, category: education, cutoff: 462, invited: 2500, source: rounds-data }
   - { number: 294, date: 2024-04-23, category: general, cutoff: 529, invited: 2095, source: rounds-data }
   - { number: 292, date: 2024-04-10, category: general, cutoff: 549, invited: 1280, source: rounds-data }

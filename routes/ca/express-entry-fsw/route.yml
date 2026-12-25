@@ -59,6 +59,11 @@ sources:
     url: https://ircc.canada.ca/english/information/fees/fees.asp
     kind: official
     checked: 2026-12-25
+  - id: biometrics
+    title: Biometrics
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/biometrics.html
+    kind: official
+    checked: 2026-12-25
   - id: rounds
     title: Rounds of invitations
     url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html
@@ -102,6 +107,9 @@ not_checked:
   - id: main-duties
     label: You did what the lead statement of your NOC occupation says, and most of its main duties
     source: skilled-workers
+  - id: canadian-work
+    label: Any work you list in Canada was for a Canadian employer, while you had temporary resident status
+    source: ministerial-instructions
   - id: funds-available
     label: You can legally access the money, and none of it is borrowed or tied up in property
     source: proof-of-funds
@@ -110,18 +118,30 @@ points: [fsw-grid, crs]
 competitiveness: { kind: draw-cutoffs, grid: crs, draws: draws, program: fsw }
 
 levers:
-  - id: language-one-level
-    label: One level higher in every ability of your first official language
+  - id: english-one-level
+    label: One level higher in every English ability, your first official language
+    when: { fact: ca.language.first.language, op: eq, value: en }
     add:
       ca.language.first.clb.speaking: 1
       ca.language.first.clb.listening: 1
       ca.language.first.clb.reading: 1
       ca.language.first.clb.writing: 1
       ca.language.first.clb_min: 1
+      ca.language.en_min: 1
+  - id: french-one-level
+    label: One level higher in every French ability, your first official language
+    when: { fact: ca.language.first.language, op: eq, value: fr }
+    add:
+      ca.language.first.clb.speaking: 1
+      ca.language.first.clb.listening: 1
+      ca.language.first.clb.reading: 1
+      ca.language.first.clb.writing: 1
+      ca.language.first.clb_min: 1
+      ca.language.fr_min: 1
   - id: french
     label: French as a second language at NCLC 7 in every ability
     when: { fact: ca.language.first.language, op: eq, value: en }
-    set:
+    raise_to:
       ca.language.second.clb.speaking: 7
       ca.language.second.clb.listening: 7
       ca.language.second.clb.reading: 7
@@ -131,7 +151,7 @@ levers:
   - id: english
     label: English as a second language at CLB 7 in every ability
     when: { fact: ca.language.first.language, op: eq, value: fr }
-    set:
+    raise_to:
       ca.language.second.clb.speaking: 7
       ca.language.second.clb.listening: 7
       ca.language.second.clb.reading: 7
@@ -166,13 +186,13 @@ documents:
     source: language-results
   - id: education-assessment
     label: Educational credential assessment, for education outside Canada
-    issued_by: An organization IRCC has designated, such as World Education Services
+    issued_by: An organization IRCC has designated. Architects, doctors and pharmacists use their own professional body
     valid_for: { max: 60, unit: months }
     source: education-assessment
   - { id: work-proof, label: "Proof of work experience, such as reference letters from employers", issued_by: Your employers, source: documents }
   - { id: funds-letter, label: Letters from your banks showing the money you have, issued_by: Your banks, source: proof-of-funds }
   - id: police-certificates
-    label: Police certificates for every country you stayed in for 6 months in a row or longer in the last 10 years
+    label: Police certificates for you and family members aged 18 or over, for every country except Canada where you stayed 6 months in a row or longer in the last 10 years. The one for the country you live in must be under 6 months old when you apply
     issued_by: The police or government of each country
     source: police-certificates
   - { id: medical-exam, label: Medical exam, issued_by: A panel physician approved by IRCC, source: apply }
@@ -183,7 +203,8 @@ fees:
   - { id: partner-application, label: Processing fee for a partner, amount: 990, currency: CAD, per: partner, source: fees }
   - { id: partner-right-of-residence, label: Right of permanent residence fee for a partner, amount: 600, currency: CAD, per: partner, source: fees }
   - { id: child, label: Processing fee for a dependent child, amount: 270, currency: CAD, per: child, source: fees }
-  - { id: biometrics, label: "Biometrics, where your nationality needs them", amount: 85, currency: CAD, per: person, source: fees }
+  - { id: biometrics, label: "Biometrics, for everyone aged 14 to 79", amount: 85, currency: CAD, per: person, source: biometrics }
+  - { id: biometrics-family, label: Most a family applying together pays for biometrics, amount: 170, currency: CAD, per: family, source: biometrics }
 
 timeline:
   - { id: profile, label: A profile stays in the pool, duration: { max: 12, unit: months }, source: apply }

@@ -13,7 +13,7 @@ profile:
   languages:
     - { test: ielts-general, date: 2026-04-01, first_official_language: true, scores: { speaking: 6.5, listening: 7.5, reading: 6.5, writing: 6.5 } }
   experience:
-    - { start: 2019-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21222" }, self_employed: false, during_full_time_study: false }
+    - { start: 2019-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21222" }, self_employed: false, during_full_time_study: false, paid: true }
   partner:
     education: [{ level: bachelor, completed: 2016-06-30, country: ZZ, credential_assessment: 2025-09-01 }]
     languages:
