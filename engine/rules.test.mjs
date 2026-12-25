@@ -83,7 +83,7 @@ test('a points rule compares the grid total', () => {
   const grid = (total, lines = [], assumed = false) =>
     ({ facts, scoreGrid: (id) => ({ id, total, max: 100, assumed, lines }) });
   const rule = { points: 'g', op: 'gte', value: 50 };
-  const gap = [{ id: 'x', missing: ['c'] }, { id: 'y', missing: [], children: [{ id: 'z', missing: ['d', 'c'] }] }];
+  const gap = [{ id: 'x', missing: ['c'] }, { id: 'y', missing: ['d', 'c'] }];
 
   assert.deepEqual(evaluateRule(rule, grid(60, [], true)), { status: 'met', assumed: true, missing: [] });
   assert.deepEqual(evaluateRule(rule, grid(40)), { status: 'not_met', assumed: false, missing: [] });

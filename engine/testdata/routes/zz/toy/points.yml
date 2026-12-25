@@ -1,0 +1,48 @@
+# An invented grid used only by the engine's own tests. The numbers mean nothing.
+grids:
+  toy-grid:
+    max: 100
+    factors:
+      - id: age
+        label: Age
+        kind: bands
+        input: person.age
+        bands: [{ min: 18, max: 35, points: 12 }, { min: 36, max: 40, points: 6 }]
+        default: 0
+        source: toy-src
+      - id: education
+        label: Education
+        kind: lookup
+        input: education.highest_level
+        map: { bachelor: 21, master: 23 }
+        default: 0
+        source: toy-src
+      - id: skills
+        label: Language and experience combined
+        kind: group
+        cap: 30
+        source: toy-src
+        factors:
+          - id: language
+            label: Language level
+            kind: bands
+            input: zz.language.level
+            bands: [{ min: 7, max: 8, points: 16 }, { min: 9, points: 24 }]
+            default: 0
+            source: toy-src
+          - id: lang-x-exp
+            label: Language with experience
+            kind: matrix
+            rows: { input: zz.language.level, bands: [{ min: 7, max: 8, key: mid }, { min: 9, key: high }] }
+            cols: { input: experience.years, bands: [{ min: 1, below: 3, key: some }, { min: 3, key: lots }] }
+            cells: { mid: { some: 5, lots: 10 }, high: { some: 10, lots: 20 } }
+            default: 0
+            source: toy-src
+      - id: partner
+        label: Partner bonus
+        kind: lookup
+        when: { fact: person.partner_accompanying, op: eq, value: true }
+        input: partner.education.highest_level
+        map: { bachelor: 5 }
+        default: 0
+        source: toy-src

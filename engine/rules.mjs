@@ -56,14 +56,12 @@ function evaluateFact({ fact: path, op, value }, { facts }) {
   return answer(compare(path, fact.value, op, value), assumed);
 }
 
-const missingIn = (lines) => lines.flatMap((l) => [...l.missing, ...missingIn(l.children ?? [])]);
-
 function evaluatePoints({ points: gridId, op, value }, { scoreGrid }) {
   if (op === 'exists') throw new Error(`Rule on points ${gridId}: exists applies to facts only`);
   if (!scoreGrid) throw new Error(`Rule on points ${gridId}: no scoreGrid was given`);
   const { total, assumed, lines } = scoreGrid(gridId);
   const holds = compare(`points ${gridId}`, total, op, value);
-  const missing = unique(missingIn(lines));
+  const missing = unique(lines.flatMap((l) => l.missing));
   // A missing fact can only add points. So a minimum already reached stays reached, a maximum
   // already passed stays passed, and anything else is still open.
   const settled = holds ? op === 'gte' || op === 'gt' : op === 'lte' || op === 'lt';
