@@ -28,7 +28,7 @@ const DISCLAIMER = 'This is general information worked out from published offici
   + 'licensed adviser when you need one.';
 
 /** Something the person can fix. Shown without a stack trace. */
-class UsageError extends Error {}
+export class UsageError extends Error {}
 
 const here = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 
@@ -89,8 +89,10 @@ export function assess(pack, profile, dates) {
     route: {
       id: route.id,
       name: route.name,
+      country: country.name,
       authority: route.authority,
       leads_to: route.leads_to,
+      grids: Object.fromEntries(Object.entries(pack.grids).map(([id, grid]) => [id, grid.label ?? id])),
       documents: route.documents ?? [],
       timeline: route.timeline ?? [],
       sources: sourcesOf(pack),
@@ -108,14 +110,20 @@ export function assess(pack, profile, dates) {
   };
 }
 
-async function main() {
-  const { values } = parseArgs({ options: {
-    route: { type: 'string' },
-    profile: { type: 'string', default: here('../config/profile.yml') },
-    'as-of': { type: 'string' },
-    'routes-root': { type: 'string', default: here('../routes') },
-    offline: { type: 'boolean', default: false },
-  } });
+/** The options every command that works out a route shares. */
+export const OPTIONS = {
+  route: { type: 'string' },
+  profile: { type: 'string', default: here('../config/profile.yml') },
+  'as-of': { type: 'string' },
+  'routes-root': { type: 'string', default: here('../routes') },
+  offline: { type: 'boolean', default: false },
+};
+
+/**
+ * Reads the files the options name and works the route out.
+ * @param {Record<string, any>} values parsed from OPTIONS
+ */
+export async function assessFrom(values) {
   const root = values['routes-root'];
   const today = localToday();
   const asOf = values['as-of'] ?? today;
@@ -142,13 +150,23 @@ async function main() {
     throw new UsageError(`profile: ${error.message}`);
   }
   const updates = checkUpdates({ cwd: here('..'), ...(values.offline && { listRemoteTags: () => [] }) });
-  console.log(JSON.stringify({ ...output, updates }, null, 2));
+  return { ...output, updates };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  main().catch((error) => {
+/** Runs a command, and shows a mistake the person can fix without a stack trace. */
+export async function runCommand(command) {
+  try {
+    await command();
+  } catch (error) {
     const known = error instanceof UsageError || error.code?.startsWith('ERR_PARSE_ARGS');
     console.error(known ? error.message : error);
     process.exitCode = known ? 2 : 1;
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await runCommand(async () => {
+    const { values } = parseArgs({ options: OPTIONS });
+    console.log(JSON.stringify(await assessFrom(values), null, 2));
   });
 }
