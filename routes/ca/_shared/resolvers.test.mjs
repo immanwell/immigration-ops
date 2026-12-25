@@ -7,7 +7,8 @@ import { evaluateRule } from '../../../engine/rules.mjs';
 import resolve from './resolvers.mjs';
 
 const read = (name) => parse(readFileSync(new URL(`./${name}.yml`, import.meta.url), 'utf8'));
-const shared = Object.fromEntries(['language-equivalency', 'work-experience', 'relatives'].map((n) => [n, read(n)]));
+const shared = Object.fromEntries(['language-equivalency', 'work-experience', 'relatives', 'education',
+  'high-wage-occupations', 'job-offer', 'settlement-funds'].map((n) => [n, read(n)]));
 
 const ABILITIES = ['listening', 'reading', 'writing', 'speaking'];
 const scores = (listening, reading, writing, speaking) => ({ listening, reading, writing, speaking });
@@ -266,21 +267,132 @@ test('no experience section is unknown and an empty one is none', () => {
   assert.deepEqual(work([], 'skilled_years'), { value: 0, state: 'verified' });
 });
 
-test('a nomination and a Canadian credential are yes, no or unknown', () => {
+test('a nomination is yes, no or unknown', () => {
   const nominated = (nominations) => fact({ nominations }, 'ca.nomination.exists');
   assert.deepEqual(nominated([{ country: 'CA', state: 'planned' }]), { value: true, state: 'planned' });
   assert.deepEqual(nominated([]), { value: false, state: 'verified' });
   assert.deepEqual(nominated(undefined), MISSING());
+});
 
-  const studied = (education) => fact({ education }, 'ca.education.canadian_credential');
-  const degree = { level: 'bachelor', completed: '2014-06-01' };
-  // The official conditions on the study itself are not asked about, so a yes is never certain.
-  assert.deepEqual(studied([{ ...degree, country: 'CA' }]), { value: true, state: 'assumed', reason: 'study_conditions_not_checked' });
-  assert.deepEqual(studied([{ ...degree, country: 'CA', completed: undefined }]), MISSING('details_not_stated'));
-  assert.deepEqual(studied([{ ...degree, country: 'ZZ' }]), { value: false, state: 'verified' });
-  assert.deepEqual(studied([degree]), MISSING('details_not_stated'));
-  assert.equal(studied([{ ...degree, country: 'CA', completed: '2027-06-01' }]).value, false);
-  assert.equal(studied([{ ...degree, country: 'CA', level: 'secondary' }]).value, false);
+const degree = (more) => ({ level: 'bachelor', completed: '2014-06-01', country: 'ZZ', credential_assessment: '2025-06-01', ...more });
+const level = (education, asOf) => fact({ education }, 'ca.education.level', asOf);
+
+test('each level of education has its place in the official scale', () => {
+  const cases = { secondary: 'secondary', 'post-secondary-1y': 'one-year', 'post-secondary-2y': 'two-year',
+    'post-secondary-3y': 'three-year', bachelor: 'three-year', master: 'master', professional: 'professional', doctorate: 'doctorate' };
+  for (const [name, expected] of Object.entries(cases)) {
+    assert.deepEqual(level([degree({ level: name })]), { value: expected, state: 'verified' }, name);
+  }
+  assert.deepEqual(level([]), { value: 'none', state: 'verified' });
+});
+
+test('two credentials count as two or more only when one took three years', () => {
+  const year = degree({ level: 'post-secondary-1y' });
+  assert.equal(level([degree(), year]).value, 'two-or-more');
+  assert.equal(level([year, degree({ level: 'post-secondary-2y' })]).value, 'two-year');
+  assert.equal(level([degree(), degree({ level: 'secondary' })]).value, 'three-year');
+  assert.equal(level([degree(), degree({ level: 'master' })]).value, 'master');
+  assert.deepEqual(level([degree(), { ...year, state: 'planned' }]), { value: 'two-or-more', state: 'planned' });
+});
+
+test('a foreign credential needs an assessment less than five years old', () => {
+  const old = [degree({ credential_assessment: '2021-12-02' })];
+  assert.equal(level(old, '2026-12-01').value, 'three-year');
+  assert.deepEqual(level(old, '2026-12-02'), MISSING('assessment_expired'));
+  assert.deepEqual(level([degree({ credential_assessment: undefined })]), { value: 'three-year', state: 'assumed', reason: 'assessment_not_stated' });
+  assert.deepEqual(level([degree({ credential_assessment: undefined, country: 'CA' })]), { value: 'three-year', state: 'verified' });
+  assert.deepEqual(level([degree({ completed: '2027-06-01' })]), MISSING('not_completed'));
+});
+
+test('a credential earned in Canada is sorted by length, and never certain', () => {
+  const earned = (more) => fact({ education: [degree(more)] }, 'ca.education.canadian_credential');
+  assert.deepEqual(earned({ country: 'CA' }), { value: 'three-or-more-years', state: 'assumed', reason: 'study_conditions_not_checked' });
+  assert.equal(earned({ country: 'CA', level: 'post-secondary-2y' }).value, 'one-or-two-years');
+  assert.deepEqual(earned({ country: 'CA', level: 'secondary' }), { value: 'none', state: 'verified' });
+  assert.deepEqual(earned({}), { value: 'none', state: 'verified' });
+  assert.deepEqual(earned({ country: undefined }), MISSING('details_not_stated'));
+  assert.deepEqual(earned({ country: 'CA', completed: undefined }), MISSING('details_not_stated'));
+});
+
+test('two years of study in Canada have to be stated', () => {
+  const studied = (more) => fact({ education: [degree(more)] }, 'ca.education.two_years_in_canada');
+  assert.equal(studied({ country: 'CA', two_years_full_time: true }).value, true);
+  assert.deepEqual(studied({ country: 'CA' }), MISSING('details_not_stated'));
+  assert.equal(studied({}).value, false);
+});
+
+test('the minimum year has to be in a single occupation', () => {
+  const half = (CA, start, end) => job({ occupation: { CA }, start, end });
+  const two = [half('22220', '2021-01-01', '2021-06-30'), half('21311', '2021-07-01', '2021-12-31')];
+  assert.equal(work(two, 'skilled_years').value, 1);
+  assert.deepEqual(work(two, 'single_occupation_years'), { value: 0.5, state: 'verified' });
+  // Self-employment is not mentioned for the minimum, so it leaves the answer open.
+  assert.deepEqual(work([job({ self_employed: true })], 'single_occupation_years'),
+    { value: 0, state: 'verified', reason: 'self_employment_unclear', at_least: true });
+  assert.equal(work([job(), job({ occupation: undefined })], 'single_occupation_years').at_least, true);
+});
+
+test('past work in Canada for adaptability is full-time work of any age', () => {
+  const past = (more) => work([job({ country: 'CA', start: '2005-01-01', end: '2006-12-31', ...more })], 'past_work_in_canada_years').value;
+  assert.equal(past({}), 2);
+  assert.equal(past({ hours_per_week: 20 }), 0);
+  assert.equal(past({ occupation: { CA: '65100' } }), 0);
+  const f = facts({ partner: { experience: [job({ country: 'CA', occupation: { CA: '65100' } })] } });
+  assert.equal(getFact(f, 'ca.partner.experience.past_work_in_canada_years').value, 3);
+});
+
+test('a year in a high-wage occupation counts at its level and every level below', () => {
+  // 21231 pays at least 1.5 times the median wage, and 22220 is not on the list.
+  const at = (code) => ['2x', '1_5x', '1_3x'].map((l) => work([job({ country: 'CA', occupation: { CA: code } })], `high_wage_years_${l}`).value);
+  const ratio = Object.keys(shared['high-wage-occupations'].levels).find((l) => shared['high-wage-occupations'].levels[l].occupations.includes('21231'));
+  assert.deepEqual(at('21231'), { '2x': [3, 3, 3], '1.5x': [0, 3, 3], '1.3x': [0, 0, 3] }[ratio]);
+  assert.deepEqual(at('22220'), [0, 0, 0]);
+});
+
+const offer = (more) => ({ country: 'CA', occupation: { CA: '22220' }, hours_per_week: 40, lasts_a_year: true, seasonal: false, ...more });
+const offers = (list, name) => fact({ job_offers: list }, `ca.job_offer.${name}`);
+
+test('a job offer qualifies when every condition holds, and an officer still decides', () => {
+  assert.deepEqual(offers([offer()], 'qualifying'), { value: true, state: 'assumed', reason: 'officer_decides' });
+  for (const wrong of [{ country: 'ZZ' }, { occupation: { CA: '65100' } }, { hours_per_week: 20 }, { lasts_a_year: false }, { seasonal: true }]) {
+    assert.equal(offers([offer(wrong)], 'qualifying').value, false, JSON.stringify(wrong));
+    assert.equal(offers([offer(wrong)], 'high_wage_level').value, 'none');
+  }
+  assert.deepEqual(offers([offer({ lasts_a_year: undefined })], 'qualifying'), MISSING('details_not_stated'));
+  assert.deepEqual(offers([], 'high_wage_level'), { value: 'none', state: 'verified' });
+});
+
+test('the best qualifying offer sets the wage level', () => {
+  const [top] = shared['high-wage-occupations'].levels['2x'].occupations;
+  assert.equal(offers([offer(), offer({ occupation: { CA: top } })], 'high_wage_level').value, '2x');
+  assert.equal(offers([offer(), offer({ occupation: { CA: top }, seasonal: true })], 'high_wage_level').value, 'none');
+});
+
+test('funds are compared with the amount for the family', () => {
+  const enough = (family_size, funds) => fact({ person: { family_size }, funds }, 'ca.funds.sufficient');
+  assert.deepEqual(enough(1, { amount: 15263, currency: 'CAD' }), { value: true, state: 'verified' });
+  assert.equal(enough(1, { amount: 15262, currency: 'CAD' }).value, false);
+  assert.equal(enough(9, { amount: 48616, currency: 'CAD' }).value, true); // 40,392 + 2 x 4,112
+  assert.equal(enough(9, { amount: 48615, currency: 'CAD' }).value, false);
+  assert.deepEqual(enough(1, { amount: 1, currency: 'ZZD', equivalents: { CAD: 20000 } }), { value: true, state: 'assumed', reason: 'exchange_rate' });
+  assert.deepEqual(enough(1, { amount: 1, currency: 'ZZD' }), MISSING('amount_in_cad_not_stated'));
+  assert.deepEqual(enough(undefined, { amount: 1, currency: 'CAD' }), MISSING('family_size_not_stated'));
+});
+
+test('the lowest level in each language is there whichever comes first', () => {
+  const f = facts({ languages: [ielts(CLB9), tef(NCLC7)] });
+  assert.equal(getFact(f, 'ca.language.en_min').value, 9);
+  assert.equal(getFact(f, 'ca.language.fr_min').value, 7);
+  const english = facts({ languages: [ielts(CLB9)] });
+  assert.deepEqual(getFact(english, 'ca.language.fr_min'), { value: 0, state: 'verified' });
+  assert.deepEqual(getFact(facts({ languages: [ielts(CLB9), { test: 'tef', scores: {} }] }), 'ca.language.fr_min'), MISSING('test_not_recognised'));
+});
+
+test('a trade certificate and permission to work are read from the profile', () => {
+  const f = facts({ certificates: [{ kind: 'trade-qualification', country: 'CA' }], person: { authorised_to_work_in: ['CA'] } });
+  assert.equal(getFact(f, 'ca.trade_certificate.exists').value, true);
+  assert.equal(getFact(f, 'ca.authorised_to_work').value, true);
+  assert.equal(getFact(facts({ person: { authorised_to_work_in: [] } }), 'ca.authorised_to_work').value, false);
 });
 
 const relative = (more) => ({ relation: 'sibling', lives_in: 'CA', status: 'citizen', adult: true, ...more });
