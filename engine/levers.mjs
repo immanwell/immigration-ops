@@ -39,7 +39,7 @@ function changesOf({ set, add, raise_to: floors }, facts) {
 /** Finds every assumed or planned entry, however deep, as a list of keys. */
 function uncertainEntries(node, keys = []) {
   if (node === null || typeof node !== 'object') return [];
-  if (node.state === 'assumed' || node.state === 'planned') return [{ keys, state: node.state }];
+  if (node.state === 'assumed' || node.state === 'planned') return [{ keys, state: node.state, entry: node }];
   return Object.entries(node).flatMap(([key, child]) => uncertainEntries(child, [...keys, key]));
 }
 
@@ -77,11 +77,11 @@ export function runLevers(pack, profile, opts) {
     results.push({ id: lever.id, label: lever.label, ...effect });
   }
 
-  for (const { keys, state } of uncertainEntries(profile)) {
+  for (const { keys, state, entry } of uncertainEntries(profile)) {
     const path = keys.join('/');
     const effect = compare(before, evaluateRoute(pack, without(profile, keys), opts));
     if (changesNothing(effect)) continue;
-    results.push({ id: `without:${path}`, label: `Without this ${state} entry: ${path}`, ...effect });
+    results.push({ id: `without:${path}`, label: `Without this ${state} entry: ${entry.test ?? entry.title ?? entry.level ?? entry.relation ?? path}`, ...effect });
   }
   return results;
 }

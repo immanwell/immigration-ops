@@ -134,6 +134,12 @@ test('a group can count only its highest factor', () => {
   assert.deepEqual([partial.lines[0].points, partial.lines[0].missing], [50, ['x']]);
 });
 
+test('a capped group shows the official limit, whatever applies to this person', () => {
+  const band = { id: 'x', label: 'X', kind: 'bands', input: 'person.age', bands: [{ min: 18, points: 5 }], default: 0, source: 's' };
+  assert.equal(one({ kind: 'group', cap: 50, factors: [band] }).lines[0].max, 50);
+  assert.equal(one({ kind: 'group', factors: [band] }).lines[0].max, 5);
+});
+
 test('the total never passes the grid maximum', () => {
   assert.equal(scoreGrid({ ...toy, max: 50 }, 'toy-grid', factsWith()).total, 50);
 });
