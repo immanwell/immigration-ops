@@ -43,7 +43,7 @@ const given = (value) => value !== undefined && value !== null;
  * @param {string} path
  * @returns {{ y: number, m: number, d: number }}
  */
-function parseDate(value, path) {
+export function parseDate(value, path) {
   const match = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (match) {
     const [y, m, d] = match.slice(1).map(Number);

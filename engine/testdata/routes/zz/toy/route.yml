@@ -1,0 +1,46 @@
+# An invented route used only by the engine's own tests. The rules mean nothing.
+id: zz/toy
+name: Toy skilled route
+country: ZZ
+authority: Testland Ministry of Tests
+kind: points-threshold
+leads_to: { status: temporary-residence, on_grant: true }
+status: active
+verified: 2026-11-20
+review_by: 2099-12-31 # far away on purpose, so these tests never go stale
+
+sources:
+  - id: toy-src
+    url: https://www.gov.example/toy-route
+    kind: official
+    checked: 2026-11-20
+
+requirements:
+  - id: lang-min
+    label: Language level 7 or higher
+    rule: { fact: zz.language.level, op: gte, value: 7 }
+    source: toy-src
+  - id: grid-min
+    label: At least 50 grid points
+    rule: { points: toy-grid, op: gte, value: 50 }
+    source: toy-src
+
+points: [toy-grid]
+
+levers:
+  - { id: lang-9, label: Language level 9, set: { zz.language.level: 9 } }
+  - { id: masters, label: Complete a master's degree, set: { education.highest_level: master } }
+
+documents:
+  - id: toy-certificate
+    label: Toy certificate
+    issued_by: Testland Ministry of Tests
+    lead_time: { min: 1, max: 2, unit: weeks }
+    valid_for: { max: 24, unit: months }
+    source: toy-src
+
+fees:
+  - { id: application, label: Application fee, amount: 100, currency: ZZD, per: applicant, source: toy-src }
+
+timeline:
+  - { id: decision, label: Decision, duration: { min: 2, max: 4, unit: months }, source: toy-src }
