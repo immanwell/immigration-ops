@@ -3,7 +3,7 @@
 .private/
 
 # User layer. See DATA_CONTRACT.md. Do not remove these rules in a public fork.
-/config/profile.yml
+/config/
 /data/
 /reports/
 /documents/

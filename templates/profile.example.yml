@@ -1,0 +1,115 @@
+# Your profile. Copy this file to config/profile.yml and change every value:
+#
+#   mkdir -p config && cp templates/profile.example.yml config/profile.yml
+#
+# This person is invented. Everything in config/ is ignored by git and stays on your machine. If
+# you run the tool inside an AI coding CLI, what that CLI reads goes to its provider.
+#
+# How to fill it in
+# - Dates are YYYY-MM-DD. Countries are two capital letters, such as KE or CA.
+# - Leave out what you do not know. The tool then says "unknown" and never guesses.
+# - An empty list, [], means none. Leaving the whole section out means you have not said.
+# - Any entry can have a `state`:
+#     verified  you have the document (this is the default)
+#     assumed   you believe it, but have nothing to show yet
+#     planned   it has not happened yet, such as a test you will take
+#   The tool shows what each result rests on, and what happens without it.
+
+person:
+  name: Amina Example # optional, and never used in a calculation
+  date_of_birth: 1994-08-12
+  citizenships: [KE]
+  residence: KE
+  marital_status: married # single, married, common-law, divorced, separated or widowed
+  # Is your partner moving with you? For Canada, answer false if your partner is already a citizen
+  # or permanent resident there.
+  partner_accompanying: true
+  # You, your partner and all dependent children, including any who are not coming.
+  family_size: 2
+  authorised_to_work_in: [] # countries where you have permission to work, besides your own
+
+# Finished and unfinished credentials, highest first.
+education:
+  # The level on your credential assessment, which can differ from the name of the degree:
+  # secondary, post-secondary-1y, post-secondary-2y, post-secondary-3y, bachelor, master,
+  # professional or doctorate. `professional` is for licensed fields such as medicine or law.
+  - level: bachelor
+    completed: 2016-11-25 # the date you finished, or null if you have not
+    country: KE
+    # The date on your assessment report, for a credential from outside the country you want to
+    # move to. Leave it out if you have none.
+    credential_assessment: 2026-03-02
+    # Only for study in the country you want to move to: two academic years or more, full time?
+    # two_years_full_time: false
+
+# One entry per test. Canada accepts celpip-general, ielts-general, pte-core, tef-canada and
+# tcf-canada.
+languages:
+  - test: ielts-general
+    date: 2026-04-18 # the date of the result, or null for a test you have not taken
+    # Canada asks you to choose English or French as your first official language.
+    first_official_language: true
+    scores: { listening: 8, reading: 7, writing: 7, speaking: 7 }
+  - test: tef-canada
+    state: planned
+    date: null
+    # TEF Canada certificates have two columns. Use "Équivalence ancien score" and say so here.
+    score_column: ancien-score
+    scores: { listening: 217, reading: 181, writing: 271, speaking: 271 }
+  # A test for another country says its language, so it is not taken for a spelling mistake:
+  # - { test: goethe-b1, language: de, date: 2026-02-10, level: B1 }
+
+# Every job from the last ten years. List only work where you did the main duties of the
+# occupation, and in Canada, only work for a Canadian employer while you had temporary status.
+experience:
+  - title: Network technician # optional, for your own reference
+    start: 2019-02-01
+    end: null # null for a job you still have
+    hours_per_week: 40
+    country: KE # where you were when you did the work
+    # The occupation code for each country you are considering. Keep the quotes: without them a
+    # code such as "00010" loses its zeros.
+    occupation: { CA: "22220" }
+    # Answer all of these. Leaving one out makes the years assumed.
+    self_employed: false
+    during_full_time_study: false
+    paid: true
+    # authorised: true # only for work outside your own country: were you allowed to work there?
+
+# Leave this section out if you have no partner. The entries work the same way as yours.
+partner:
+  education:
+    - { level: post-secondary-3y, completed: 2017-06-30, country: KE, credential_assessment: 2026-03-02 }
+  languages:
+    - test: ielts-general
+      date: 2026-04-18
+      first_official_language: true
+      scores: { listening: 6, reading: 6, writing: 5.5, speaking: 6 }
+  experience: []
+
+# Savings you can use and prove, without loans or property.
+funds:
+  amount: 2100000
+  currency: KES
+
+nominations: []
+# - { country: CA, province: SK, express_entry_stream: true }
+
+job_offers: []
+# - { country: CA, occupation: { CA: "22220" }, hours_per_week: 40, lasts_a_year: true, seasonal: false }
+
+# Certificates of qualification in a trade.
+certificates: []
+# - { kind: trade-qualification, country: CA, valid_until: null } # null if it does not expire
+
+# Relatives in a country you want to move to. `relation` is parent, grandparent, child, grandchild,
+# sibling, aunt-or-uncle, niece-or-nephew or other. `status` is citizen, permanent-resident or
+# other. `of` is me or partner.
+family: []
+# - { relation: sibling, of: me, lives_in: CA, status: citizen, adult: true }
+
+preferences:
+  countries: [CA]
+  home_currency: KES
+  # What one unit costs in your home currency. Look the rate up and change it: this one is invented.
+  fx: { CAD: 95 }

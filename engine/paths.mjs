@@ -9,7 +9,7 @@
 
 /** @type {readonly string[]} */
 export const USER_PATHS = Object.freeze([
-  'config/profile.yml',
+  'config/',
   'data/',
   'reports/',
   'documents/',

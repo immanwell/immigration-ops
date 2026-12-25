@@ -13,7 +13,7 @@ Never modified by an update. Ignored by git by default.
 
 | Path | Purpose |
 |---|---|
-| `config/profile.yml` | Your profile: age, education, experience, languages, funds, family, preferences |
+| `config/` | `profile.yml`, your profile: age, education, experience, languages, funds, family, preferences |
 | `data/` | Your tracker, document checklist and history |
 | `reports/` | Your generated assessments and plans |
 | `documents/` | Your own scans and certificates. The tool tracks facts about a document (have it, issue date, expiry). It does not open the file unless you ask in that session. |
