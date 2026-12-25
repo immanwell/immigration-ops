@@ -40,12 +40,18 @@ in `routes/`, a deterministic engine in `engine/` does all arithmetic, and Markd
 
 ## Modes
 
-Modes arrive with v0.1.0. This table is updated as they ship.
+When someone asks for `/immigration-ops <mode>`, or for what a mode does, read `modes/_shared.md`
+first, then the file of the mode, and follow it. Claude Code finds the same entry point in
+`.claude/skills/immigration-ops/SKILL.md`.
 
-| Mode | State |
-|---|---|
-| `onboard`, `route` | Planned, v0.1.0 |
-| `assess`, `compare` | Planned, v0.2.0 |
-| `plan`, `documents`, `tracker` | Planned, v0.3.0 |
-| `verify`, `sponsor-check`, `scam-check` | Planned, v0.4.0 |
-| `job-check` | Planned, v0.5.0 |
+| Mode | File | State |
+|---|---|---|
+| `onboard` | `modes/onboard.md` | Works |
+| `route` | `modes/route.md` | Works |
+| `assess`, `compare` | | Planned, v0.2.0 |
+| `plan`, `documents`, `tracker` | | Planned, v0.3.0 |
+| `verify`, `sponsor-check`, `scam-check` | | Planned, v0.4.0 |
+| `job-check` | | Planned, v0.5.0 |
+
+Commands: `node scripts/assess.mjs` (JSON), `node scripts/report.mjs` (a report with every number
+filled in), `npm run doctor`, `npm run validate`, `npm test`.
