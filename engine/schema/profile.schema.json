@@ -1,0 +1,519 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile",
+  "title": "config/profile.yml",
+  "description": "One person's profile. templates/profile.example.yml explains every field.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_of_birth": {
+          "$ref": "route#/$defs/date"
+        },
+        "citizenships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/country"
+          }
+        },
+        "residence": {
+          "$ref": "#/$defs/country"
+        },
+        "marital_status": {
+          "enum": [
+            "single",
+            "married",
+            "common-law",
+            "divorced",
+            "separated",
+            "widowed",
+            null
+          ]
+        },
+        "partner_accompanying": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "family_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "authorised_to_work_in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/country"
+          }
+        }
+      }
+    },
+    "education": {
+      "$ref": "#/$defs/education"
+    },
+    "languages": {
+      "$ref": "#/$defs/languages"
+    },
+    "experience": {
+      "$ref": "#/$defs/experience"
+    },
+    "partner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "education": {
+          "$ref": "#/$defs/education"
+        },
+        "languages": {
+          "$ref": "#/$defs/languages"
+        },
+        "experience": {
+          "$ref": "#/$defs/experience"
+        }
+      }
+    },
+    "funds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "equivalents": {
+          "$ref": "#/$defs/amounts"
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        }
+      }
+    },
+    "nominations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "$ref": "#/$defs/country"
+          },
+          "province": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "express_entry_stream": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    },
+    "job_offers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "$ref": "#/$defs/country"
+          },
+          "occupation": {
+            "$ref": "#/$defs/occupation"
+          },
+          "hours_per_week": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lasts_a_year": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "seasonal": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    },
+    "certificates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "trade-qualification",
+              "other"
+            ]
+          },
+          "country": {
+            "$ref": "#/$defs/country"
+          },
+          "valid_until": {
+            "description": "null when it does not expire.",
+            "anyOf": [
+              {
+                "$ref": "route#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    },
+    "family": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "relation": {
+            "type": "string"
+          },
+          "lives_in": {
+            "$ref": "#/$defs/country"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adult": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "of": {
+            "enum": [
+              "me",
+              "partner"
+            ]
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "countries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/country"
+          }
+        },
+        "home_currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "fx": {
+          "$ref": "#/$defs/amounts"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "enum": [
+        "verified",
+        "assumed",
+        "planned"
+      ]
+    },
+    "country": {
+      "type": "string",
+      "format": "country-code"
+    },
+    "currency": {
+      "type": "string",
+      "format": "currency-code"
+    },
+    "amounts": {
+      "type": "object",
+      "propertyNames": {
+        "format": "currency-code"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "occupation": {
+      "description": "Codes by country, in quotes.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "completed"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "secondary",
+              "post-secondary-1y",
+              "post-secondary-2y",
+              "post-secondary-3y",
+              "bachelor",
+              "master",
+              "professional",
+              "doctorate"
+            ]
+          },
+          "completed": {
+            "description": "null when it is not finished.",
+            "anyOf": [
+              {
+                "$ref": "route#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "$ref": "#/$defs/country"
+          },
+          "credential_assessment": {
+            "description": "The date of the report.",
+            "anyOf": [
+              {
+                "$ref": "route#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "two_years_full_time": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "test"
+        ],
+        "properties": {
+          "test": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "date": {
+            "description": "null for a test not taken yet.",
+            "anyOf": [
+              {
+                "$ref": "route#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_official_language": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "score_column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scores": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "listening": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "reading": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "writing": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "speaking": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "overall": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "level": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end"
+        ],
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start": {
+            "$ref": "route#/$defs/date"
+          },
+          "end": {
+            "description": "null for a job still held.",
+            "anyOf": [
+              {
+                "$ref": "route#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours_per_week": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "country": {
+            "$ref": "#/$defs/country"
+          },
+          "occupation": {
+            "$ref": "#/$defs/occupation"
+          },
+          "self_employed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "during_full_time_study": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "paid": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "authorised": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    }
+  }
+}

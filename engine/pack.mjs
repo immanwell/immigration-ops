@@ -1,7 +1,7 @@
 /**
  * Loads a route pack from disk and checks that it is well formed.
  *
- * This is the only engine module that reads files. A pack is data a contributor wrote, so
+ * This and schema.mjs are the only engine modules that read files. A pack is data a contributor wrote, so
  * `validatePack` looks for the mistakes that would otherwise show up as a wrong number.
  *
  * @typedef {{ route: object, grids: Record<string, object>, country: object,
@@ -9,13 +9,11 @@
  *   dir: string }} Pack
  */
 
-import { readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import Ajv from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
-import { parseDate } from './facts.mjs';
+import { schemaErrors } from './schema.mjs';
 
 const ROUTE_ID = /^[a-z]{2}\/[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -102,44 +100,6 @@ export async function loadPack(routesRoot, routeId) {
     loadCountry(dirname(dir)),
   ]);
   return { route, grids: points?.grids, fixtures, dir, ...forCountry };
-}
-
-const ajv = new Ajv({ allErrors: true, discriminator: true, strictTypes: false });
-ajv.addFormat('iso-date', (text) => {
-  try {
-    return Boolean(parseDate(text, ''));
-  } catch {
-    return false;
-  }
-});
-for (const name of ['route', 'points', 'country', 'fixture', 'shared', 'draws']) {
-  ajv.addSchema(JSON.parse(readFileSync(new URL(`./schema/${name}.schema.json`, import.meta.url), 'utf8')));
-}
-
-/** One readable line per schema error. */
-function schemaErrors(schema, data, file) {
-  const check = ajv.getSchema(schema);
-  if (check(data)) return [];
-  const lines = check.errors
-    // An "exactly one of" failure also reports each option it tried, and "if" repeats "then".
-    .filter((e) => e.keyword !== 'if' && !/\/oneOf\/\d+\/required$/.test(e.schemaPath))
-    .map(({ instancePath, keyword, message, params }) => {
-      const where = instancePath.slice(1) || '(top level)';
-      if (keyword === 'additionalProperties') return `${where} has an unknown field "${params.additionalProperty}"`;
-      if (keyword === 'enum') return `${where} must be one of ${params.allowedValues.join(', ')}`;
-      if (keyword === 'format') return `${where} must be a real date as YYYY-MM-DD`;
-      if (keyword === 'discriminator') return `${where} has an unknown kind ${JSON.stringify(params.tagValue)}`;
-      if (keyword === 'oneOf') return `${where} must have exactly one of ${oneOfOptions(instancePath)}`;
-      if (keyword === 'not') return `${where} can have max or below, not both`;
-      return `${where} ${message}`;
-    });
-  return [...new Set(lines)].map((line) => `${file}: ${line}`);
-}
-
-/** The places where a schema offers a choice of fields. */
-function oneOfOptions(path) {
-  if (/\/(rule|when|not|all\/\d+|any\/\d+)$/.test(path)) return 'all, any, not, fact with op, points with op';
-  return /^\/levers\//.test(path) ? 'set, add, raise_to' : 'input, inputs';
 }
 
 const flatten = (factors) => factors.flatMap((f) => [f, ...flatten(f.factors ?? [])]);
@@ -263,7 +223,10 @@ export function validatePack(pack) {
   // With a field missing or of the wrong type, the checks between files would only add noise.
   if (errors.length === 0) errors.push(...linkProblems(pack, at));
   for (const [name, fixture] of Object.entries(pack.fixtures)) {
-    errors.push(...schemaErrors('fixture', fixture, `${folder}/fixtures/${name}`));
+    const file = `${folder}/fixtures/${name}`;
+    errors.push(...schemaErrors('fixture', fixture, file));
+    // A persona uses the same fields a real person's profile does.
+    if (fixture?.profile) errors.push(...schemaErrors('profile', fixture.profile, `${file}: profile`));
   }
   return errors;
 }
