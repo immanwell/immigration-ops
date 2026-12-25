@@ -1,0 +1,190 @@
+id: ca/express-entry-fsw
+name: Express Entry, Federal Skilled Worker Program
+country: CA
+authority: Immigration, Refugees and Citizenship Canada
+kind: points-draw
+leads_to: { status: permanent-residence, on_grant: true }
+status: active
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: skilled-workers
+    title: Federal Skilled Worker Program
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html
+    kind: official
+    checked: 2026-12-25
+  - id: ranking-criteria
+    title: Comprehensive Ranking System criteria
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html
+    kind: official
+    checked: 2026-12-25
+  - id: ministerial-instructions
+    title: Ministerial Instructions respecting the Express Entry system, current
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system/current.html
+    kind: official
+    checked: 2026-12-25
+  - id: education-assessment
+    title: Educational credential assessment
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessment.html
+    kind: official
+    checked: 2026-12-25
+  - id: language-results
+    title: Language test results
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html
+    kind: official
+    checked: 2026-12-25
+  - id: proof-of-funds
+    title: Proof of funds
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html
+    kind: official
+    checked: 2026-12-25
+  - id: police-certificates
+    title: Police certificates
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/police-certificates.html
+    kind: official
+    checked: 2026-12-25
+  - id: documents
+    title: Get your documents ready
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html
+    kind: official
+    checked: 2026-12-25
+  - id: apply
+    title: Apply for permanent residence
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html
+    kind: official
+    checked: 2026-12-25
+  - id: fees
+    title: Fee list
+    url: https://ircc.canada.ca/english/information/fees/fees.asp
+    kind: official
+    checked: 2026-12-25
+  - id: rounds
+    title: Rounds of invitations
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html
+    kind: official
+    checked: 2026-12-25
+
+requirements:
+  - id: language
+    label: First official language at CLB or NCLC 7 or higher in all four abilities
+    rule: { fact: ca.language.first.clb_min, op: gte, value: 7 }
+    source: skilled-workers
+  - id: work-experience
+    label: One year of paid skilled work in a single occupation, within the last 10 years
+    rule: { fact: ca.experience.single_occupation_years, op: gte, value: 1 }
+    source: skilled-workers
+  - id: education
+    label: A secondary or post-secondary credential, with an assessment if it is from outside Canada
+    rule: { fact: ca.education.level, op: ne, value: none }
+    source: skilled-workers
+  - id: selection-grid
+    label: At least 67 points out of 100 on the selection factors
+    rule: { points: fsw-grid, op: gte, value: 67 }
+    source: skilled-workers
+  - id: settlement-funds
+    label: Enough money for the size of the family, or a valid job offer and permission to work in Canada
+    rule:
+      any:
+        - { fact: ca.funds.sufficient, op: eq, value: true }
+        - all:
+            - { fact: ca.job_offer.qualifying, op: eq, value: true }
+            - { fact: ca.authorised_to_work, op: eq, value: true }
+    source: proof-of-funds
+
+not_checked:
+  - id: outside-quebec
+    label: You plan to live outside the province of Quebec, which selects its own skilled workers
+    source: skilled-workers
+  - id: admissibility
+    label: You are admissible to Canada, which covers security, criminal and medical reasons
+    source: skilled-workers
+  - id: main-duties
+    label: You did what the lead statement of your NOC occupation says, and most of its main duties
+    source: skilled-workers
+  - id: funds-available
+    label: You can legally access the money, and none of it is borrowed or tied up in property
+    source: proof-of-funds
+
+points: [fsw-grid, crs]
+competitiveness: { kind: draw-cutoffs, grid: crs, draws: draws, program: fsw }
+
+levers:
+  - id: language-one-level
+    label: One level higher in every ability of your first official language
+    add:
+      ca.language.first.clb.speaking: 1
+      ca.language.first.clb.listening: 1
+      ca.language.first.clb.reading: 1
+      ca.language.first.clb.writing: 1
+      ca.language.first.clb_min: 1
+  - id: french
+    label: French as a second language at NCLC 7 in every ability
+    when: { fact: ca.language.first.language, op: eq, value: en }
+    set:
+      ca.language.second.clb.speaking: 7
+      ca.language.second.clb.listening: 7
+      ca.language.second.clb.reading: 7
+      ca.language.second.clb.writing: 7
+      ca.language.second.clb_min: 7
+      ca.language.fr_min: 7
+  - id: english
+    label: English as a second language at CLB 7 in every ability
+    when: { fact: ca.language.first.language, op: eq, value: fr }
+    set:
+      ca.language.second.clb.speaking: 7
+      ca.language.second.clb.listening: 7
+      ca.language.second.clb.reading: 7
+      ca.language.second.clb.writing: 7
+      ca.language.second.clb_min: 7
+      ca.language.en_min: 7
+  - id: second-credential
+    label: A second post-secondary credential, assessed, beside one of three or more years
+    when: { fact: ca.education.level, op: eq, value: three-year }
+    set: { ca.education.level: two-or-more }
+  - id: masters
+    label: A completed master's degree, assessed
+    set: { ca.education.level: master }
+  - id: job-offer
+    label: A qualifying job offer in Canada, in an occupation that is not high-wage
+    when: { fact: ca.job_offer.qualifying, op: eq, value: false }
+    set: { ca.job_offer.qualifying: true }
+  - id: high-wage-job-offer
+    label: A qualifying job offer in an occupation paying at least 1.3 times the median wage
+    when: { fact: ca.job_offer.high_wage_level, op: eq, value: none }
+    set: { ca.job_offer.qualifying: true, ca.job_offer.high_wage_level: 1.3x }
+  - id: nomination
+    label: A nomination from a province or territory
+    set: { ca.nomination.exists: true }
+
+documents:
+  - { id: passport, label: Passport or travel document, issued_by: Your country's passport office, source: documents }
+  - id: language-test
+    label: Approved language test result
+    issued_by: A testing agency approved by IRCC
+    valid_for: { max: 24, unit: months }
+    source: language-results
+  - id: education-assessment
+    label: Educational credential assessment, for education outside Canada
+    issued_by: An organization IRCC has designated, such as World Education Services
+    valid_for: { max: 60, unit: months }
+    source: education-assessment
+  - { id: work-proof, label: "Proof of work experience, such as reference letters from employers", issued_by: Your employers, source: documents }
+  - { id: funds-letter, label: Letters from your banks showing the money you have, issued_by: Your banks, source: proof-of-funds }
+  - id: police-certificates
+    label: Police certificates for every country you stayed in for 6 months in a row or longer in the last 10 years
+    issued_by: The police or government of each country
+    source: police-certificates
+  - { id: medical-exam, label: Medical exam, issued_by: A panel physician approved by IRCC, source: apply }
+
+fees:
+  - { id: application, label: Processing fee, amount: 990, currency: CAD, per: applicant, source: fees }
+  - { id: right-of-residence, label: Right of permanent residence fee, amount: 600, currency: CAD, per: applicant, source: fees }
+  - { id: partner-application, label: Processing fee for a partner, amount: 990, currency: CAD, per: partner, source: fees }
+  - { id: partner-right-of-residence, label: Right of permanent residence fee for a partner, amount: 600, currency: CAD, per: partner, source: fees }
+  - { id: child, label: Processing fee for a dependent child, amount: 270, currency: CAD, per: child, source: fees }
+  - { id: biometrics, label: "Biometrics, where your nationality needs them", amount: 85, currency: CAD, per: person, source: fees }
+
+timeline:
+  - { id: profile, label: A profile stays in the pool, duration: { max: 12, unit: months }, source: apply }
+  - { id: invitation, label: Time to apply after an invitation, duration: { max: 60, unit: days }, source: apply }

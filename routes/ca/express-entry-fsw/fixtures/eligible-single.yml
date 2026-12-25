@@ -1,0 +1,22 @@
+# Selection grid: language 4 x 6 = 24, education 21, experience 4 years = 13, age 12. Total 70.
+# Ranking score, no partner: age 29 = 110, three-year degree = 120, CLB 9 = 4 x 31 = 124.
+#   Transferability: degree with CLB 9 = 25, three or more years abroad with CLB 9 = 50.
+#   110 + 120 + 124 + 75 = 429.
+name: Clearly eligible, single, employed abroad
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1997-06-15, partner_accompanying: false, family_size: 1, authorised_to_work_in: [] }
+  education: [{ level: bachelor, completed: 2019-06-30, country: ZZ, credential_assessment: 2026-02-01 }]
+  languages:
+    - { test: ielts-general, date: 2026-05-10, first_official_language: true, scores: { speaking: 7, listening: 8, reading: 7, writing: 7 } }
+  experience:
+    - { start: 2021-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "22220" }, self_employed: false, during_full_time_study: false }
+  funds: { amount: 20000, currency: CAD }
+  nominations: []
+  job_offers: []
+  certificates: []
+  family: []
+expect:
+  eligibility: met
+  points: { fsw-grid: 70, crs: 429 }
+  requirements: { language: met, work-experience: met, education: met, selection-grid: met, settlement-funds: met }

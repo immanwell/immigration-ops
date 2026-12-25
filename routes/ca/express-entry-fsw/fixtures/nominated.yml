@@ -1,0 +1,24 @@
+# Selection grid: language 24, education 21, two years = 11, age 38 = 9, sister in Canada = 5.
+#   Total 70.
+# Ranking score: age 61, degree 120, CLB 9 = 124. Core 305.
+#   Transferability: degree with CLB 9 = 25, two years abroad with CLB 9 = 25.
+#   Additional: nomination 600 and sibling 15, capped at 600.
+#   305 + 50 + 600 = 955.
+name: Eligible, with a provincial nomination and a sister in Canada
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1988-02-10, partner_accompanying: false, family_size: 1, authorised_to_work_in: [] }
+  education: [{ level: bachelor, completed: 2010-06-30, country: ZZ, credential_assessment: 2025-05-01 }]
+  languages:
+    - { test: celpip-general, date: 2025-11-15, first_official_language: true, scores: { speaking: 9, listening: 9, reading: 9, writing: 9 } }
+  experience:
+    - { start: 2023-01-01, end: 2024-12-31, hours_per_week: 38, country: ZZ, occupation: { CA: "31301" }, self_employed: false, during_full_time_study: false }
+  funds: { amount: 25000, currency: CAD }
+  nominations: [{ country: CA, province: SK }]
+  job_offers: []
+  certificates: []
+  family: [{ relation: sibling, lives_in: CA, status: citizen, adult: true }]
+expect:
+  eligibility: met
+  points: { fsw-grid: 70, crs: 955 }
+  requirements: { language: met, work-experience: met, education: met, selection-grid: met, settlement-funds: met }

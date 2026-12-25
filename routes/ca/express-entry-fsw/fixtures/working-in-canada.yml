@@ -1,0 +1,28 @@
+# Selection grid: language 24, master's 23, three years = 11, age 27 = 12, job offer 10.
+#   Adaptability: past work in Canada 10 and job offer 5, capped at 10. Total 90.
+# Ranking score: age 110, master's 135, CLB 10 = 4 x 34 = 136.
+#   Labour market: two years in Canada 53 and a year at 1.5 times the median wage 40 = 93. The job
+#   offer at the same level is 70, and only the higher counts. Core 474.
+#   Transferability: master's with CLB 9 = 50 and with two years in Canada = 50, capped at 50. One
+#   year abroad with CLB 9 = 25 and with two years in Canada = 25. Together 100.
+#   474 + 100 = 574.
+# The savings are too low, but a job offer and permission to work in Canada replace them.
+name: Eligible, already working in Canada with a job offer
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1999-01-15, partner_accompanying: false, family_size: 1, authorised_to_work_in: [CA] }
+  education: [{ level: master, completed: 2022-06-30, country: ZZ, credential_assessment: 2025-08-01 }]
+  languages:
+    - { test: pte-core, date: 2026-06-01, first_official_language: true, scores: { speaking: 89, listening: 89, reading: 88, writing: 90 } }
+  experience:
+    - { start: 2023-01-01, end: 2023-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21231" }, self_employed: false, during_full_time_study: false }
+    - { start: 2024-06-01, end: 2026-05-31, hours_per_week: 40, country: CA, occupation: { CA: "21231" }, self_employed: false, during_full_time_study: false, authorised: true }
+  funds: { amount: 5000, currency: CAD }
+  nominations: []
+  job_offers: [{ country: CA, occupation: { CA: "21231" }, hours_per_week: 40, lasts_a_year: true, seasonal: false }]
+  certificates: []
+  family: []
+expect:
+  eligibility: met
+  points: { fsw-grid: 90, crs: 574 }
+  requirements: { language: met, work-experience: met, education: met, selection-grid: met, settlement-funds: met }

@@ -1,0 +1,30 @@
+# Selection grid: CLB 8 = 4 x 5 = 20, master's = 23, six years = 15, age 34 = 12, partner at CLB 4
+#   or higher = 5. Total 75.
+# Ranking score, with a partner: age 75, master's 126, CLB 8 = 4 x 22 = 88. Core 289.
+#   Partner: degree 8, CLB 5 = 4 x 1 = 4. Partner 12.
+#   Transferability: master's with CLB 8 = 25, three or more years abroad with CLB 8 = 25.
+#   289 + 12 + 50 = 351.
+# The funds are exactly the amount for a family of two.
+name: Eligible, with a partner who is coming too
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1992-03-20, partner_accompanying: true, family_size: 2, authorised_to_work_in: [] }
+  education: [{ level: master, completed: 2017-06-30, country: ZZ, credential_assessment: 2025-09-01 }]
+  languages:
+    - { test: ielts-general, date: 2026-04-01, first_official_language: true, scores: { speaking: 6.5, listening: 7.5, reading: 6.5, writing: 6.5 } }
+  experience:
+    - { start: 2019-01-01, end: 2024-12-31, hours_per_week: 40, country: ZZ, occupation: { CA: "21222" }, self_employed: false, during_full_time_study: false }
+  partner:
+    education: [{ level: bachelor, completed: 2016-06-30, country: ZZ, credential_assessment: 2025-09-01 }]
+    languages:
+      - { test: ielts-general, date: 2026-04-01, first_official_language: true, scores: { speaking: 5, listening: 5, reading: 4, writing: 5 } }
+    experience: []
+  funds: { amount: 19001, currency: CAD }
+  nominations: []
+  job_offers: []
+  certificates: []
+  family: []
+expect:
+  eligibility: met
+  points: { fsw-grid: 75, crs: 351 }
+  requirements: { language: met, work-experience: met, education: met, selection-grid: met, settlement-funds: met }

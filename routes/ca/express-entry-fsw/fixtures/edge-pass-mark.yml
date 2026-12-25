@@ -1,0 +1,25 @@
+# Exactly on the pass mark. Selection grid: CLB 7 = 4 x 4 = 16, French at NCLC 5 = 4, education 21,
+#   exactly six years = 15, age 36 = 11. Total 67.
+# Ranking score: age 72, degree 120, CLB 7 = 4 x 17 = 68, NCLC 5 = 4 x 1 = 4. Core 264.
+#   Transferability: degree with CLB 7 = 13, three or more years abroad with CLB 7 = 25.
+#   264 + 38 = 302. French at NCLC 5 is too low for the additional points.
+# The funds are the exact amount after conversion, so that requirement rests on the exchange rate.
+name: Edge case, exactly 67 on the selection grid
+as_of: 2026-12-25
+profile:
+  person: { date_of_birth: 1990-08-01, partner_accompanying: false, family_size: 1, authorised_to_work_in: [] }
+  education: [{ level: post-secondary-3y, completed: 2012-06-30, country: ZZ, credential_assessment: 2025-03-01 }]
+  languages:
+    - { test: ielts-general, date: 2026-01-20, first_official_language: true, scores: { speaking: 6, listening: 6, reading: 6, writing: 6 } }
+    - { test: tef-canada, score_column: ancien-score, date: 2026-02-20, scores: { speaking: 226, listening: 181, reading: 151, writing: 226 } }
+  experience:
+    - { start: 2018-07-01, end: 2024-06-30, hours_per_week: 30, country: ZZ, occupation: { CA: "72200" }, self_employed: false, during_full_time_study: false }
+  funds: { amount: 40000, currency: ZZD, equivalents: { CAD: 15263 } }
+  nominations: []
+  job_offers: []
+  certificates: []
+  family: []
+expect:
+  eligibility: met
+  points: { fsw-grid: 67, crs: 302 }
+  requirements: { language: met, work-experience: met, education: met, selection-grid: met, settlement-funds: met }
