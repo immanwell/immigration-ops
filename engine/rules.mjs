@@ -69,8 +69,15 @@ function evaluatePoints({ points: gridId, op, value }, { scoreGrid }) {
   return answer(holds, assumed);
 }
 
-/** `decisive` is the status that settles the group whatever the other children say. */
-function combine(results, decisive, otherwise) {
+/**
+ * Joins several results into one. `decisive` is the status that settles it whatever the others
+ * say: `not_met` when all are needed, `met` when any will do.
+ * @param {RuleResult[]} results
+ * @param {Status} decisive
+ * @param {Status} otherwise
+ * @returns {RuleResult}
+ */
+export function combine(results, decisive, otherwise) {
   const deciding = results.filter((r) => r.status === decisive);
   if (deciding.length) {
     // One child is enough, so one that needs no assumption makes the answer solid.
