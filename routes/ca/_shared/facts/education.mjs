@@ -33,15 +33,22 @@ function readCredential(entry, where, { assessment }, asOf) {
 
 function levelOf(entries, where, tables, asOf) {
   if (entries.length === 0) return { value: 'none', state: 'verified' };
+  // `completed` is a date, or null for a credential not finished. Left out, it could be either.
+  const undated = entries.filter((entry) => entry.completed === undefined);
+  const above = (list, rank) => list.some((entry) => RANKS.indexOf(RANK_OF[entry.level]) > RANKS.indexOf(rank));
   const completed = entries
     .map((entry, i) => [entry, `${where}/${i}`])
     .filter(([entry]) => given(entry.completed) && entry.completed <= asOf)
     .map(([entry, path]) => readCredential(entry, path, tables, asOf));
   const valid = completed.filter((c) => !c.problem).sort(solidity);
-  if (valid.length === 0) return missing(completed[0]?.problem ?? 'not_completed');
+  if (valid.length === 0) return missing(completed[0]?.problem ?? (undated.length ? 'completion_not_stated' : 'not_completed'));
 
   const top = valid.reduce((best, next) => (RANKS.indexOf(next.rank) > RANKS.indexOf(best.rank) ? next : best));
-  const single = { value: top.rank, state: top.state, ...(top.reason && { reason: top.reason }) };
+  if (above(undated, top.rank)) return missing('completion_not_stated');
+  // A higher credential whose assessment has run out would count again with a new one.
+  const lapsed = completed.filter((c) => c.problem);
+  const why = top.reason ?? (above(lapsed, top.rank) ? lapsed[0].problem : undefined);
+  const single = { value: top.rank, state: top.state, ...(why && { reason: why }) };
   const long = valid.find((c) => tables.two_or_more.needs_one_of.includes(c.level));
   const other = valid.find((c) => c !== long && c.level !== 'secondary');
   if (!long || !other || RANKS.indexOf(top.rank) > RANKS.indexOf('two-or-more')) return single;

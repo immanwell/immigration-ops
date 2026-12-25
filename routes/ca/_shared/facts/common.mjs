@@ -19,14 +19,16 @@ export function countryCode(value, where) {
 }
 
 /**
- * True when any entry passes. `test` answers true, false, or undefined when the entry does not
- * say enough, and one undefined answer makes the whole fact unknown unless another entry passes.
+ * True when any entry passes. `test` answers true or false, undefined when the entry does not say
+ * enough, or a reason in words when a rule is not covered. Either of the last two makes the whole
+ * fact unknown, unless another entry passes.
  */
 export function anyEntry(entries, test) {
   const answers = entries.map((entry, i) => [test(entry, i), stateOf(entry)]);
   const yes = answers.filter(([answer]) => answer === true).map(([, state]) => state);
   if (yes.length) return { value: true, state: strongest(yes) };
-  if (answers.some(([answer]) => answer === undefined)) return missing('details_not_stated');
+  const open = answers.find(([answer]) => answer !== false);
+  if (open) return missing(open[0] ?? 'details_not_stated');
   return { value: false, state: answers.length ? weakestState(answers.map(([, state]) => state)) : 'verified' };
 }
 

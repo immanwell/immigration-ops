@@ -13,8 +13,8 @@ const PLACES = {
  * Years of work that count for one measure in work-experience.yml.
  *
  * A job that does not say enough to be counted makes the years a minimum, not a final figure. A
- * job that is counted without saying it was not self-employed, or not during full-time study,
- * makes them assumed where that would have ruled it out. `wanted` picks occupations by NOC code.
+ * job that is counted without saying it was paid, authorised, not self-employed or not during
+ * full-time study makes them assumed, where that would have ruled it out. `wanted` picks occupations by NOC code.
  */
 function countYears(entries, where, measure, digit, asOf, wanted = () => true) {
   // Checks every entry first, so an error names the right one.
@@ -30,7 +30,14 @@ function countYears(entries, where, measure, digit, asOf, wanted = () => true) {
     }
     if (!PLACES[measure.where](country)) return;
     if (entry.paid === false || (measure.authorised_only && entry.authorised === false)) return;
-    if (measure.full_time_only && given(entry.hours_per_week) && entry.hours_per_week < measure.full_time_hours) return;
+    let doubt;
+    if (!given(entry.paid)) doubt = 'pay_not_stated';
+    if (measure.authorised_only && !given(entry.authorised)) doubt = 'authorisation_not_stated';
+    if (measure.full_time_only && given(entry.hours_per_week) && entry.hours_per_week < measure.full_time_hours) {
+      // The page asks for "full-time work" here, and elsewhere counts several jobs together.
+      open ??= 'part_time_unclear';
+      return;
+    }
     const noc = nocOf(entry, `${where}/${i}`);
     if (measure.teer) {
       if (!noc) {
@@ -39,9 +46,18 @@ function countYears(entries, where, measure, digit, asOf, wanted = () => true) {
       }
       if (!measure.teer.includes(Number(noc[digit - 1])) || !wanted(noc)) return;
     }
-    if (!measure.full_time_study) {
+    if (measure.full_time_study === false) {
       if (entry.during_full_time_study) return;
-      if (!given(entry.during_full_time_study)) assumed ??= 'study_not_stated';
+      if (!given(entry.during_full_time_study)) doubt = 'study_not_stated';
+    }
+    if (measure.full_time_study === 'continuous' && entry.during_full_time_study !== false
+      && experienceYears([entry], asOf, { fullTimeHours: measure.full_time_hours, section: where }).value < 1) {
+      // Several short student jobs may have gaps between them, which would rule them out.
+      if (entry.during_full_time_study) {
+        open ??= 'student_work_continuity';
+        return;
+      }
+      doubt = 'study_not_stated';
     }
     if (measure.self_employed !== true) {
       if (entry.self_employed) {
@@ -49,8 +65,9 @@ function countYears(entries, where, measure, digit, asOf, wanted = () => true) {
         else if (measure.special_occupations?.includes(noc)) open ??= 'special_rule_not_covered';
         return;
       }
-      if (!given(entry.self_employed)) assumed ??= 'self_employment_not_stated';
+      if (!given(entry.self_employed)) doubt = 'self_employment_not_stated';
     }
+    assumed ??= doubt;
     counted.push(entry);
   });
 
@@ -107,24 +124,33 @@ export function addJobOffer(facts, { qualifying }, { levels }, { teer }) {
   const offers = getFact(facts, 'profile.job_offers').value;
   if (!offers) return;
   const nocs = offers.map((offer, i) => nocOf(offer, `job_offers/${i}`));
-  const qualifies = (offer, i) => every([
-    inCanada(offer.country, `job_offers/${i}/country`),
-    matches(nocs[i], (noc) => qualifying.teer.includes(Number(noc[teer.digit - 1]))),
-    matches(offer.hours_per_week, (hours) => hours >= qualifying.hours_per_week),
-    matches(offer.lasts_a_year, (yes) => yes === true),
-    matches(offer.seasonal, (yes) => yes === false),
-  ]);
-  const offer = anyEntry(offers, qualifies);
-  if (offer.value !== true) {
-    facts.set('ca.job_offer.qualifying', offer);
-    facts.set('ca.job_offer.high_wage_level', offer.value === false ? { ...offer, value: 'none' } : offer);
-    return;
-  }
-  const level = (noc) => Object.keys(levels).find((ratio) => levels[ratio].occupations.includes(noc)) ?? 'none';
-  const order = [...Object.keys(levels), 'none'];
-  const found = offers.map((o, i) => (qualifies(o, i) ? level(nocs[i]) : 'none')).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const qualifies = (offer, i) => {
+    const answer = every([
+      inCanada(offer.country, `job_offers/${i}/country`),
+      matches(nocs[i], (noc) => qualifying.teer.includes(Number(noc[teer.digit - 1]))),
+      matches(offer.hours_per_week, (hours) => hours >= qualifying.hours_per_week),
+      matches(offer.lasts_a_year, (yes) => yes === true),
+      matches(offer.seasonal, (yes) => yes === false),
+    ]);
+    const special = qualifying.special_occupations.includes(nocs[i]) && offer.country === COUNTRY;
+    return answer === false && special ? 'special_rule_not_covered' : answer;
+  };
   // An officer decides whether an offer is genuine, so it is never certain.
-  const doubt = { state: weakestState([offer.state, 'assumed']), reason: 'officer_decides' };
-  facts.set('ca.job_offer.qualifying', { value: true, ...doubt });
-  facts.set('ca.job_offer.high_wage_level', { value: found[0], ...doubt });
+  const doubted = ({ value, state }) => ({ value, state: weakestState([state, 'assumed']), reason: 'officer_decides' });
+  const qualifyingOffer = anyEntry(offers, qualifies);
+  facts.set('ca.job_offer.qualifying', qualifyingOffer.value ? doubted(qualifyingOffer) : qualifyingOffer);
+
+  // The best level any offer reaches. An unclear offer matters only at a level above that.
+  const atLevel = (ratio) => anyEntry(offers, (offer, i) => {
+    if (nocs[i] === undefined) return qualifies(offer, i);
+    return levels[ratio].occupations.includes(nocs[i]) ? qualifies(offer, i) : false;
+  });
+  let result = { value: 'none', state: qualifyingOffer.value === false ? qualifyingOffer.state : 'verified' };
+  for (const ratio of Object.keys(levels)) {
+    const best = atLevel(ratio);
+    if (best.value === false) continue;
+    result = best.value ? { ...doubted(best), value: ratio } : best;
+    break;
+  }
+  facts.set('ca.job_offer.high_wage_level', result);
 }

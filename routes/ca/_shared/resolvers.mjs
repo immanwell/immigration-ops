@@ -35,7 +35,7 @@ export default function resolve(known, { shared, asOf }) {
   addEducation(facts, shared.education, asOf);
   addExperience(facts, shared['work-experience'], shared['high-wage-occupations'], asOf);
   addJobOffer(facts, shared['job-offer'], shared['high-wage-occupations'], shared['work-experience']);
-  addYesNo(facts, shared.relatives);
+  addYesNo(facts, shared.relatives, shared.nominations, asOf);
   addFunds(facts, shared['settlement-funds']);
   return facts;
 }

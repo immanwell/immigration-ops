@@ -3,15 +3,26 @@
 import { getFact, weakestState } from '../../../../engine/facts.mjs';
 import { anyEntry, COUNTRY, countryCode, every, given, inCanada, matches, missing, oneOf } from './common.mjs';
 
-export function addYesNo(facts, relatives) {
+export function addYesNo(facts, relatives, nominations, asOf) {
   const set = (path, section, test) => {
     const entries = getFact(facts, `profile.${section}`).value;
     if (entries) facts.set(path, anyEntry(entries, test));
   };
-  set('ca.nomination.exists', 'nominations', ({ country }, i) => inCanada(country, `nominations/${i}/country`));
-  set('ca.trade_certificate.exists', 'certificates', ({ kind, country }, i) => every([
+  const { provinces, others } = nominations.express_entry;
+  set('ca.nomination.exists', 'nominations', ({ country, province, express_entry_stream: stream }, i) => {
+    const here = inCanada(country, `nominations/${i}/country`);
+    // Another country's nominations name their own regions.
+    return here === false ? false : every([
+      here,
+      oneOf(province, provinces, [...provinces, ...others], `nominations/${i}/province`),
+      matches(stream, (yes) => yes === true),
+    ]);
+  });
+  // `valid_until` is a date, or null for a certificate that does not expire.
+  set('ca.trade_certificate.exists', 'certificates', ({ kind, country, valid_until: until }, i) => every([
     oneOf(kind, ['trade-qualification'], ['trade-qualification'], `certificates/${i}/kind`),
     inCanada(country, `certificates/${i}/country`),
+    until === null ? true : matches(until, (day) => asOf <= day),
   ]));
 
   const partnerComing = getFact(facts, 'person.partner_accompanying').value;
@@ -43,8 +54,16 @@ export function addFunds(facts, { currency, required }) {
   const set = (fact) => facts.set('ca.funds.sufficient', fact);
   if (!given(amount)) return void set(missing('amount_in_cad_not_stated'));
   if (!given(size)) return void set(missing('family_size_not_stated'));
-  if (typeof amount !== 'number') throw new Error(`funds: the amount in ${currency} must be a number, got ${JSON.stringify(amount)}`);
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new Error(`funds: the amount in ${currency} must be a number of 0 or more, got ${amount}`);
+  }
   if (!Number.isInteger(size) || size < 1) throw new Error(`person/family_size: expected a whole number from 1, got ${JSON.stringify(size)}`);
+
+  const coming = getFact(facts, 'person.partner_accompanying').value === true;
+  const together = ['married', 'common-law'].includes(getFact(facts, 'person.marital_status').value);
+  if (size < 2 && (coming || together)) {
+    throw new Error('person/family_size: is 1, but the profile has a partner. The family includes a partner and dependent children, even those not coming');
+  }
 
   const table = required.by_family_size;
   const needed = table[Math.min(size, table.length) - 1] + Math.max(0, size - table.length) * required.each_further_person;
