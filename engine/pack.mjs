@@ -63,6 +63,27 @@ export async function listRoutes(routesRoot) {
 }
 
 /**
+ * What every route in a country uses.
+ * @param {string} countryDir
+ * @returns {Promise<{ country: object, shared: Record<string, object>, resolvers: Function[] }>}
+ */
+export async function loadCountry(countryDir) {
+  const sharedDir = join(countryDir, '_shared');
+  const [country, shared, files] = await Promise.all([
+    readYaml(join(countryDir, 'country.yml')),
+    readYamlFolder(sharedDir),
+    orElse([], readdir(sharedDir)),
+  ]);
+  return {
+    country,
+    shared: Object.fromEntries(Object.entries(shared).map(([name, data]) => [basename(name, '.yml'), data])),
+    resolvers: files.includes('resolvers.mjs')
+      ? [(await import(pathToFileURL(join(sharedDir, 'resolvers.mjs')).href)).default]
+      : [],
+  };
+}
+
+/**
  * @param {string} routesRoot
  * @param {string} routeId such as `zz/toy`
  * @returns {Promise<Pack>}
@@ -72,31 +93,15 @@ export async function loadPack(routesRoot, routeId) {
     throw new Error(`Not a route id: ${JSON.stringify(routeId)}. Expected <country>/<route>, for example zz/toy`);
   }
   const dir = join(routesRoot, routeId);
-  const sharedDir = join(dirname(dir), '_shared');
-
   const route = await orElse(null, readYaml(join(dir, 'route.yml')));
   if (route === null) throw new Error(`No route called ${routeId} in ${routesRoot}`);
 
-  const [points, country, shared, fixtures, sharedFiles] = await Promise.all([
+  const [points, fixtures, forCountry] = await Promise.all([
     orElse({ grids: {} }, readYaml(join(dir, 'points.yml'))),
-    readYaml(join(dirname(dir), 'country.yml')),
-    readYamlFolder(sharedDir),
     readYamlFolder(join(dir, 'fixtures')),
-    orElse([], readdir(sharedDir)),
+    loadCountry(dirname(dir)),
   ]);
-  const resolvers = sharedFiles.includes('resolvers.mjs')
-    ? [(await import(pathToFileURL(join(sharedDir, 'resolvers.mjs')).href)).default]
-    : [];
-
-  return {
-    route,
-    grids: points?.grids,
-    country,
-    shared: Object.fromEntries(Object.entries(shared).map(([name, data]) => [basename(name, '.yml'), data])),
-    resolvers,
-    fixtures,
-    dir,
-  };
+  return { route, grids: points?.grids, fixtures, dir, ...forCountry };
 }
 
 const ajv = new Ajv({ allErrors: true, discriminator: true, strictTypes: false });
@@ -107,7 +112,7 @@ ajv.addFormat('iso-date', (text) => {
     return false;
   }
 });
-for (const name of ['route', 'points', 'country', 'fixture']) {
+for (const name of ['route', 'points', 'country', 'fixture', 'shared']) {
   ajv.addSchema(JSON.parse(readFileSync(new URL(`./schema/${name}.schema.json`, import.meta.url), 'utf8')));
 }
 
@@ -210,6 +215,22 @@ function linkProblems({ route, grids, country, shared, dir }, at) {
     }
   }
   return problems;
+}
+
+/**
+ * @param {{ country: object, shared: Record<string, object> }} loaded
+ * @param {string} folder the country's folder name, such as `zz`
+ * @returns {string[]} one line per problem. Empty when valid.
+ */
+export function validateCountry({ country, shared }, folder) {
+  const errors = schemaErrors('country', country, `${folder}/country.yml`);
+  if (errors.length === 0 && country.code.toLowerCase() !== folder) {
+    errors.push(`${folder}/country.yml: code ${country.code} does not match its folder ${folder}`);
+  }
+  for (const [name, data] of Object.entries(shared)) {
+    errors.push(...schemaErrors('shared', data, `${folder}/_shared/${name}.yml`));
+  }
+  return errors;
 }
 
 /**
