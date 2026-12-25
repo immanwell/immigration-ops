@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { buildFacts, getFact } from '../../../engine/facts.mjs';
+import { evaluateRule } from '../../../engine/rules.mjs';
 import resolve from './resolvers.mjs';
 
 const read = (name) => parse(readFileSync(new URL(`./${name}.yml`, import.meta.url), 'utf8'));
@@ -16,7 +17,7 @@ const levels = (f, base) => ABILITIES.map((a) => getFact(f, `${base}.clb.${a}`).
 const MISSING = (reason) => ({ value: undefined, state: 'missing', ...(reason && { reason }) });
 
 const ielts = (s, more) => ({ test: 'ielts-general', date: '2026-03-01', scores: s, ...more });
-const tef = (s, more) => ({ test: 'tef-canada', date: '2026-03-01', scores: s, ...more });
+const tef = (s, more) => ({ test: 'tef-canada', score_column: 'ancien-score', date: '2026-03-01', scores: s, ...more });
 const CLB9 = scores(8, 7, 7, 7);
 const NCLC7 = scores(249, 207, 310, 310);
 
@@ -79,6 +80,7 @@ test('a result with no date is used but marked assumed', () => {
 test('the stronger language comes first, whichever order they are listed in', () => {
   for (const languages of [[ielts(CLB9), tef(NCLC7)], [tef(NCLC7), ielts(CLB9)]]) {
     const f = facts({ languages });
+    assert.deepEqual(getFact(f, 'ca.language.first.clb_min'), { value: 9, state: 'assumed', reason: 'first_language_not_chosen' });
     assert.equal(getFact(f, 'ca.language.first.language').value, 'en');
     assert.equal(getFact(f, 'ca.language.first.clb_min').value, 9);
     assert.equal(getFact(f, 'ca.language.second.language').value, 'fr');
@@ -86,6 +88,52 @@ test('the stronger language comes first, whichever order they are listed in', ()
   }
   const french = facts({ languages: [ielts(scores(5, 4, 5, 5)), tef(NCLC7)] });
   assert.equal(getFact(french, 'ca.language.first.language').value, 'fr');
+});
+
+test('the language the person names comes first, even when it is the weaker one', () => {
+  // English 7, 10, 10, 10 earns more overall than French 8 throughout, but its lowest is lower.
+  const english = ielts(scores(6, 8, 7.5, 7.5));
+  const french = tef(scores(280, 233, 349, 349));
+  const unnamed = facts({ languages: [english, french] });
+  assert.deepEqual(getFact(unnamed, 'ca.language.first.language'), { value: 'fr', state: 'assumed', reason: 'first_language_not_chosen' });
+  const named = facts({ languages: [{ ...english, first_official_language: true }, french] });
+  assert.deepEqual(getFact(named, 'ca.language.first.language'), { value: 'en', state: 'verified' });
+  assert.deepEqual(getFact(named, 'ca.language.second.clb_min'), { value: 8, state: 'verified' });
+});
+
+test('a named first language that has expired stays first, and is missing', () => {
+  const f = facts({ languages: [ielts(CLB9, { date: '2024-01-01', first_official_language: true }), tef(NCLC7)] });
+  assert.deepEqual(getFact(f, 'ca.language.first.clb_min'), MISSING('expired'));
+  assert.equal(getFact(f, 'ca.language.second.clb_min').value, 7);
+});
+
+test('a strong result with one score missing does not lose to a weak complete one', () => {
+  const f = facts({ languages: [ielts({ listening: 8.5, reading: 8, writing: 7.5 }), tef(scores(145, 121, 181, 181))] });
+  assert.equal(getFact(f, 'ca.language.first.language').value, 'en');
+  assert.deepEqual(getFact(f, 'ca.language.first.clb_min'), MISSING('score_not_stated'));
+});
+
+test('of two equal results the verified one is used', () => {
+  const planned = ielts(CLB9, { state: 'planned', date: undefined });
+  for (const languages of [[planned, ielts(CLB9)], [ielts(CLB9), planned]]) {
+    assert.deepEqual(fact({ languages }, 'ca.language.first.clb_min'), { value: 9, state: 'verified' });
+  }
+});
+
+test('a test name we do not know is never read as no test taken', () => {
+  const typo = { test: 'tef', date: '2026-03-01', scores: NCLC7 };
+  assert.deepEqual(fact({ languages: [ielts(CLB9), typo] }, 'ca.language.second.clb_min'), MISSING('test_not_recognised'));
+  assert.deepEqual(fact({ languages: [typo] }, 'ca.language.first.clb_min'), MISSING('test_not_recognised'));
+  assert.deepEqual(fact({ languages: [{ ...typo, test: 'ielts-academic', language: 'en' }] }, 'ca.language.first.clb_min'), MISSING('test_not_recognised'));
+  // A German certificate is for another country and changes nothing here.
+  const german = { test: 'goethe-b1', language: 'de', scores: {} };
+  assert.equal(fact({ languages: [ielts(CLB9), german] }, 'ca.language.second.clb_min').value, 0);
+});
+
+test('TEF scores are assumed until the profile says which column they come from', () => {
+  assert.deepEqual(fact({ languages: [tef(NCLC7, { score_column: undefined })] }, 'ca.language.first.clb_min'),
+    { value: 7, state: 'assumed', reason: 'score_column_not_stated' });
+  assert.throws(() => facts({ languages: [tef(NCLC7, { score_column: '699' })] }), /languages\/0.*699.*ancien score/);
 });
 
 test('someone tested in one language has level 0 in the other, not an unknown', () => {
@@ -105,7 +153,7 @@ test('no languages section gives missing facts without throwing', () => {
   assert.deepEqual(fact({}, 'ca.language.first.clb_min'), MISSING());
   assert.deepEqual(fact({}, 'ca.language.second.clb_min'), MISSING());
   // Tests Canada does not accept, such as a German certificate, are for other countries.
-  assert.deepEqual(fact({ languages: [{ test: 'goethe-b1', scores: {} }] }, 'ca.language.first.clb_min'), MISSING('no_accepted_test'));
+  assert.deepEqual(fact({ languages: [{ test: 'goethe-b1', language: 'de', scores: {} }] }, 'ca.language.first.clb_min'), MISSING('no_accepted_test'));
 });
 
 test('a missing ability leaves the minimum unknown', () => {
@@ -118,10 +166,11 @@ test('a missing ability leaves the minimum unknown', () => {
 test('a score the test cannot give is refused, with the TEF column named', () => {
   assert.throws(() => facts({ languages: [tef(scores(249, 207, 520, 310))] }), /languages\/0.*writing.*520.*450.*ancien score/);
   assert.throws(() => facts({ languages: [ielts(scores('8', 7, 7, 7))] }), /languages\/0.*listening.*"8"/);
+  assert.throws(() => facts({ languages: [ielts(scores(-1, 7, 7, 7))] }), /languages\/0.*listening.*-1/);
 });
 
 const job = (more) => ({ start: '2021-01-01', end: '2023-12-31', hours_per_week: 40, country: 'ZZ',
-  occupation: { CA: '22220' }, ...more });
+  occupation: { CA: '22220' }, self_employed: false, during_full_time_study: false, ...more });
 const work = (experience, name, asOf) => fact({ experience }, `ca.experience.${name}`, asOf);
 
 test('skilled work is split between Canada and abroad', () => {
@@ -143,11 +192,37 @@ test('only the last ten years count', () => {
   assert.equal(work(old, 'foreign_skilled_years', '2026-12-31').value, 2);
 });
 
-test('self-employment counts for selection, not for Canadian experience, and is unclear abroad', () => {
+test('self-employment counts for selection, and not for Canadian experience', () => {
   const mixed = [job({ self_employed: true }), job({ start: '2024-01-01', end: '2024-12-31' })];
   assert.deepEqual(work(mixed, 'skilled_years'), { value: 4, state: 'verified' });
-  assert.deepEqual(work(mixed, 'foreign_skilled_years'), { value: 1, state: 'assumed', reason: 'self_employment_unclear' });
   assert.deepEqual(work([job({ self_employed: true, country: 'CA' })], 'canadian_skilled_years'), { value: 0, state: 'verified' });
+});
+
+test('self-employment abroad leaves the years as a minimum, because the text is unclear', () => {
+  const mixed = [job({ self_employed: true }), job({ start: '2024-01-01', end: '2024-12-31' })];
+  assert.deepEqual(work(mixed, 'foreign_skilled_years'),
+    { value: 1, state: 'verified', reason: 'self_employment_unclear', at_least: true });
+});
+
+test('a self-employed physician or lecturer is left open, not given a zero', () => {
+  for (const code of ['31100', '31101', '31102', '41200']) {
+    assert.deepEqual(work([job({ self_employed: true, country: 'CA', occupation: { CA: code } })], 'canadian_skilled_years'),
+      { value: 0, state: 'verified', reason: 'special_rule_not_covered', at_least: true }, code);
+  }
+});
+
+test('Canadian work is only assumed until self-employment and study are ruled out', () => {
+  const canadian = (more) => work([job({ country: 'CA', ...more })], 'canadian_skilled_years');
+  assert.deepEqual(canadian({ during_full_time_study: undefined }), { value: 3, state: 'assumed', reason: 'study_not_stated' });
+  assert.deepEqual(canadian({ self_employed: null }), { value: 3, state: 'assumed', reason: 'self_employment_not_stated' });
+  assert.deepEqual(work([job({ self_employed: undefined })], 'foreign_skilled_years'),
+    { value: 3, state: 'assumed', reason: 'self_employment_not_stated' });
+  assert.equal(work([job({ self_employed: undefined })], 'skilled_years').state, 'verified');
+});
+
+test('unpaid work never counts, and unauthorised work is not Canadian experience', () => {
+  assert.equal(work([job({ paid: false })], 'skilled_years').value, 0);
+  assert.equal(work([job({ country: 'CA', authorised: false })], 'canadian_skilled_years').value, 0);
 });
 
 test('work during full-time study does not count as Canadian experience', () => {
@@ -156,16 +231,30 @@ test('work during full-time study does not count as Canadian experience', () => 
   assert.equal(work(student, 'skilled_years').value, 3);
 });
 
-test('work with no occupation code is unknown, and never counted as skilled', () => {
-  assert.deepEqual(work([job({ occupation: undefined })], 'skilled_years'), MISSING('occupation_not_stated'));
-  assert.deepEqual(work([job(), job({ occupation: undefined, start: '2024-01-01', end: '2024-12-31' })], 'skilled_years'),
-    { value: 3, state: 'assumed', reason: 'occupation_not_stated' });
-  assert.deepEqual(work([job({ country: undefined })], 'canadian_skilled_years'), MISSING('country_not_stated'));
+test('a job that does not say enough makes the years a minimum, so no rule fails on it', () => {
+  const vague = job({ occupation: undefined, start: '2024-01-01', end: '2024-12-31' });
+  assert.deepEqual(work([job(), vague], 'skilled_years'),
+    { value: 3, state: 'verified', reason: 'occupation_not_stated', at_least: true });
+  assert.deepEqual(work([vague], 'skilled_years'), { value: 0, state: 'verified', reason: 'occupation_not_stated', at_least: true });
+  assert.equal(work([job({ country: undefined })], 'canadian_skilled_years').reason, 'country_not_stated');
+
+  const f = facts({ experience: [job({ end: '2021-06-30' }), vague] });
+  const rule = (value) => evaluateRule({ fact: 'ca.experience.skilled_years', op: 'gte', value }, { facts: f }).status;
+  assert.equal(rule(1), 'unknown');
+  assert.equal(rule(0.5), 'met');
 });
 
-test('a job that says nothing outweighs unclear self-employment, so the answer is unknown', () => {
-  const experience = [job({ self_employed: true }), job({ occupation: undefined })];
-  assert.deepEqual(work(experience, 'foreign_skilled_years'), MISSING('occupation_not_stated'));
+test('a country written any other way is refused, not taken as abroad', () => {
+  for (const country of ['Canada', 'ca']) {
+    assert.throws(() => work([job({ country })], 'foreign_skilled_years'), /experience\/0\/country.*two-letter/, country);
+    assert.throws(() => facts({ nominations: [{ country }] }), /nominations\/0\/country/);
+    assert.throws(() => facts({ family: [relative({ lives_in: country })] }), /family\/0\/lives_in/);
+  }
+});
+
+test('an error names the right job, for a partner too', () => {
+  assert.throws(() => facts({ partner: { experience: [job({ occupation: undefined }), job({ start: 'soon' })] } }),
+    /partner\/experience\/1\/start/);
 });
 
 test('an occupation code read as a number is refused, because it loses its zeros', () => {
@@ -185,7 +274,9 @@ test('a nomination and a Canadian credential are yes, no or unknown', () => {
 
   const studied = (education) => fact({ education }, 'ca.education.canadian_credential');
   const degree = { level: 'bachelor', completed: '2014-06-01' };
-  assert.deepEqual(studied([{ ...degree, country: 'CA' }]), { value: true, state: 'verified' });
+  // The official conditions on the study itself are not asked about, so a yes is never certain.
+  assert.deepEqual(studied([{ ...degree, country: 'CA' }]), { value: true, state: 'assumed', reason: 'study_conditions_not_checked' });
+  assert.deepEqual(studied([{ ...degree, country: 'CA', completed: undefined }]), MISSING('details_not_stated'));
   assert.deepEqual(studied([{ ...degree, country: 'ZZ' }]), { value: false, state: 'verified' });
   assert.deepEqual(studied([degree]), MISSING('details_not_stated'));
   assert.equal(studied([{ ...degree, country: 'CA', completed: '2027-06-01' }]).value, false);
@@ -199,12 +290,15 @@ const family = (entries, name = 'relative_in_canada', partner_accompanying = fal
 test('a relative counts only when every condition holds', () => {
   assert.deepEqual(family([relative()]), { value: true, state: 'verified' });
   assert.equal(family([relative({ relation: 'niece-or-nephew' })]).value, true);
-  for (const wrong of [{ relation: 'cousin' }, { lives_in: 'ZZ' }, { status: 'visitor' }, { adult: false }]) {
+  for (const wrong of [{ relation: 'other' }, { lives_in: 'ZZ' }, { status: 'other' }, { adult: false }]) {
     assert.equal(family([relative(wrong)]).value, false, JSON.stringify(wrong));
   }
   assert.deepEqual(family([relative({ status: undefined })]), MISSING('details_not_stated'));
   assert.equal(family([relative({ status: undefined }), relative()]).value, true);
+  assert.deepEqual(family([relative({ lives_in: 'ZZ', state: 'assumed' })]), { value: false, state: 'assumed' });
   assert.deepEqual(family([]), { value: false, state: 'verified' });
+  assert.throws(() => family([relative({ status: 'pr' })]), /family\/0\/status.*permanent-resident.*"pr"/);
+  assert.throws(() => family([relative({ relation: 'brother' })]), /family\/0\/relation.*sibling.*"brother"/);
 });
 
 test('only a brother or sister counts as a sibling', () => {
@@ -235,6 +329,14 @@ test('an accompanying partner with no details is missing, never a silent zero', 
   for (const path of ['partner.education.highest_level', 'ca.partner.language.clb_min', 'ca.partner.experience.canadian_skilled_years']) {
     assert.deepEqual(getFact(f, path), MISSING(), path);
   }
+});
+
+test('a partner\'s first language is the one that is stronger overall', () => {
+  // English 4, 9, 9, 9 against French 5 throughout.
+  const languages = [ielts(scores(4.5, 7, 7, 7)), tef(scores(181, 151, 226, 226))];
+  const f = facts({ partner: { languages } });
+  assert.deepEqual(levels(f, 'ca.partner.language'), [4, 9, 9, 9]);
+  assert.equal(getFact(f, 'ca.partner.language.clb_min').reason, 'first_language_not_chosen');
 });
 
 test('a partner known to have taken no test has level 0', () => {

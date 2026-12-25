@@ -17,16 +17,29 @@ import { experienceYears, getFact, monthsAt, parseDate, weakestState } from '../
 
 const ABILITIES = ['listening', 'reading', 'writing', 'speaking'];
 const COUNTRY = 'CA';
+const OFFICIAL_LANGUAGES = ['en', 'fr'];
 
 const given = (value) => value !== undefined && value !== null;
 const missing = (reason) => ({ value: undefined, state: 'missing', ...(reason && { reason }) });
 const stateOf = (entry) => entry.state ?? 'verified';
+const strongest = (states) => ['verified', 'assumed', 'planned'].find((state) => states.includes(state));
+
+/** A two-letter country code. "Canada" or "ca" would otherwise pass as somewhere abroad. */
+function countryCode(value, where) {
+  if (!given(value)) return undefined;
+  if (typeof value !== 'string' || !/^[A-Z]{2}$/.test(value)) {
+    throw new Error(`${where}: expected a two-letter country code in capitals, such as "CA", got ${JSON.stringify(value)}`);
+  }
+  return value;
+}
 
 // ---- Language -------------------------------------------------------------------------------
 
 function levelFor(testInfo, ability, score, where) {
   if (!given(score)) return undefined;
-  if (typeof score !== 'number') throw new Error(`${where}: ${ability} must be a number, got ${JSON.stringify(score)}`);
+  if (typeof score !== 'number' || score < 0) {
+    throw new Error(`${where}: ${ability} must be a number of 0 or more, got ${JSON.stringify(score)}`);
+  }
   if (score > testInfo.max[ability]) {
     const hint = testInfo.hint ? `. ${testInfo.hint}` : '';
     throw new Error(`${where}: ${ability} is ${score}, but ${testInfo.name} goes up to ${testInfo.max[ability]}${hint}`);
@@ -38,18 +51,29 @@ function levelFor(testInfo, ability, score, where) {
 /** Reads one test result on a date. `problem` says why it does not count on that date. */
 function readTest(entry, where, { tests, validity }, asOf) {
   const info = tests[entry.test];
+  if (given(entry.score_column) && entry.score_column !== info.score_column) {
+    throw new Error(`${where}: score_column ${JSON.stringify(entry.score_column)} cannot be used. ${info.hint ?? `${info.name} has only one`}`);
+  }
   const levels = Object.fromEntries(ABILITIES.map((a) => [a, levelFor(info, a, entry.scores?.[a], where)]));
   const known = Object.values(levels).filter((level) => level !== undefined);
   const result = {
     language: info.language,
+    chosen: entry.first_official_language === true,
     levels,
-    min: known.length === ABILITIES.length ? Math.min(...known) : undefined,
+    complete: known.length === ABILITIES.length,
+    lowest: known.length ? Math.min(...known) : -1,
     total: known.reduce((sum, level) => sum + level, 0),
     state: stateOf(entry),
   };
+  const doubt = (reason) => {
+    result.state = weakestState([result.state, 'assumed']);
+    result.reason = reason;
+  };
+  if (info.score_column && !given(entry.score_column)) doubt('score_column_not_stated');
   if (!given(entry.date)) {
     // A test still to be sat has no date yet. A result already in hand should have one.
-    return result.state === 'verified' ? { ...result, state: 'assumed', reason: 'date_not_stated' } : result;
+    if (stateOf(entry) === 'verified') doubt('date_not_stated');
+    return result;
   }
   const taken = monthsAt(parseDate(entry.date, `${where}/date`));
   const now = monthsAt(parseDate(asOf, 'asOf'));
@@ -58,32 +82,57 @@ function readTest(entry, where, { tests, validity }, asOf) {
   return result;
 }
 
-/** The better of two results: higher in the weakest ability, then higher overall. */
-const byStrength = (a, b) => (b.min ?? -1) - (a.min ?? -1) || b.total - a.total;
+const bySolidity = (a, b) => {
+  const rank = ({ state }) => ['verified', 'assumed', 'planned'].indexOf(state);
+  return rank(a) - rank(b);
+};
+/** Highest in the weakest ability, then overall. A first language has a minimum in every one. */
+const byWeakest = (a, b) => b.lowest - a.lowest || b.total - a.total || bySolidity(a, b);
+/** Highest overall. A partner's points are given ability by ability. */
+const byTotal = (a, b) => b.total - a.total || b.lowest - a.lowest || bySolidity(a, b);
 
-/** The best usable result in each language, strongest language first. */
-function readTests(entries, where, tables, asOf) {
-  const results = entries
-    .map((entry, i) => [entry, `${where}/${i}`])
-    .filter(([entry]) => Object.hasOwn(tables.tests, entry.test))
-    .map(([entry, path]) => readTest(entry, path, tables, asOf));
-  const usable = results.filter((r) => !r.problem).sort(byStrength);
-  const first = usable[0];
-  const others = results.filter((r) => r.language !== first?.language);
-  return {
-    first,
-    second: usable.find((r) => r.language !== first.language),
-    // Why there is no usable result, when a test exists but does not count today.
-    firstProblem: results.find((r) => r.problem)?.problem ?? 'no_accepted_test',
-    secondProblem: others.find((r) => r.problem)?.problem,
+/**
+ * The best usable result in each language. The person has to name their first official language.
+ * When both languages are usable and none is named, the stronger one is put first and marked
+ * assumed, because the other order can score higher.
+ */
+function readTests(entries, where, tables, asOf, order) {
+  const results = [];
+  const unrecognised = [];
+  entries.forEach((entry, i) => {
+    if (Object.hasOwn(tables.tests, entry.test)) results.push(readTest(entry, `${where}/${i}`, tables, asOf));
+    // A German certificate says `language: de` and is for another country. Anything else may be
+    // a misspelt name, and must not be read as "took no test".
+    else if (!given(entry.language) || OFFICIAL_LANGUAGES.includes(entry.language)) unrecognised.push(entry);
+  });
+
+  const usable = results.filter((r) => !r.problem).sort(order);
+  const chosen = results.find((r) => r.chosen)?.language;
+  const language = chosen ?? usable[0]?.language;
+  const inLanguage = (list, same) => list.filter((r) => (r.language === language) === same);
+  const pick = (same) => {
+    const [best] = inLanguage(usable, same);
+    const problem = inLanguage(results, same).find((r) => r.problem)?.problem
+      ?? (unrecognised.length ? 'test_not_recognised' : undefined);
+    return { best, problem };
   };
+  const [first, second] = language ? [pick(true), pick(false)]
+    : [{ problem: results[0]?.problem ?? (unrecognised.length ? 'test_not_recognised' : 'no_accepted_test') },
+      { problem: unrecognised.length ? 'test_not_recognised' : undefined }];
+
+  if (!chosen && first.best && second.best) {
+    for (const side of [first, second]) {
+      side.best = { ...side.best, state: weakestState([side.best.state, 'assumed']), reason: side.best.reason ?? 'first_language_not_chosen' };
+    }
+  }
+  return { first, second };
 }
 
 function setLevels(facts, base, result) {
-  const { state, reason, levels, min } = result;
+  const { state, reason, levels, complete, lowest } = result;
   const fact = (value) => (value === undefined ? missing('score_not_stated') : { value, state, ...(reason && { reason }) });
   for (const ability of ABILITIES) facts.set(`${base}.clb.${ability}`, fact(levels[ability]));
-  facts.set(`${base}.clb_min`, fact(min));
+  facts.set(`${base}.clb_min`, fact(complete ? lowest : undefined));
 }
 
 function setAll(facts, base, fact) {
@@ -96,13 +145,12 @@ const NOT_TESTED = { value: 0, state: 'verified' };
 function addLanguage(facts, tables, asOf) {
   const entries = getFact(facts, 'profile.languages').value;
   if (!entries) return;
-  const { first, second, firstProblem, secondProblem } = readTests(entries, 'languages', tables, asOf);
-
-  for (const [name, result, problem] of [['first', first, firstProblem], ['second', second, secondProblem]]) {
+  const { first, second } = readTests(entries, 'languages', tables, asOf, byWeakest);
+  for (const [name, { best, problem }] of [['first', first], ['second', second]]) {
     const base = `ca.language.${name}`;
-    if (result) {
-      setLevels(facts, base, result);
-      facts.set(`${base}.language`, { value: result.language, state: result.state });
+    if (best) {
+      setLevels(facts, base, best);
+      facts.set(`${base}.language`, { value: best.language, state: best.state, ...(best.reason && { reason: best.reason }) });
     } else {
       // Nobody has to take a second test, so having none is a known zero. A first one is needed.
       setAll(facts, base, problem ? missing(problem) : NOT_TESTED);
@@ -114,9 +162,9 @@ function addLanguage(facts, tables, asOf) {
 function addPartnerLanguage(facts, tables, asOf) {
   const entries = getFact(facts, 'partner.languages').value;
   if (!entries) return;
-  const { first, firstProblem } = readTests(entries, 'partner/languages', tables, asOf);
-  if (first) setLevels(facts, 'ca.partner.language', first);
-  else setAll(facts, 'ca.partner.language', entries.length ? missing(firstProblem) : NOT_TESTED);
+  const { first } = readTests(entries, 'partner/languages', tables, asOf, byTotal);
+  if (first.best) setLevels(facts, 'ca.partner.language', first.best);
+  else setAll(facts, 'ca.partner.language', entries.length ? missing(first.problem) : NOT_TESTED);
 }
 
 // ---- Work experience ------------------------------------------------------------------------
@@ -136,37 +184,57 @@ const PLACES = {
   abroad: (country) => country !== COUNTRY,
 };
 
-/** Years of work that count for one measure in work-experience.yml. */
+/**
+ * Years of work that count for one measure in work-experience.yml.
+ *
+ * A job that does not say enough to be counted makes the years a minimum, not a final figure. A
+ * job that is counted without saying it was not self-employed, or not during full-time study,
+ * makes them assumed where that would have ruled it out.
+ */
 function countYears(entries, where, measure, digit, asOf) {
+  // Checks every entry first, so an error names the right one.
+  experienceYears(entries, asOf, { section: where });
   const counted = [];
-  let unstated;
-  let unclear;
+  let open;
+  let assumed;
   entries.forEach((entry, i) => {
-    if (measure.where !== 'anywhere' && !entry.country) {
-      unstated ??= 'country_not_stated';
+    const country = countryCode(entry.country, `${where}/${i}/country`);
+    if (measure.where !== 'anywhere' && !country) {
+      open ??= 'country_not_stated';
       return;
     }
-    if (!PLACES[measure.where](entry.country)) return;
+    if (!PLACES[measure.where](country)) return;
+    if (entry.paid === false || (measure.authorised_only && entry.authorised === false)) return;
     const teer = teerOf(entry, `${where}/${i}`, digit);
     if (teer === undefined) {
-      unstated ??= 'occupation_not_stated';
+      open ??= 'occupation_not_stated';
       return;
     }
     if (!measure.teer.includes(teer)) return;
-    if (entry.during_full_time_study && !measure.full_time_study) return;
-    if (entry.self_employed && measure.self_employed !== true) {
-      if (measure.self_employed === 'unclear') unclear = 'self_employment_unclear';
-      return;
+    if (!measure.full_time_study) {
+      if (entry.during_full_time_study) return;
+      if (!given(entry.during_full_time_study)) assumed ??= 'study_not_stated';
+    }
+    if (measure.self_employed !== true) {
+      if (entry.self_employed) {
+        if (measure.self_employed === 'unclear') open ??= 'self_employment_unclear';
+        else if (measure.special_occupations?.includes(entry.occupation[COUNTRY])) open ??= 'special_rule_not_covered';
+        return;
+      }
+      if (!given(entry.self_employed)) assumed ??= 'self_employment_not_stated';
     }
     counted.push(entry);
   });
 
-  // With nothing to count and a job that does not say enough, there is no figure to give.
-  if (unstated && counted.length === 0) return missing(unstated);
   const years = experienceYears(counted, asOf,
     { withinYears: measure.within_years, fullTimeHours: measure.full_time_hours, section: where });
-  const doubt = unstated ?? unclear;
-  return doubt ? { ...years, state: weakestState([years.state, 'assumed']), reason: doubt } : years;
+  const reason = open ?? assumed ?? years.reason;
+  return {
+    value: years.value,
+    state: assumed ? weakestState([years.state, 'assumed']) : years.state,
+    ...(reason && { reason }),
+    ...(open && { at_least: true }),
+  };
 }
 
 function addExperience(facts, { teer, measures }, asOf) {
@@ -187,11 +255,11 @@ function addExperience(facts, { teer, measures }, asOf) {
  * say enough, and one undefined answer makes the whole fact unknown unless another entry passes.
  */
 function anyEntry(entries, test) {
-  const answers = entries.map((entry) => [test(entry), stateOf(entry)]);
+  const answers = entries.map((entry, i) => [test(entry, i), stateOf(entry)]);
   const yes = answers.filter(([answer]) => answer === true).map(([, state]) => state);
-  if (yes.length) return { value: true, state: yes.includes('verified') ? 'verified' : weakestState(yes) };
+  if (yes.length) return { value: true, state: strongest(yes) };
   if (answers.some(([answer]) => answer === undefined)) return missing('details_not_stated');
-  return { value: false, state: 'verified' };
+  return { value: false, state: answers.length ? weakestState(answers.map(([, state]) => state)) : 'verified' };
 }
 
 /** All conditions together: false if any fails, undefined if any is not stated. */
@@ -201,26 +269,46 @@ function every(conditions) {
 }
 const matches = (value, check) => (given(value) ? check(value) : undefined);
 
+/** Whether a value is on a list, refusing one that is not a known choice. */
+function oneOf(value, wanted, choices, where) {
+  if (!given(value)) return undefined;
+  if (![...choices, 'other'].includes(value)) {
+    throw new Error(`${where}: expected one of ${[...choices, 'other'].join(', ')}, got ${JSON.stringify(value)}`);
+  }
+  return wanted.includes(value);
+}
+
 function addYesNo(facts, relatives, asOf) {
   const set = (path, section, test) => {
     const entries = getFact(facts, `profile.${section}`).value;
     if (entries) facts.set(path, anyEntry(entries, test));
   };
-  set('ca.nomination.exists', 'nominations', ({ country }) => matches(country, (c) => c === COUNTRY));
-  set('ca.education.canadian_credential', 'education', ({ country, completed, level }) => every([
+  const inCountry = (value, where) => matches(countryCode(value, where), (c) => c === COUNTRY);
+
+  set('ca.nomination.exists', 'nominations', ({ country }, i) => inCountry(country, `nominations/${i}/country`));
+
+  set('ca.education.canadian_credential', 'education', ({ country, completed, level }, i) => every([
     level !== 'secondary',
-    given(completed) && completed <= asOf,
-    matches(country, (c) => c === COUNTRY),
+    matches(completed, (day) => day <= asOf),
+    inCountry(country, `education/${i}/country`),
   ]));
+  const credential = getFact(facts, 'ca.education.canadian_credential');
+  if (credential.value) {
+    // The credential also has to meet conditions the profile does not ask about, such as eight
+    // months of full-time study in Canada (Instructions, section 30).
+    facts.set('ca.education.canadian_credential', { value: true,
+      state: weakestState([credential.state, 'assumed']), reason: 'study_conditions_not_checked' });
+  }
 
   const partnerComing = getFact(facts, 'person.partner_accompanying').value;
+  const { relations, status: statuses } = relatives.relative;
   for (const [name, rule] of [['relative_in_canada', relatives.relative], ['sibling_in_canada', relatives.sibling]]) {
-    set(`ca.family.${name}`, 'family', (entry) => every([
+    set(`ca.family.${name}`, 'family', (entry, i) => every([
       entry.of === 'partner' ? partnerComing : true,
-      matches(entry.relation, (r) => rule.relations.includes(r)),
-      matches(entry.lives_in, (c) => c === COUNTRY),
-      matches(entry.status, (s) => rule.status.includes(s)),
-      matches(entry.adult, (a) => a === true),
+      oneOf(entry.relation, rule.relations, relations, `family/${i}/relation`),
+      inCountry(entry.lives_in, `family/${i}/lives_in`),
+      oneOf(entry.status, rule.status, statuses, `family/${i}/status`),
+      matches(entry.adult, (adult) => adult === true),
     ]));
   }
 }
