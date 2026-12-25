@@ -30,6 +30,9 @@ export const EDUCATION_LEVELS = Object.freeze([
  */
 const FULL_TIME_HOURS = 30;
 
+/** A partner's details have the same shape as the applicant's. */
+const PARTNER_SECTIONS = ['languages', 'experience', 'education'];
+
 /** Kept whole for country resolvers, which read the detail of each entry. */
 const RAW_SECTIONS = ['languages', 'experience', 'education', 'nominations', 'job_offers', 'family'];
 
@@ -91,8 +94,8 @@ export function ageOn(dateOfBirth, asOf) {
 // and drop a person into the band below.
 const MONTH_LENGTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-/** Position on a line measured in months. */
-const monthsAt = ({ y, m, d }) => y * 12 + (m - 1) + (d - 1) / MONTH_LENGTH[m - 1];
+/** A date's position on a line measured in months. */
+export const monthsAt = ({ y, m, d }) => y * 12 + (m - 1) + (d - 1) / MONTH_LENGTH[m - 1];
 
 function dayAfter({ y, m, d }) {
   const next = new Date(Date.UTC(y, m - 1, d + 1));
@@ -100,10 +103,10 @@ function dayAfter({ y, m, d }) {
 }
 
 /** @returns {{ level: Fact, count: Fact }} */
-function educationFacts(entries, asOf) {
+function educationFacts(entries, asOf, section) {
   const held = entries
     .map((entry, i) => {
-      const path = `education/${i}`;
+      const path = `${section}/${i}`;
       const rank = EDUCATION_LEVELS.indexOf(entry.level);
       if (rank === -1) {
         throw new Error(`${path}/level: expected one of ${EDUCATION_LEVELS.join(', ')}, got ${JSON.stringify(entry.level)}`);
@@ -133,27 +136,32 @@ function educationFacts(entries, asOf) {
  * Full-time-equivalent years up to and including `asOf`. First and last days both count. At any
  * moment the hours of all jobs held are added together and capped at full time, so two jobs at
  * once are never two years in one.
+ * @param {object[]} entries
+ * @param {string} asOf
+ * @param {{ withinYears?: number, fullTimeHours?: number, section?: string }} [opts] `withinYears`
+ *   counts only the last so many years. `section` names the entries in an error.
  * @returns {Fact}
  */
-function experienceYears(entries, asOf) {
+export function experienceYears(entries, asOf, { withinYears = Infinity, fullTimeHours = FULL_TIME_HOURS, section = 'experience' } = {}) {
   const limit = monthsAt(dayAfter(parseDate(asOf, 'asOf')));
+  const earliest = limit - withinYears * 12;
   let hoursAssumed = false;
   const jobs = [];
 
   entries.forEach((entry, i) => {
-    const path = `experience/${i}`;
+    const path = `${section}/${i}`;
     const from = monthsAt(parseDate(entry.start, `${path}/start`));
     const to = given(entry.end) ? monthsAt(dayAfter(parseDate(entry.end, `${path}/end`))) : limit;
     if (given(entry.end) && to <= from) throw new Error(`${path}/end: is before the start date`);
-    const hours = entry.hours_per_week ?? FULL_TIME_HOURS;
+    const hours = entry.hours_per_week ?? fullTimeHours;
     if (typeof hours !== 'number') {
       throw new Error(`${path}/hours_per_week: expected a number, got ${JSON.stringify(hours)}`);
     }
     const state = stateOf(entry, path);
-    if (from >= limit) return;
+    if (from >= limit || to <= earliest) return;
     const stated = given(entry.hours_per_week);
     if (!stated) hoursAssumed = true;
-    jobs.push({ from, to: Math.min(to, limit), hours, state: stated ? state : weakestState([state, 'assumed']) });
+    jobs.push({ from: Math.max(from, earliest), to: Math.min(to, limit), hours, state: stated ? state : weakestState([state, 'assumed']) });
   });
 
   const edges = [...new Set(jobs.flatMap(({ from, to }) => [from, to]))].sort((a, b) => a - b);
@@ -162,7 +170,7 @@ function experienceYears(entries, asOf) {
     const hours = jobs
       .filter(({ from, to }) => from <= edges[i - 1] && to >= edges[i])
       .reduce((sum, j) => sum + j.hours, 0);
-    months += (edges[i] - edges[i - 1]) * (Math.min(hours, FULL_TIME_HOURS) / FULL_TIME_HOURS);
+    months += (edges[i] - edges[i - 1]) * (Math.min(hours, fullTimeHours) / fullTimeHours);
   }
 
   return {
@@ -185,7 +193,7 @@ export function buildFacts(profile, { asOf }) {
   parseDate(asOf, 'asOf');
   /** @type {Facts} */
   const facts = new Map();
-  const { person, education, experience, funds } = profile;
+  const { person, experience, funds, partner } = profile;
 
   if (given(person?.date_of_birth)) {
     facts.set('person.age', { value: ageOn(person.date_of_birth, asOf), state: 'verified' });
@@ -194,10 +202,11 @@ export function buildFacts(profile, { asOf }) {
     if (given(person?.[field])) facts.set(`person.${field}`, { value: person[field], state: 'verified' });
   }
 
-  if (given(education)) {
-    const { level, count } = educationFacts(education, asOf);
-    facts.set('education.highest_level', level);
-    facts.set('education.credential_count', count);
+  for (const [owner, prefix] of [[profile, ''], [partner, 'partner.']]) {
+    if (!given(owner?.education)) continue;
+    const { level, count } = educationFacts(owner.education, asOf, `${prefix.replace('.', '/')}education`);
+    facts.set(`${prefix}education.highest_level`, level);
+    facts.set(`${prefix}education.credential_count`, count);
   }
   if (given(experience)) facts.set('experience.years', experienceYears(experience, asOf));
 
@@ -207,13 +216,17 @@ export function buildFacts(profile, { asOf }) {
     }
   }
 
-  for (const section of RAW_SECTIONS) {
-    const raw = profile[section];
-    if (!given(raw)) continue;
-    const entries = Array.isArray(raw) ? raw : [raw];
-    const states = entries.map((entry, i) => stateOf(entry, `${section}/${i}`));
-    facts.set(`profile.${section}`, { value: raw, state: states.length ? weakestState(states) : 'verified' });
-  }
+  const keepRaw = (owner, name, sections) => {
+    for (const section of sections) {
+      const raw = owner?.[section];
+      if (!given(raw)) continue;
+      const entries = Array.isArray(raw) ? raw : [raw];
+      const states = entries.map((entry, i) => stateOf(entry, `${section}/${i}`));
+      facts.set(`${name}.${section}`, { value: raw, state: states.length ? weakestState(states) : 'verified' });
+    }
+  };
+  keepRaw(profile, 'profile', RAW_SECTIONS);
+  keepRaw(partner, 'partner', PARTNER_SECTIONS);
   return facts;
 }
 

@@ -87,10 +87,13 @@ export function evaluateRoute(pack, profile, { asOf, today = new Date().toISOStr
     // No rule to check is not the same as every rule passed.
     : { status: 'unknown', assumed: false, missing: [] };
 
+  // A route is only as fresh as the oldest shared file it can draw on.
+  const reviewBy = [route, ...Object.values(pack.shared)].map((file) => file.review_by).filter(Boolean).sort()[0];
+
   return {
     route: route.id,
     as_of: asOf,
-    pack: { verified: route.verified, review_by: route.review_by, overdue: today > route.review_by },
+    pack: { verified: route.verified, review_by: reviewBy, overdue: today > reviewBy },
     availability: { status: route.status, in_effect: inEffect(route, asOf) },
     eligibility: { ...eligibility, requirements },
     points,

@@ -56,6 +56,12 @@ test('a pack past its review date still evaluates and says so', () => {
   assert.deepEqual(late.points, fresh.points);
 });
 
+test('an overdue shared file makes the route overdue', () => {
+  const shared = { tables: { review_by: '2026-11-30' } };
+  assert.deepEqual(evaluateRoute({ ...pack, shared }, profile, dates).pack,
+    { verified: '2026-11-20', review_by: '2026-11-30', overdue: true });
+});
+
 test('looking ahead does not make a pack overdue, because only today counts', () => {
   const soon = packWith((r) => { r.review_by = '2027-01-01'; });
   assert.equal(evaluateRoute(soon, profile, { asOf: '2028-12-01', today: '2026-12-01' }).pack.overdue, false);
