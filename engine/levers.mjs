@@ -1,0 +1,79 @@
+/**
+ * Shows what one change would do to a result.
+ *
+ * Two kinds: the levers a route declares (a higher language level, a further degree), and one
+ * for each assumed or planned entry in the profile, showing what happens without it.
+ *
+ * @typedef {import('./rules.mjs').Status} Status
+ * @typedef {{ id: string, label: string, eligibility: { before: Status, after: Status },
+ *   points: Record<string, { before: number, after: number, delta: number }> }} LeverResult
+ */
+
+import { evaluateRoute, resolveFacts } from './evaluate.mjs';
+import { getFact } from './facts.mjs';
+
+function compare(before, after) {
+  return {
+    eligibility: { before: before.eligibility.status, after: after.eligibility.status },
+    points: Object.fromEntries(Object.entries(before.points).map(([id, { total }]) => [
+      id, { before: total, after: after.points[id].total, delta: after.points[id].total - total }])),
+  };
+}
+
+/** The facts a lever changes, or null when it needs a number the profile does not have. */
+function changesOf({ set, add }, facts) {
+  if (set) return set;
+  const paths = Object.keys(add);
+  if (paths.some((path) => typeof getFact(facts, path).value !== 'number')) return null;
+  return Object.fromEntries(paths.map((path) => [path, getFact(facts, path).value + add[path]]));
+}
+
+/** Finds every assumed or planned entry, however deep, as a list of keys. */
+function uncertainEntries(node, keys = []) {
+  if (node === null || typeof node !== 'object') return [];
+  if (node.state === 'assumed' || node.state === 'planned') return [{ keys, state: node.state }];
+  return Object.entries(node).flatMap(([key, child]) => uncertainEntries(child, [...keys, key]));
+}
+
+function without(profile, keys) {
+  const copy = structuredClone(profile);
+  const parent = keys.slice(0, -1).reduce((node, key) => node[key], copy);
+  const last = keys.at(-1);
+  if (Array.isArray(parent)) parent.splice(Number(last), 1);
+  else delete parent[last];
+  return copy;
+}
+
+/**
+ * @param {import('./pack.mjs').Pack} pack
+ * @param {object} profile
+ * @param {{ asOf: string, today?: string }} opts
+ * @returns {LeverResult[]} the route's levers, then one `without:<path>` per uncertain entry.
+ *   A lever the person has already reached or passed is left out, and so is an uncertain entry
+ *   that makes no difference.
+ */
+export function runLevers(pack, profile, opts) {
+  const before = evaluateRoute(pack, profile, opts);
+  const facts = resolveFacts(pack, profile, opts.asOf);
+  const results = [];
+
+  for (const lever of pack.route.levers ?? []) {
+    const changes = changesOf(lever, facts);
+    if (!changes) continue;
+    if (Object.entries(changes).every(([path, value]) => getFact(facts, path).value === value)) continue;
+    const effect = compare(before, evaluateRoute(pack, profile, { ...opts, overrides: changes }));
+    // Losing points means the person is already past this step.
+    if (Object.values(effect.points).some(({ delta }) => delta < 0)) continue;
+    results.push({ id: lever.id, label: lever.label, ...effect });
+  }
+
+  for (const { keys, state } of uncertainEntries(profile)) {
+    const path = keys.join('/');
+    const effect = compare(before, evaluateRoute(pack, without(profile, keys), opts));
+    const same = effect.eligibility.before === effect.eligibility.after
+      && Object.values(effect.points).every(({ delta }) => delta === 0);
+    if (same) continue;
+    results.push({ id: `without:${path}`, label: `Without this ${state} entry: ${path}`, ...effect });
+  }
+  return results;
+}

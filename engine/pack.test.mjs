@@ -92,6 +92,11 @@ test('a rule the engine could not run is caught here', () => {
   assert.deepEqual(errorsAfter('route', rule({ any: [{ fact: 'a', op: 'exists' }, { not: { fact: 'b', op: 'in', value: [1] } }] })), []);
 });
 
+test('a lever says what to set or what to add, and not both', () => {
+  assert.match(onlyError('route', (r) => { r.levers[0].add = { x: 1 }; }), /levers\/0.*set, add/);
+  assert.match(onlyError('route', (r) => { delete r.levers[0].set; }), /levers\/0.*set, add/);
+});
+
 test('every value cites a source the route lists', () => {
   assert.match(onlyError('route', (r) => { r.requirements[0].source = 'gone'; }), /lang-min.*gone/);
   assert.match(onlyError('route', (r) => { r.fees[0].source = 'gone'; }), /application.*gone/);

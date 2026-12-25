@@ -50,6 +50,20 @@ function compareWithDraws({ route, shared }, points, asOf) {
 }
 
 /**
+ * The generic facts plus whatever the country's resolvers add.
+ * @param {Pack} pack
+ * @param {object} profile
+ * @param {string} asOf
+ * @returns {import('./facts.mjs').Facts}
+ */
+export function resolveFacts({ route, shared, resolvers }, profile, asOf) {
+  return resolvers.reduce(
+    (known, resolve) => resolve(known, { shared, asOf, route }),
+    buildFacts(profile, { asOf }),
+  );
+}
+
+/**
  * @param {Pack} pack
  * @param {object} profile
  * @param {{ asOf: string, today?: string, overrides?: Record<string, any> }} opts `asOf` is the
@@ -59,13 +73,8 @@ function compareWithDraws({ route, shared }, points, asOf) {
  */
 export function evaluateRoute(pack, profile, { asOf, today = new Date().toISOString().slice(0, 10), overrides = {} }) {
   parseDate(today, 'today');
-  const { route, grids, shared, resolvers } = pack;
-
-  const resolved = resolvers.reduce(
-    (known, resolve) => resolve(known, { shared, asOf, route }),
-    buildFacts(profile, { asOf }),
-  );
-  const facts = withOverrides(resolved, overrides);
+  const { route, grids } = pack;
+  const facts = withOverrides(resolveFacts(pack, profile, asOf), overrides);
 
   const points = Object.fromEntries((route.points ?? []).map((id) => [id, scoreGrid(grids[id], id, facts)]));
   const requirements = route.requirements

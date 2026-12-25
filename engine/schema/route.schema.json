@@ -73,12 +73,19 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "label", "set"],
+        "required": ["id", "label"],
         "properties": {
           "id": { "$ref": "#/$defs/slug" },
           "label": { "$ref": "#/$defs/text" },
-          "set": { "description": "Fact paths and the values to try.", "type": "object", "minProperties": 1 }
-        }
+          "set": { "description": "Fact paths and the values to try.", "type": "object", "minProperties": 1 },
+          "add": {
+            "description": "Fact paths and how much to add to the person's own number.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "number" }
+          }
+        },
+        "oneOf": [{ "required": ["set"] }, { "required": ["add"] }]
       }
     },
     "documents": {
