@@ -17,14 +17,14 @@ Qualifying is not the same as being invited. Many people pass step 1 and never r
 
 ## Read this before trusting a score
 
-- **Most rounds are not for everyone.** The last general round was on 23 April 2024. Since then, someone without Canadian work or a provincial nomination has mostly needed a category, such as French or a listed STEM, trade, transport or healthcare occupation. Results show what each round required. A score above a cut-off means nothing if you were not in the group the round was for.
-- **The ranking score changed on 3 November 2026.** A job offer in a high-wage occupation earns points again, and no longer needs a labour market assessment. Older guides and calculators are wrong.
+- **Most rounds are not for everyone.** The last general round was on 23 April 2024. Since then, someone without Canadian work or a provincial nomination has mostly needed a category, such as French or a listed STEM, trade, transport, education or healthcare occupation. Results show what each round required. A score above a cut-off means nothing if you were not in the group the round was for. A score equal to the cut-off is not a sure invitation either, because ties go to whoever submitted a profile first.
+- **The ranking score changed on 3 November 2026.** A job offer in a high-wage occupation earns points again, and no longer needs a labour market assessment. Older guides and calculators may be wrong about this. Rounds before that date are marked, because nobody in them had points for a job offer or high-wage work.
 - **Self-employed work is counted three ways.** The official page counts it for points on the selection grid. It does not say whether it counts for the minimum year. For the ranking score, work abroad has to be "with one or more employers", with no mention of self-employment. The tool counts it on the grid and leaves the other two open. Ask a licensed adviser if this is your case.
 - **Your degree counts as the level on your assessment report**, not the name on the certificate.
 
 ## What the tool does not check
 
-Every result lists these: living outside Quebec, admissibility (security, criminal and medical), whether you did the main duties of your occupation, and whether you can legally access your money.
+Every result lists these: living outside Quebec, admissibility (security, criminal and medical), whether you did the main duties of your occupation, whether you can legally access your money, and whether work in Canada was for a Canadian employer while you had temporary status. Remote work for an employer elsewhere is not Canadian experience.
 
 Special rules for physicians and for university professors and lecturers are not covered.
 
@@ -32,7 +32,8 @@ Special rules for physicians and for university professors and lecturers are not
 
 - Both grids come from the official pages, and the ranking score was checked against the Ministerial Instructions.
 - Each test persona in [`fixtures/`](fixtures) was worked out by hand first. The working is in the file.
-- The ranking score was compared with the scoring code on IRCC's own calculator page, on 2026-12-25, for the seven personas and for 10,000 random profiles. There were no differences.
+- The ranking score was compared with the scoring code on IRCC's own calculator page, on 2026-12-25, for the seven personas and for more than 10,000 random profiles. There were no differences. That checks the arithmetic. It cannot check which facts count, or the selection grid, which has no official calculator.
+- An independent reviewer checked both grids, the rounds, the occupation list and the code against the same pages.
 
 ## Sources
 
