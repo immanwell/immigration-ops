@@ -1,0 +1,34 @@
+# How education is counted. A credential from outside Canada needs an educational credential
+# assessment (ECA). The level in the profile is the Canadian level the report gives, which can be
+# different from the name of the degree.
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: education-assessment
+    title: "Express Entry: Educational credential assessment"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessment.html
+    kind: official
+    checked: 2026-12-25
+  - id: ministerial-instructions
+    title: "Ministerial Instructions respecting the Express Entry system, current"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system/current.html
+    kind: official
+    checked: 2026-12-25
+
+# "Your ECA must be less than 5 years old."
+assessment: { valid_months: 60, source: education-assessment }
+
+# "At least 1 of the credentials must be for 3 or more years of study."
+two_or_more:
+  needs_one_of: [post-secondary-3y, bachelor, master, professional, doctorate]
+  source: education-assessment
+
+# `professional` is only for medicine, veterinary medicine, dentistry, podiatry, optometry, law,
+# chiropractic medicine and pharmacy. A nursing degree, for example, counts as a bachelor's.
+
+# Extra points for a credential earned in Canada, by the length of the program (section 30).
+canadian_credential:
+  one-or-two-years: [post-secondary-1y, post-secondary-2y]
+  three-or-more-years: [post-secondary-3y, bachelor, master, professional, doctorate]
+  source: ministerial-instructions

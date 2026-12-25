@@ -1,0 +1,17 @@
+# What a job offer has to be to earn points. An officer also decides whether it is genuine, so the
+# engine never treats an offer as certain.
+#
+# Not covered: the special rules for physicians and for university professors and lecturers.
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: job-offer
+    title: "Express Entry: Job offer"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/job-offer.html
+    kind: official
+    checked: 2026-12-25
+
+# "From 1 employer, continuous, paid, full-time (at least 30 hours a week), not seasonal, for at
+# least 1 year, in a NOC TEER category 0, 1, 2 or 3."
+qualifying: { teer: [0, 1, 2, 3], hours_per_week: 30, source: job-offer }
