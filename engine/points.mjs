@@ -26,8 +26,8 @@ const unique = (items) => [...new Set(items)];
 const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
 
 function read(facts, path) {
-  const { value, state } = getFact(facts, path);
-  return { path, value, missing: state === 'missing', assumed: state === 'assumed' || state === 'planned' };
+  const { value, state, at_least: atLeast = false } = getFact(facts, path);
+  return { path, value, atLeast, missing: state === 'missing', assumed: state === 'assumed' || state === 'planned' };
 }
 
 /** Reads one input, or several added together. */
@@ -41,6 +41,8 @@ function readNumber(factor, spec, facts) {
   return {
     value: sum(inputs.map((i) => i.value)),
     missing: inputs.filter((i) => i.missing).map((i) => i.path),
+    // Known only as a minimum, so the true value may reach a higher band.
+    minimums: inputs.filter((i) => i.atLeast).map((i) => i.path),
     assumed: inputs.some((i) => i.assumed),
   };
 }
@@ -70,11 +72,11 @@ const open = (factor, max, missing, assumed) => ({ points: factor.default ?? 0, 
 /** @type {Record<string, (factor: object, facts: Facts) => Score>} */
 const KINDS = {
   bands(factor, facts) {
-    const { value, missing, assumed } = readNumber(factor, factor, facts);
+    const { value, missing, minimums, assumed } = readNumber(factor, factor, facts);
     const max = Math.max(...factor.bands.map((b) => b.points));
     if (missing.length) return open(factor, max, missing, assumed);
     const points = findBand(factor, factor.bands, value)?.points ?? fallback(factor, value);
-    return { points, max, assumed, missing: [] };
+    return { points, max, assumed, missing: points < max ? minimums : [] };
   },
 
   lookup(factor, facts) {
@@ -92,12 +94,13 @@ const KINDS = {
     const axes = [factor.rows, factor.cols].map((axis) => {
       const input = readNumber(factor, axis, facts);
       const known = input.missing.length === 0;
-      return { ...input, known, key: known ? findBand(factor, axis.bands, input.value)?.key : undefined };
+      const fixed = known && input.minimums.length === 0;
+      return { ...input, known, fixed, key: known ? findBand(factor, axis.bands, input.value)?.key : undefined };
     });
     const max = Math.max(...Object.values(factor.cells).flatMap((row) => Object.values(row)));
 
     // A known value outside every band settles the cell, whatever the other axis turns out to be.
-    const outside = axes.filter((a) => a.known && a.key === undefined);
+    const outside = axes.filter((a) => a.fixed && a.key === undefined);
     if (outside.length) {
       const points = fallback(factor, outside[0].value);
       return { points, max, assumed: outside.every((a) => a.assumed), missing: [] };
@@ -106,7 +109,8 @@ const KINDS = {
     const missing = unique(axes.flatMap((a) => a.missing));
     if (missing.length) return open(factor, max, missing, assumed);
     const [row, col] = axes.map((a) => a.key);
-    return { points: factor.cells[row]?.[col] ?? fallback(factor, [row, col]), max, assumed, missing: [] };
+    const points = factor.cells[row]?.[col] ?? fallback(factor, [row, col]);
+    return { points, max, assumed, missing: points < max ? unique(axes.flatMap((a) => a.minimums)) : [] };
   },
 
   group(factor, facts) {

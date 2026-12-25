@@ -150,6 +150,7 @@ test('values the engine cannot read are rejected by name, not guessed', () => {
   assert.throws(build({ experience: [job({ start: '2021-02-30' })] }), /experience\/0\/start.*2021-02-30/);
   assert.throws(build({ experience: [job({ end: '2020-01-01' })] }), /experience\/0\/end/);
   assert.throws(build({ experience: [job({ hours_per_week: '15' })] }), /experience\/0\/hours_per_week/);
+  assert.throws(build({ experience: [job({ hours_per_week: -10 })] }), /experience\/0\/hours_per_week.*-10/);
   assert.throws(build({ funds: { amount: 1, state: 'maybe' } }), /funds\/state.*maybe/);
   assert.throws(() => buildFacts({ person }, { asOf: 'today' }), /asOf.*today/);
 });

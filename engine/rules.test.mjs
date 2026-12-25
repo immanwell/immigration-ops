@@ -79,6 +79,16 @@ test('missing lists what would settle an unknown answer, once each', () => {
   assert.deepEqual(run({ all: [NOT_MET, UNKNOWN] }).missing, []);
 });
 
+test('a number known only as a minimum can meet a rule but never fail one', () => {
+  const some = { facts: new Map([['y', { value: 2, state: 'verified', at_least: true }]]) };
+  const check = (op, value) => evaluateRule({ fact: 'y', op, value }, some);
+  assert.deepEqual(check('gte', 2), { status: 'met', assumed: false, missing: [] });
+  assert.deepEqual(check('gte', 3), { status: 'unknown', assumed: false, missing: ['y'] });
+  assert.equal(check('lte', 1).status, 'not_met');
+  assert.equal(check('lte', 5).status, 'unknown');
+  assert.equal(check('eq', 2).status, 'unknown');
+});
+
 test('a points rule compares the grid total', () => {
   const grid = (total, lines = [], assumed = false) =>
     ({ facts, scoreGrid: (id) => ({ id, total, max: 100, assumed, lines }) });

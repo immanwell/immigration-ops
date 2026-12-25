@@ -83,6 +83,20 @@ test('a missing fact that cannot change the score is not reported as open', () =
   assert.equal(evaluateRule(rule, { facts: factsWith(), scoreGrid: () => capped }).status, 'not_met');
 });
 
+test('a number known only as a minimum scores what is sure and stays open for more', () => {
+  const facts = factsWith({ 'zz.language.level': 7 });
+  const atLeast = (value) => new Map(facts).set('experience.years', { value, state: 'verified', at_least: true });
+  const lines = (value) => line(scoreGrid(toy, 'toy-grid', atLeast(value)), 'lang-x-exp');
+  assert.deepEqual([lines(1.5).points, lines(1.5).missing], [5, ['experience.years']]);
+  // Below every column today, but more experience would reach one.
+  assert.deepEqual([lines(0).points, lines(0).missing], [0, ['experience.years']]);
+
+  const bands = { kind: 'bands', input: 'experience.years', bands: [{ min: 1, below: 3, points: 5 }, { min: 3, points: 9 }], default: 0 };
+  const grid = { factors: [{ id: 'f', label: 'F', source: 's', ...bands }] };
+  assert.deepEqual(scoreGrid(grid, 'g', atLeast(2)).lines[0].missing, ['experience.years']);
+  assert.deepEqual(scoreGrid(grid, 'g', atLeast(4)).lines[0].missing, []);
+});
+
 test('assumed facts mark the lines and the grid that rest on them', () => {
   const r = score({ 'education.highest_level': ['master', 'planned'] });
   assert.equal(r.assumed, true);

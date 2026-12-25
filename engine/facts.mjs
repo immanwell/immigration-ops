@@ -5,7 +5,9 @@
  * or network access and never modifies the profile it is given.
  *
  * @typedef {'verified'|'assumed'|'planned'|'missing'} FactState
- * @typedef {{ value: any, state: FactState, reason?: string }} Fact
+ * `at_least` marks a number that can only turn out higher, such as years of work when one job
+ * does not say enough to be counted. `reason` says why a fact is assumed, missing or a minimum.
+ * @typedef {{ value: any, state: FactState, reason?: string, at_least?: boolean }} Fact
  * @typedef {Map<string, Fact>} Facts keys are dotted paths
  */
 
@@ -154,8 +156,8 @@ export function experienceYears(entries, asOf, { withinYears = Infinity, fullTim
     const to = given(entry.end) ? monthsAt(dayAfter(parseDate(entry.end, `${path}/end`))) : limit;
     if (given(entry.end) && to <= from) throw new Error(`${path}/end: is before the start date`);
     const hours = entry.hours_per_week ?? fullTimeHours;
-    if (typeof hours !== 'number') {
-      throw new Error(`${path}/hours_per_week: expected a number, got ${JSON.stringify(hours)}`);
+    if (typeof hours !== 'number' || hours < 0) {
+      throw new Error(`${path}/hours_per_week: expected a number of 0 or more, got ${JSON.stringify(hours)}`);
     }
     const state = stateOf(entry, path);
     if (from >= limit || to <= earliest) return;
