@@ -61,7 +61,7 @@ npm test
    | `ci`, `build`, `chore` | Tooling |
 
    Put the pack in the scope for data changes: `data(ca/express-entry-fsw): update fees`.
-4. Run `npm test` before you push. Once the validator exists, run `npm run validate` too.
+4. Run `npm test` and `npm run validate` before you push.
 5. Open a pull request and fill in the template. CI must pass.
 6. A maintainer reviews it. Data changes are reviewed by the country maintainer in
    [CODEOWNERS](.github/CODEOWNERS).

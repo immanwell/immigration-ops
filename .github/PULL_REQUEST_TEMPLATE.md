@@ -28,6 +28,6 @@
 
 ## Checks
 
-- [ ] `npm test` passes
+- [ ] `npm test` and `npm run validate` pass
 - [ ] No real personal data: every persona is fictional
 - [ ] The pull request title follows Conventional Commits (`data(ca/express-entry-fsw): ...`)
