@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageOn, buildFacts, getFact, weakestState, withOverrides } from './facts.mjs';
+import { ageOn, buildFacts, experienceYears, getFact, weakestState, withOverrides } from './facts.mjs';
 
 const person = { date_of_birth: '1990-03-10' };
 const job = (over) => ({ start: '2021-01-01', end: '2023-12-31', hours_per_week: 40, ...over });
@@ -90,6 +90,24 @@ test('person and funds facts keep false and zero as real values', () => {
   assert.deepEqual(getFact(f, 'funds.currency'), { value: 'ZZD', state: 'assumed' });
 });
 
+test('a partner section gives the partner\'s education and raw lists', () => {
+  const languages = [{ test: 'zz-a', state: 'planned' }];
+  const f = buildFacts({ person, partner: { education: [{ level: 'master', completed: '2016-06-01' }], languages } },
+    { asOf: '2026-12-01' });
+  assert.deepEqual(getFact(f, 'partner.education.highest_level'), { value: 'master', state: 'verified' });
+  assert.deepEqual(getFact(f, 'partner.languages'), { value: languages, state: 'planned' });
+  assert.equal(getFact(f, 'education.highest_level').state, 'missing');
+  assert.equal(getFact(f, 'partner.experience').state, 'missing');
+  assert.throws(() => buildFacts({ partner: { education: [{ level: 'phd' }] } }, { asOf: '2026-12-01' }), /partner\/education\/0/);
+});
+
+test('experience can be limited to the last so many years', () => {
+  const entries = [job({ start: '2010-01-01', end: '2020-12-31' })];
+  assert.equal(experienceYears(entries, '2026-12-31').value, 11);
+  assert.equal(experienceYears(entries, '2026-12-31', { withinYears: 10 }).value, 4);
+  assert.equal(experienceYears([job({ start: '2010-01-01', end: '2012-12-31' })], '2026-12-31', { withinYears: 10 }).value, 0);
+});
+
 test('raw lists are kept for country resolvers with the weakest entry state', () => {
   const languages = [{ test: 'zz-a' }, { test: 'zz-b', state: 'planned' }];
   const f = buildFacts({ person, languages }, { asOf: '2026-12-01' });
@@ -132,6 +150,7 @@ test('values the engine cannot read are rejected by name, not guessed', () => {
   assert.throws(build({ experience: [job({ start: '2021-02-30' })] }), /experience\/0\/start.*2021-02-30/);
   assert.throws(build({ experience: [job({ end: '2020-01-01' })] }), /experience\/0\/end/);
   assert.throws(build({ experience: [job({ hours_per_week: '15' })] }), /experience\/0\/hours_per_week/);
+  assert.throws(build({ experience: [job({ hours_per_week: -10 })] }), /experience\/0\/hours_per_week.*-10/);
   assert.throws(build({ funds: { amount: 1, state: 'maybe' } }), /funds\/state.*maybe/);
   assert.throws(() => buildFacts({ person }, { asOf: 'today' }), /asOf.*today/);
 });

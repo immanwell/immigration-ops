@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "shared",
+  "title": "routes/<country>/_shared/<name>.yml",
+  "description": "Data every route in a country uses. The rest of the file is up to the country's resolvers.",
+  "type": "object",
+  "required": ["verified", "review_by", "sources"],
+  "properties": {
+    "verified": { "$ref": "route#/$defs/date" },
+    "review_by": { "$ref": "route#/$defs/date" },
+    "sources": { "$ref": "route#/properties/sources" }
+  }
+}

@@ -1,0 +1,103 @@
+# Test scores to Canadian language levels: CLB for English, NCLC for French.
+#
+# Each row gives the lowest score that earns the level in that ability. A score between two rows
+# earns the lower one. `max` is the highest score on the page, and anything above it is a mistake.
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: language-results
+    title: "Express Entry: Language test results"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html
+    kind: official
+    checked: 2026-12-25
+  - id: ministerial-instructions
+    title: Ministerial Instructions respecting the Express Entry system, current
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system/current.html
+    kind: official
+    checked: 2026-12-25
+
+# "Your test results must be less than 2 years old". Points stop once results "are two or more
+# years old" (Instructions, sections 3(4) and 12(3)).
+validity: { months: 24, source: ministerial-instructions }
+
+tests:
+  celpip-general:
+    name: CELPIP-General
+    language: en
+    source: language-results
+    max: { speaking: 12, listening: 12, reading: 12, writing: 12 }
+    levels:
+      - { level: 4, speaking: 4, listening: 4, reading: 4, writing: 4 }
+      - { level: 5, speaking: 5, listening: 5, reading: 5, writing: 5 }
+      - { level: 6, speaking: 6, listening: 6, reading: 6, writing: 6 }
+      - { level: 7, speaking: 7, listening: 7, reading: 7, writing: 7 }
+      - { level: 8, speaking: 8, listening: 8, reading: 8, writing: 8 }
+      - { level: 9, speaking: 9, listening: 9, reading: 9, writing: 9 }
+      - { level: 10, speaking: 10, listening: 10, reading: 10, writing: 10 }
+
+  # General Training only. IELTS One Skill Retake is not accepted for Express Entry.
+  ielts-general:
+    name: IELTS General Training
+    language: en
+    source: language-results
+    max: { speaking: 9, listening: 9, reading: 9, writing: 9 }
+    levels:
+      - { level: 4, speaking: 4, listening: 4.5, reading: 3.5, writing: 4 }
+      - { level: 5, speaking: 5, listening: 5, reading: 4, writing: 5 }
+      - { level: 6, speaking: 5.5, listening: 5.5, reading: 5, writing: 5.5 }
+      - { level: 7, speaking: 6, listening: 6, reading: 6, writing: 6 }
+      - { level: 8, speaking: 6.5, listening: 7.5, reading: 6.5, writing: 6.5 }
+      - { level: 9, speaking: 7, listening: 8, reading: 7, writing: 7 }
+      - { level: 10, speaking: 7.5, listening: 8.5, reading: 8, writing: 7.5 }
+
+  pte-core:
+    name: PTE Core
+    language: en
+    source: language-results
+    max: { speaking: 90, listening: 90, reading: 90, writing: 90 }
+    levels:
+      - { level: 4, speaking: 42, listening: 28, reading: 33, writing: 41 }
+      - { level: 5, speaking: 51, listening: 39, reading: 42, writing: 51 }
+      - { level: 6, speaking: 59, listening: 50, reading: 51, writing: 60 }
+      - { level: 7, speaking: 68, listening: 60, reading: 60, writing: 69 }
+      - { level: 8, speaking: 76, listening: 71, reading: 69, writing: 79 }
+      - { level: 9, speaking: 84, listening: 82, reading: 78, writing: 88 }
+      - { level: 10, speaking: 89, listening: 89, reading: 88, writing: 90 }
+
+  # Use the scores from the "Équivalence ancien score" column of the certificate. The page says
+  # not to enter those marked "Score / 699".
+  # Most of the page's tables stop at "9 and above". The level 10 row and the maximums come from
+  # its table under "If you took a test from TEF Canada between December 11, 2023 and May 6, 2024",
+  # which the page introduces as the grid now in use. Its other rows match the main table.
+  tef-canada:
+    name: TEF Canada
+    language: fr
+    source: language-results
+    hint: Use the "Équivalence ancien score" column, not "Score / 699"
+    # The profile says `score_column: ancien-score`. Without it the levels are marked assumed,
+    # because a low score from the wrong column looks like a valid one.
+    score_column: ancien-score
+    max: { speaking: 450, listening: 360, reading: 300, writing: 450 }
+    levels:
+      - { level: 4, speaking: 181, listening: 145, reading: 121, writing: 181 }
+      - { level: 5, speaking: 226, listening: 181, reading: 151, writing: 226 }
+      - { level: 6, speaking: 271, listening: 217, reading: 181, writing: 271 }
+      - { level: 7, speaking: 310, listening: 249, reading: 207, writing: 310 }
+      - { level: 8, speaking: 349, listening: 280, reading: 233, writing: 349 }
+      - { level: 9, speaking: 371, listening: 298, reading: 248, writing: 371 }
+      - { level: 10, speaking: 393, listening: 316, reading: 263, writing: 393 }
+
+  tcf-canada:
+    name: TCF Canada
+    language: fr
+    source: language-results
+    max: { speaking: 20, listening: 699, reading: 699, writing: 20 }
+    levels:
+      - { level: 4, speaking: 4, listening: 331, reading: 342, writing: 4 }
+      - { level: 5, speaking: 6, listening: 369, reading: 375, writing: 6 }
+      - { level: 6, speaking: 7, listening: 398, reading: 406, writing: 7 }
+      - { level: 7, speaking: 10, listening: 458, reading: 453, writing: 10 }
+      - { level: 8, speaking: 12, listening: 503, reading: 499, writing: 12 }
+      - { level: 9, speaking: 14, listening: 523, reading: 524, writing: 14 }
+      - { level: 10, speaking: 16, listening: 549, reading: 549, writing: 16 }

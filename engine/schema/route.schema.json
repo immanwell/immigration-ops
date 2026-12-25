@@ -22,7 +22,6 @@
     "review_by": { "$ref": "#/$defs/date" },
     "effective_from": { "$ref": "#/$defs/date" },
     "effective_until": { "$ref": "#/$defs/date" },
-    "language_validity_months": { "type": "number", "exclusiveMinimum": 0 },
     "sources": {
       "type": "array",
       "minItems": 1,

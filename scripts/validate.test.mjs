@@ -43,7 +43,7 @@ async function onlyError(...args) {
 }
 
 test('the toy routes pass with nothing to report', async () => {
-  assert.deepEqual(await validateAll(toyRoot, { today }), { ok: true, routes: ['zz/toy'], errors: [], warnings: [] });
+  assert.deepEqual(await validateAll(toyRoot, { today }), { ok: true, countries: ['zz'], routes: ['zz/toy'], errors: [], warnings: [] });
 });
 
 test('an official source must be on one of the country\'s domains', async (t) => {
@@ -130,9 +130,49 @@ test('the country code has to match its folder', async (t) => {
   assert.match(errors[0], /YY.*zz/);
 });
 
+/** Validates the toy routes with one shared file added. */
+async function withShared(t, change = (text) => text) {
+  const root = await copyToy(t);
+  await writeFile(join(root, 'zz/_shared/tables.yml'), change(`verified: 2026-11-20
+review_by: 2099-12-31
+sources:
+  - { id: tables-src, url: https://www.gov.example/tables, kind: official, checked: 2026-11-20 }
+levels: { a: { min: 1, source: tables-src } }
+`));
+  return validateAll(root, { today });
+}
+
+test('a country\'s shared files follow the same source rules', async (t) => {
+  assert.deepEqual((await withShared(t)).errors, []);
+  const cases = [
+    [(s) => s.replace('www.gov.example', 'blog.example.org'), /_shared\/tables\.yml.*blog\.example\.org/],
+    [(s) => s.replace('kind: official', 'kind: secondary'), /tables\.yml: levels\/a rests on the secondary/],
+    [(s) => s.replace('source: tables-src', 'source: gone'), /tables\.yml: levels\/a.*gone/],
+    [(s) => s.replace(', source: tables-src', ''), /tables\.yml: nothing in the file cites/],
+    [(s) => s.replace('verified: 2026-11-20\n', ''), /tables\.yml.*verified/],
+    [(s) => s.replace('review_by: 2099-12-31', 'review_by: 2026-11-01'), /tables\.yml: review_by must be after/],
+  ];
+  for (const [change, expected] of cases) {
+    const { errors } = await withShared(t, change);
+    assert.equal(errors.length, 1, errors.join('\n'));
+    assert.match(errors[0], expected);
+  }
+  const { ok, warnings } = await withShared(t, (s) => s.replace('2099-12-31', '2026-11-30'));
+  assert.equal(ok, true);
+  assert.match(warnings.join(), /_shared\/tables\.yml.*2026-11-30/);
+});
+
+test('a country with no routes yet is still checked', async (t) => {
+  const root = await copyToy(t);
+  await rm(join(root, 'zz/toy'), { recursive: true });
+  assert.equal((await validateAll(root, { today })).ok, true);
+  await edit(root, 'country.yml', 'currency: ZZD', 'currency: dollars');
+  assert.match((await validateAll(root, { today })).errors.join(), /country\.yml.*currency/);
+});
+
 test('the command exits 0 when all is well and 1 when it is not', async (t) => {
   const { stdout } = await run(process.execPath, [script, '--root', toyRoot]);
-  assert.match(stdout, /1 route pack.*zz\/toy/s);
+  assert.match(stdout, /Countries: 1 \(zz\)\. Routes: 1 \(zz\/toy\)/);
 
   const root = await copyToy(t);
   await edit(root, 'toy/fixtures/eligible.yml', 'toy-grid: 63', 'toy-grid: 99');

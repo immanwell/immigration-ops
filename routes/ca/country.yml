@@ -1,0 +1,13 @@
+# Canada.
+#
+# The adviser register is the one IRCC sends people to for immigration consultants. Lawyers and
+# notaries, and paralegals in Ontario, are checked with their law society instead. Checked 2026-12-25 on
+# https://www.canada.ca/en/immigration-refugees-citizenship/services/immigration-citizenship-representative/choose/authorized.html
+code: CA
+name: Canada
+official_domains: [canada.ca, gc.ca]
+currency: CAD
+occupation_classification: NOC 2021
+adviser_register:
+  name: College of Immigration and Citizenship Consultants
+  url: https://www.college-ic.ca/protecting-the-public/find-an-immigration-consultant

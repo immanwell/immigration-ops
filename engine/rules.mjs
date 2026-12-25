@@ -45,6 +45,12 @@ function compare(name, actual, op, expected) {
   return op === 'eq' ? actual === expected : actual !== expected;
 }
 
+/**
+ * Whether a comparison still stands if the number turns out higher. A minimum already reached
+ * stays reached, a maximum already passed stays passed, and anything else is open.
+ */
+const settled = (op, holds) => (holds ? op === 'gte' || op === 'gt' : op === 'lte' || op === 'lt');
+
 const answer = (met, assumed) => ({ status: met ? 'met' : 'not_met', assumed, missing: [] });
 
 function evaluateFact({ fact: path, op, value }, { facts }) {
@@ -53,7 +59,9 @@ function evaluateFact({ fact: path, op, value }, { facts }) {
   const assumed = fact.state === 'assumed' || fact.state === 'planned';
   if (op === 'exists') return answer(present, assumed);
   if (!present) return { status: 'unknown', assumed: false, missing: [path] };
-  return answer(compare(path, fact.value, op, value), assumed);
+  const holds = compare(path, fact.value, op, value);
+  if (fact.at_least && !settled(op, holds)) return { status: 'unknown', assumed, missing: [path] };
+  return answer(holds, assumed);
 }
 
 function evaluatePoints({ points: gridId, op, value }, { scoreGrid }) {
@@ -62,10 +70,8 @@ function evaluatePoints({ points: gridId, op, value }, { scoreGrid }) {
   const { total, assumed, lines } = scoreGrid(gridId);
   const holds = compare(`points ${gridId}`, total, op, value);
   const missing = unique(lines.flatMap((l) => l.missing));
-  // A missing fact can only add points. So a minimum already reached stays reached, a maximum
-  // already passed stays passed, and anything else is still open.
-  const settled = holds ? op === 'gte' || op === 'gt' : op === 'lte' || op === 'lt';
-  if (missing.length && !settled) return { status: 'unknown', assumed, missing };
+  // A missing fact can only add points.
+  if (missing.length && !settled(op, holds)) return { status: 'unknown', assumed, missing };
   return answer(holds, assumed);
 }
 

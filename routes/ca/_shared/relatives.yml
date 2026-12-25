@@ -1,0 +1,31 @@
+# Relatives in Canada who can earn points. They have to be 18 or older, live in Canada, and be a
+# citizen or permanent resident. Relatives of an accompanying partner count as well.
+#
+# An accompanying partner, in the ranking score, is one coming to Canada who is not already a
+# citizen or permanent resident (Instructions, section 1). A sibling includes adopted and
+# step-siblings (section 31(2)).
+verified: 2026-12-25
+review_by: 2027-03-25
+
+sources:
+  - id: skilled-workers
+    title: "Express Entry: Federal Skilled Worker Program"
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html
+    kind: official
+    checked: 2026-12-25
+  - id: ministerial-instructions
+    title: Ministerial Instructions respecting the Express Entry system, current
+    url: https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system/current.html
+    kind: official
+    checked: 2026-12-25
+
+# Adaptability points on the selection grid.
+relative:
+  relations: [parent, grandparent, child, grandchild, sibling, aunt-or-uncle, niece-or-nephew]
+  status: [citizen, permanent-resident]
+  source: skilled-workers
+# Additional points in the ranking score, section 31.
+sibling:
+  relations: [sibling]
+  status: [citizen, permanent-resident]
+  source: ministerial-instructions
