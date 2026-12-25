@@ -1,7 +1,9 @@
 # What counts as skilled work experience, which depends on what it is being counted for.
 #
-# Not covered: the exceptions for physicians (NOC 31100, 31101, 31102) and for university
-# professors and lecturers paid other than by wages (NOC 41200).
+# Conditions the tool cannot check. The profile should list only work that meets them:
+# - The person did what the NOC lead statement says, and most of the main duties.
+# - For Canadian experience, they had temporary resident status for the whole period, including
+#   any period of full-time study (Instructions, 15.1(6)(d) and 19(8)(c)).
 verified: 2026-12-25
 review_by: 2027-03-25
 
@@ -27,10 +29,18 @@ sources:
 teer: { digit: 2, source: noc }
 
 # `self_employed` and `full_time_study` say whether work done in that situation counts.
-# `unclear` means the text does not say, so the engine leaves it out and marks the result assumed.
+# `unclear` means the text leaves it open. The engine then leaves the work out and reports the
+# years as a minimum.
+#
+# Unpaid work never counts: "volunteer work or unpaid internships don't count" (Federal Skilled
+# Worker page), and the Instructions ask for "wages or a commission".
 measures:
-  # The 67-point selection grid. "In Canada or abroad", "while you were studying", "while being
-  # self-employed", "within the last 10 years", "we don't count any hours you work above 30".
+  # The 67-point selection grid. The page's points section says experience counts "in Canada or
+  # abroad", "while you were studying" and "while being self-employed". Its section on minimum
+  # requirements says "within the last 10 years" and "we don't count any hours you work above 30".
+  # Using those two for the points as well is our reading.
+  #
+  # This is not the program's minimum requirement, which wants one year in a single occupation.
   skilled:
     where: anywhere
     teer: [0, 1, 2, 3]
@@ -47,9 +57,16 @@ measures:
     full_time_hours: 30
     self_employed: false
     full_time_study: false
+    # "A period of unauthorized work is not to be included".
+    authorised_only: true
+    # Physicians in publicly funded services, and university lecturers paid other than by wages,
+    # have rules of their own (15.1(2)(a) and (a.1)). The self-employment line does not apply to
+    # them, so their self-employed work is left open and not counted as zero.
+    special_occupations: ["31100", "31101", "31102", "41200"]
     source: ministerial-instructions
   # Section 25. The work must be "with one or more employers" and paid by "wages or a commission".
-  # Unlike section 15.1, it has no line about self-employment.
+  # That wording casts doubt on self-employment, which section 25 never mentions. It does not
+  # mention study either, and nothing in it suggests that work done while studying is left out.
   foreign:
     where: abroad
     teer: [0, 1, 2, 3]

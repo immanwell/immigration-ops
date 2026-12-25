@@ -75,6 +75,9 @@ tests:
     language: fr
     source: language-results
     hint: Use the "Équivalence ancien score" column, not "Score / 699"
+    # The profile says `score_column: ancien-score`. Without it the levels are marked assumed,
+    # because a low score from the wrong column looks like a valid one.
+    score_column: ancien-score
     max: { speaking: 450, listening: 360, reading: 300, writing: 450 }
     levels:
       - { level: 4, speaking: 181, listening: 145, reading: 121, writing: 181 }

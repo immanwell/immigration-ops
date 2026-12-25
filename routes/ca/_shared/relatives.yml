@@ -1,5 +1,9 @@
 # Relatives in Canada who can earn points. They have to be 18 or older, live in Canada, and be a
 # citizen or permanent resident. Relatives of an accompanying partner count as well.
+#
+# An accompanying partner, in the ranking score, is one coming to Canada who is not already a
+# citizen or permanent resident (Instructions, section 1). A sibling includes adopted and
+# step-siblings (section 31(2)).
 verified: 2026-12-25
 review_by: 2027-03-25
 
