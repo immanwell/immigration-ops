@@ -1,0 +1,12 @@
+# Exactly on both marks: age 38 = 6, master = 23, language 7 with 1.5 years = 16 + 5. Total 50.
+name: Edge case, exactly on the pass mark
+as_of: 2026-12-01
+profile:
+  person: { date_of_birth: 1988-06-01, partner_accompanying: false }
+  education: [{ level: master, completed: 2014-06-30 }]
+  experience: [{ start: 2022-01-01, end: 2023-06-30, hours_per_week: 40 }]
+  languages: [{ test: toy-test, date: 2026-01-15, scores: { overall: 7 } }]
+expect:
+  eligibility: met
+  points: { toy-grid: 50 }
+  requirements: { lang-min: met, grid-min: met }

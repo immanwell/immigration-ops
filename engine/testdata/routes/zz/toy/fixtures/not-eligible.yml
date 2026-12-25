@@ -1,0 +1,12 @@
+# Language 6 is below every band: age 12 + bachelor 21 + 0. Total 33.
+name: Clearly not eligible, language too low
+as_of: 2026-12-01
+profile:
+  person: { date_of_birth: 1996-06-01, partner_accompanying: false }
+  education: [{ level: bachelor, completed: 2018-06-30 }]
+  experience: [{ start: 2020-01-01, end: 2023-12-31, hours_per_week: 40 }]
+  languages: [{ test: toy-test, date: 2026-01-15, scores: { overall: 6 } }]
+expect:
+  eligibility: not_met
+  points: { toy-grid: 33 }
+  requirements: { lang-min: not_met, grid-min: not_met }

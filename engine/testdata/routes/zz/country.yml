@@ -1,0 +1,9 @@
+# An invented country used only by the engine's own tests.
+code: ZZ
+name: Testland
+official_domains: [gov.example]
+currency: ZZD
+occupation_classification: TOY
+adviser_register:
+  name: Testland Register of Advisers
+  url: https://advisers.gov.example/register

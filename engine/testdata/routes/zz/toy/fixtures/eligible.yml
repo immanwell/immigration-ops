@@ -1,0 +1,12 @@
+# age 30 = 12, bachelor = 21, language 9 with 4 years = 24 + 20 capped at 30. Total 63.
+name: Clearly eligible
+as_of: 2026-12-01
+profile:
+  person: { date_of_birth: 1996-06-01, partner_accompanying: false }
+  education: [{ level: bachelor, completed: 2018-06-30 }]
+  experience: [{ start: 2020-01-01, end: 2023-12-31, hours_per_week: 40 }]
+  languages: [{ test: toy-test, date: 2026-01-15, scores: { overall: 9 } }]
+expect:
+  eligibility: met
+  points: { toy-grid: 63 }
+  requirements: { lang-min: met, grid-min: met }

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "country",
+  "title": "routes/<country>/country.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "name", "official_domains", "currency", "occupation_classification", "adviser_register"],
+  "properties": {
+    "code": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "official_domains": {
+      "description": "Government domains. An official source must be on one of these or a subdomain of it.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" }
+    },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "occupation_classification": { "type": "string", "minLength": 1 },
+    "adviser_register": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    }
+  }
+}
