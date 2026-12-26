@@ -359,7 +359,7 @@ final word.
 | `verified`, `review_by` | yes | See [verifying a rule](verifying-a-rule.md) |
 | `effective_from`, `effective_until` | no | For a route that starts or ends. Both days count |
 | `sources` | yes | `id`, `url`, `kind` (`official` or `secondary`), `checked`, and a `title`. No value may rest on a secondary source. Leave `fingerprint` out: it is kept for a later version |
-| `requirements` | yes | `id`, `label`, `rule`, `source`. A rule that starts or ends takes `effective_from` and `effective_until`. `amount` shows a sum the person needs, from a `fact`, with its `currency` |
+| `requirements` | yes | `id`, `label`, `rule`, `source`. A rule that starts or ends takes `effective_from` and `effective_until`. `amounts` shows sums the person needs, each with a `label`, a `fact` and its `currency` |
 | `not_checked` | no | `id`, `label`, `source` |
 | `points` | with grids | The names of the grids in `points.yml` |
 | `competitiveness` | no | For routes with rounds: the `grid` to compare, the `draws` file in `_shared/`, and the `program` whose rounds count |

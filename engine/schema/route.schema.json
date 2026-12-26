@@ -50,15 +50,19 @@
           "id": { "$ref": "#/$defs/slug" },
           "label": { "$ref": "#/$defs/text" },
           "rule": { "$ref": "#/$defs/rule" },
-          "amount": {
-            "description": "The sum the requirement asks for, shown to the person. The rule still decides.",
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["label", "fact", "currency"],
-            "properties": {
-              "label": { "$ref": "#/$defs/text" },
-              "fact": { "type": "string", "minLength": 1 },
-              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          "amounts": {
+            "description": "Sums the requirement asks for, shown to the person. The rule still decides.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "fact", "currency"],
+              "properties": {
+                "label": { "$ref": "#/$defs/text" },
+                "fact": { "type": "string", "minLength": 1 },
+                "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+              }
             }
           },
           "source": { "$ref": "#/$defs/slug" },
