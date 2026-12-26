@@ -99,7 +99,17 @@ function drawsSection({ result, route }) {
 
 const total = (points) => Object.values(points).reduce((sum, { delta }) => sum + delta, 0);
 const changes = (points, labels) => Object.entries(points).map(([id, { delta }]) => `${labels[id] ?? id} ${signed(delta)}`).join(', ');
-const becomes = ({ before, after }) => (before === after ? 'No change' : `${STATUS[before]} to ${STATUS[after]}`);
+/** Conditions a change meets that were not met before, less the ones it loses. */
+const gained = ({ requirements }) => requirements.reduce((n, { before, after }) => n + (after === 'met') - (before === 'met'), 0);
+function becomes(lever) {
+  const { eligibility: { before, after } } = lever;
+  if (before !== after) return `${STATUS[before]} to ${STATUS[after]}`;
+  const n = gained(lever);
+  if (n === 0) return 'No change';
+  return `${before === 'met' ? '' : `Still ${STATUS[before].toLowerCase()}, `}${Math.abs(n)} ${n > 0 ? 'more' : 'fewer'} condition${Math.abs(n) === 1 ? '' : 's'} met`;
+}
+const byEffect = (a, b) => (b.eligibility.before !== b.eligibility.after) - (a.eligibility.before !== a.eligibility.after)
+  || gained(b) - gained(a) || total(b.points) - total(a.points);
 
 function assumptionsSection({ notes, levers, route }, labels) {
   const without = levers.filter((l) => l.id.startsWith('without:'));
@@ -108,15 +118,15 @@ function assumptionsSection({ notes, levers, route }, labels) {
     '## What this rests on',
     ...(notes.length ? [notes.map(({ reason, facts }) => `- ${REASONS[reason] ?? reason} (${firstFew(named(facts, route))})`).join('\n')] : []),
     ...(without.length ? ['If something you only assume or plan does not happen:',
-      table(['Without', 'Qualifying', 'Points'], without.map((l) => [l.label.replace('Without this ', '').replace(' entry: ', ': '), becomes(l.eligibility), changes(l.points, labels)]))] : []),
+      table(['Without', 'Qualifying', 'Points'], without.map((l) => [l.label.replace('Without this ', '').replace(' entry: ', ': '), becomes(l), changes(l.points, labels)]))] : []),
   ];
 }
 
 function leversSection({ levers }, labels) {
-  const own = levers.filter((l) => !l.id.startsWith('without:')).sort((a, b) => total(b.points) - total(a.points));
+  const own = levers.filter((l) => !l.id.startsWith('without:')).sort(byEffect);
   if (!own.length) return [];
   return ['## What would change it', 'Each line is one change on its own. Gains do not simply add up, because some factors have a limit.',
-    table(['Change', 'Qualifying', 'Points'], own.map((l) => [l.label, becomes(l.eligibility), changes(l.points, labels)]))];
+    table(['Change', 'Qualifying', 'Points'], own.map((l) => [l.label, becomes(l), changes(l.points, labels)]))];
 }
 
 const WHY = { birthday: 'Your birthday', 'rule-date': 'A rule starts or ends', profile: 'Something in your profile' };

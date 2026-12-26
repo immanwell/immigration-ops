@@ -20,7 +20,7 @@ const packWithLevers = (levers) => ({ ...pack, route: { ...pack.route, levers } 
 
 test('a lever reports what one change does', () => {
   assert.deepEqual(lever('masters'), { id: 'masters', label: "Complete a master's degree",
-    eligibility: { before: 'met', after: 'met' },
+    eligibility: { before: 'met', after: 'met' }, requirements: [],
     points: { 'toy-grid': { before: 63, after: 65, delta: 2 } } });
 });
 
@@ -31,6 +31,16 @@ test('a cap holds back what a lever can add', () => {
 
 test('a lever can turn a no into a yes', () => {
   assert.deepEqual(lever('lang-9', withLevel(6)).eligibility, { before: 'not_met', after: 'met' });
+});
+
+test('a lever that settles one requirement is shown even when the overall answer stays open', () => {
+  const never = { id: 'open', label: 'Something nobody has said', rule: { fact: 'zz.never', op: 'eq', value: true }, source: 'toy-src' };
+  const open = { ...pack, route: { ...pack.route, requirements: [pack.route.requirements[0], never], levers: [{ id: 'lang-8', label: 'Level 8', set: { 'zz.language.level': 8 } }] },
+    grids: { 'toy-grid': { factors: pack.grids['toy-grid'].factors.slice(0, 2) } } };
+  const found = lever('lang-8', { ...profile, languages: undefined }, open);
+  assert.deepEqual(found.eligibility, { before: 'unknown', after: 'unknown' });
+  assert.deepEqual(found.requirements, [{ id: 'lang-min', before: 'unknown', after: 'met' }]);
+  assert.equal(found.points['toy-grid'].delta, 0);
 });
 
 test('a lever already reached or passed is left out', () => {

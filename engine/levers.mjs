@@ -5,7 +5,9 @@
  * for each assumed or planned entry in the profile, showing what happens without it.
  *
  * @typedef {import('./rules.mjs').Status} Status
+ * `requirements` lists the ones whose answer changes, even when the overall answer does not.
  * @typedef {{ id: string, label: string, eligibility: { before: Status, after: Status },
+ *   requirements: Array<{ id: string, before: Status, after: Status }>,
  *   points: Record<string, { before: number, after: number, delta: number }> }} LeverResult
  */
 
@@ -14,15 +16,19 @@ import { getFact } from './facts.mjs';
 import { evaluateRule } from './rules.mjs';
 
 function compare(before, after) {
+  const now = Object.fromEntries(after.eligibility.requirements.map(({ id, status }) => [id, status]));
   return {
     eligibility: { before: before.eligibility.status, after: after.eligibility.status },
+    requirements: before.eligibility.requirements
+      .filter(({ id, status }) => now[id] !== status)
+      .map(({ id, status }) => ({ id, before: status, after: now[id] })),
     points: Object.fromEntries(Object.entries(before.points).map(([id, { total }]) => [
       id, { before: total, after: after.points[id].total, delta: after.points[id].total - total }])),
   };
 }
 
-const changesNothing = ({ eligibility, points }) =>
-  eligibility.before === eligibility.after && Object.values(points).every(({ delta }) => delta === 0);
+const changesNothing = ({ eligibility, requirements, points }) =>
+  eligibility.before === eligibility.after && requirements.length === 0 && Object.values(points).every(({ delta }) => delta === 0);
 
 /** The facts a lever changes, or null when it needs a number the profile does not have. */
 function changesOf({ set, add, raise_to: floors }, facts) {
