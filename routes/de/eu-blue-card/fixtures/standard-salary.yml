@@ -1,0 +1,12 @@
+# 50 percent of the 2026 ceiling of 101,400 is 50,700, and the offer pays exactly that. Occupation 2431
+# is not listed and the degree is old, so only the standard limit can apply.
+name: Qualifies at exactly the standard salary
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false }
+  education: [{ level: bachelor, completed: 2014-06-30, country: ZZ, recognition: { DE: full } }]
+  experience: []
+  job_offers: [{ country: DE, occupation: { DE: "2431" }, salary: { amount: 50700, currency: EUR, per: year }, permanent: true, matches_qualification: true }]
+expect:
+  eligibility: met
+  requirements: { qualification: met, offer: met, salary: met }

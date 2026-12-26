@@ -14,7 +14,7 @@
  *   availability: { status: 'active'|'pilot'|'paused'|'closed', in_effect: boolean },
  *   eligibility: RuleResult & {
  *     requirements: Array<{ id: string, label: string, source: string,
- *       amount?: { label: string, value: number|null, currency: string } } & RuleResult>,
+ *       amounts?: Array<{ label: string, value: number|null, currency: string }> } & RuleResult>,
  *     not_checked: Array<{ id: string, label: string, source: string }> },
  *   points: Record<string, PointsResult>,
  *   competitiveness: null | { grid: string, score: number, missing: string[],
@@ -86,10 +86,10 @@ export function evaluateRoute(pack, profile, { asOf, today = new Date().toISOStr
   const points = Object.fromEntries((route.points ?? []).map((id) => [id, scoreGrid(grids[id], id, facts)]));
   const requirements = route.requirements
     .filter((requirement) => inEffect(requirement, asOf))
-    .map(({ id, label, source, rule, amount }) => ({
+    .map(({ id, label, source, rule, amounts }) => ({
       id, label, source,
       ...evaluateRule(rule, { facts, scoreGrid: (gridId) => points[gridId] }),
-      ...(amount && { amount: { label: amount.label, value: getFact(facts, amount.fact).value ?? null, currency: amount.currency } }),
+      ...(amounts && { amounts: amounts.map(({ label: what, fact, currency }) => ({ label: what, value: getFact(facts, fact).value ?? null, currency })) }),
     }));
 
   const eligibility = requirements.length

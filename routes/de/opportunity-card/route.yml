@@ -98,10 +98,8 @@ requirements:
   - id: livelihood
     label: Enough money to live on for the whole stay
     rule: { fact: de.funds.covers_search_year, op: eq, value: true }
-    amount:
-      label: Money to live on, per month and for one person
-      fact: de.amounts.living_costs_month
-      currency: EUR
+    amounts:
+      - { label: "Money to live on, per month and for one person", fact: de.amounts.living_costs_month, currency: EUR }
     source: card
 
 not_checked:

@@ -455,7 +455,7 @@ test('the amount to show is known from the family alone', () => {
 
 test('a credential with no finishing date says that it is never counted', () => {
   const degree = (completed) => ({ level: 'master', completed, country: 'GH', state: 'planned' });
-  assert.deepEqual(fact({ education: [degree(null)] }, 'ca.education.in_progress'), { value: true, state: 'planned', reason: 'no_expected_date' });
+  assert.deepEqual(fact({ education: [degree(null)] }, 'ca.education.in_progress'), { value: true, state: 'planned', reason: 'no_expected_date', always_note: true });
   assert.deepEqual(fact({ education: [degree('2027-06-30')] }, 'ca.education.in_progress'), MISSING());
   assert.equal(fact({ partner: { education: [degree(null)] } }, 'ca.partner.education.in_progress').value, true);
 });

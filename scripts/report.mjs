@@ -22,7 +22,9 @@ const number = (n) => n.toLocaleString('en-CA');
 const signed = (n) => (n > 0 ? `+${number(n)}` : n < 0 ? `-${number(-n)}` : '0');
 const cell = (text) => String(text).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
-const money = ({ amount, currency }) => `${number(amount)} ${currency}`;
+/** Cents only when there are any. */
+const money = ({ amount, currency }) =>
+  `${amount.toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })} ${currency}`;
 const duration = (d) => (d ? `${d.min === undefined ? '' : `${d.min} to `}${d.max} ${d.unit}` : '');
 
 const STATUS = { met: 'Yes', not_met: 'No', unknown: 'Unknown' };
@@ -46,7 +48,7 @@ function warnings({ result, updates, route }) {
 function eligibilitySection({ result, route }) {
   const { eligibility } = result;
   const rows = eligibility.requirements.map((r) => [r.label, status(r), named(r.missing, route).join(', ')]);
-  const amounts = eligibility.requirements.map((r) => r.amount).filter((amount) => amount && amount.value !== null);
+  const amounts = eligibility.requirements.flatMap((r) => r.amounts ?? []).filter((amount) => amount.value !== null);
   return [
     '## Do you qualify?',
     `**${status(eligibility)}** for the requirements this tool can check, on ${result.as_of}.`,
@@ -111,6 +113,9 @@ function becomes(lever) {
 const byEffect = (a, b) => (b.eligibility.before !== b.eligibility.after) - (a.eligibility.before !== a.eligibility.after)
   || gained(b) - gained(a) || total(b.points) - total(a.points);
 
+/** A route without points gets no column for them. */
+const effects = (head, rows, labels) => (Object.keys(labels).length ? table([...head, 'Points'], rows) : table(head, rows.map((row) => row.slice(0, -1))));
+
 function assumptionsSection({ notes, levers, route }, labels) {
   const without = levers.filter((l) => l.id.startsWith('without:'));
   if (!notes.length && !without.length) return ['## What this rests on', 'Everything used here is marked as verified in your profile.'];
@@ -118,7 +123,7 @@ function assumptionsSection({ notes, levers, route }, labels) {
     '## What this rests on',
     ...(notes.length ? [notes.map(({ reason, facts }) => `- ${REASONS[reason] ?? reason} (${firstFew(named(facts, route))})`).join('\n')] : []),
     ...(without.length ? ['If something you only assume or plan does not happen:',
-      table(['Without', 'Qualifying', 'Points'], without.map((l) => [l.label.replace('Without this ', '').replace(' entry: ', ': '), becomes(l), changes(l.points, labels)]))] : []),
+      effects(['Without', 'Qualifying'], without.map((l) => [l.label.replace('Without this ', '').replace(' entry: ', ': '), becomes(l), changes(l.points, labels)]), labels)] : []),
   ];
 }
 
@@ -126,7 +131,7 @@ function leversSection({ levers }, labels) {
   const own = levers.filter((l) => !l.id.startsWith('without:')).sort(byEffect);
   if (!own.length) return [];
   return ['## What would change it', 'Each line is one change on its own. Gains do not simply add up, because some factors have a limit.',
-    table(['Change', 'Qualifying', 'Points'], own.map((l) => [l.label, becomes(l), changes(l.points, labels)]))];
+    effects(['Change', 'Qualifying'], own.map((l) => [l.label, becomes(l), changes(l.points, labels)]), labels)];
 }
 
 const WHY = { birthday: 'Your birthday', 'rule-date': 'A rule starts or ends', profile: 'Something in your profile' };
@@ -137,7 +142,7 @@ function clocksSection({ clocks, route }, labels) {
     return notes.length ? notes.map((n) => REASONS[n] ?? n).join(' ') : `${WHY.profile}: ${firstFew(named(facts, route))}`;
   };
   return ['## What time will do', 'If nothing else changes. Each line is compared with the one before it.',
-    table(['Date', 'Why', 'Qualifying', 'Points'], clocks.map((c) => [c.as_of, what(c), STATUS[c.eligibility], changes(c.points, labels)]))];
+    effects(['Date', 'Why', 'Qualifying'], clocks.map((c) => [c.as_of, what(c), STATUS[c.eligibility], changes(c.points, labels)]), labels)];
 }
 
 const PER = { applicant: 'You', partner: 'Partner', child: 'Each child', person: 'Each person', family: 'Whole family' };

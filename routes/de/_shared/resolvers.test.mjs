@@ -8,7 +8,7 @@ import resolve from './resolvers.mjs';
 import { salaryLimit } from './facts/amounts.mjs';
 
 const read = (name) => parse(readFileSync(new URL(`./${name}.yml`, import.meta.url), 'utf8'));
-const shared = Object.fromEntries(['yearly-amounts', 'qualifications', 'language'].map((n) => [n, read(n)]));
+const shared = Object.fromEntries(['yearly-amounts', 'qualifications', 'language', 'job-offers'].map((n) => [n, read(n)]));
 const facts = (profile, asOf = '2026-12-26') => {
   assert.deepEqual(validateProfile(profile), []);
   return resolve(buildFacts(profile, { asOf }), { shared, asOf });

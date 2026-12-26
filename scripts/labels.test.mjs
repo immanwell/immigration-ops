@@ -12,6 +12,6 @@ test('the closest label wins, and covers what is below it', () => {
 
 test('every fact in a rule or a grid is found, however deep', () => {
   const rule = { all: [{ fact: 'a.b' }, { not: { any: [{ fact: 'c.d' }, { points: 'grid' }] } }] };
-  const grid = { factors: [{ input: 'e.f', factors: [{ rows: { input: 'g.h' }, cols: { input: 'a.b' }, when: { fact: 'i.j' } }] }] };
-  assert.deepEqual(factsRead([rule, grid]).sort(), ['a.b', 'c.d', 'e.f', 'g.h', 'i.j']);
+  const grid = { factors: [{ input: 'e.f', factors: [{ rows: { input: 'g.h' }, cols: { inputs: ['a.b', 'k.l'] }, when: { fact: 'i.j' } }] }] };
+  assert.deepEqual(factsRead([rule, grid]).sort(), ['a.b', 'c.d', 'e.f', 'g.h', 'i.j', 'k.l']);
 });

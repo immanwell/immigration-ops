@@ -1,0 +1,20 @@
+# What a job offer needs for an EU Blue Card, and the rule for IT workers without a degree. The
+# salary limits are in yearly-amounts.yml, and the listed occupations in qualifications.yml.
+verified: 2026-12-26
+review_by: 2027-03-26
+
+sources:
+  - id: blue-card
+    title: Residence Act (AufenthG), section 18g
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18g.html
+    kind: official
+    checked: 2026-12-26
+
+least_months: { months: 6, source: blue-card } # section 18g (3)
+recent_degree: { years: 3, source: blue-card } # section 18g (1), sentence 2, no. 2: "not more than"
+
+# Section 18g (2): at least three years in the last seven, in an occupation of these ISCO-08 groups.
+it_without_degree:
+  groups: ["133", "25"]
+  within_years: 7
+  source: blue-card

@@ -59,7 +59,7 @@ test('the template runs on the real route, and says what its result rests on', a
 
 test('the money to show comes in both currencies', async () => {
   const out = await assess('--route', 'ca/express-entry-fsw', '--profile', template, '--as-of', '2026-12-25');
-  const { amount } = out.result.eligibility.requirements.find((r) => r.id === 'settlement-funds');
+  const { amounts: [amount] } = out.result.eligibility.requirements.find((r) => r.id === 'settlement-funds');
   assert.deepEqual([amount.value, amount.currency, amount.home], [19001, 'CAD', { amount: 19001 * 95, currency: 'KES' }]);
 });
 
@@ -71,6 +71,18 @@ test('notes gather the facts that share a reason', async (t) => {
   assert.equal(expired.length, 1);
   assert.equal(expired[0].state, 'missing');
   assert.ok(expired[0].facts.includes('ca.language.first.clb_min'));
+});
+
+test('a report on one route leaves out what only another route needs', async (t) => {
+  const profile = parse(await readFile(template, 'utf8'));
+  const file = await save(t, { ...profile, job_offers: [] });
+  const reasons = async (route) => (await assess('--route', route, '--profile', file, '--as-of', '2026-12-26')).notes.map((n) => n.reason);
+  assert.ok((await reasons('de/opportunity-card')).includes('cefr_level_not_stated'));
+  assert.ok(!(await reasons('de/eu-blue-card')).includes('cefr_level_not_stated'));
+  // An unfinished credential is worth knowing about whatever the rules read.
+  const studying = await save(t, { ...profile, education: [...profile.education, { level: 'master', completed: null, state: 'planned' }] });
+  const out = await assess('--route', 'ca/express-entry-fsw', '--profile', studying, '--as-of', '2026-12-26');
+  assert.ok(out.notes.some((n) => n.reason === 'no_expected_date'));
 });
 
 test('a bad profile exits 2 and names every field', async (t) => {

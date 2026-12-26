@@ -1,4 +1,4 @@
-/** Salary limits and living costs for the year of the assessment. */
+/** Salary limits and living costs for the year of the assessment, and the limits for the next one. */
 
 import { missing } from '../../../../engine/entries.mjs';
 
@@ -14,6 +14,9 @@ export function addAmounts(facts, amounts, asOf) {
   const year = asOf.slice(0, 4);
   const set = (name, value) => facts.set(`de.amounts.${name}`,
     value === undefined ? missing('amount_not_published') : { value, state: 'verified' });
-  for (const name of Object.keys(amounts.salary_limits)) set(name, salaryLimit(amounts, name, year));
+  for (const name of Object.keys(amounts.salary_limits)) {
+    set(name, salaryLimit(amounts, name, year));
+    set(`${name}_next_year`, salaryLimit(amounts, name, Number(year) + 1));
+  }
   set('living_costs_month', amounts.living_costs_month[year]?.amount);
 }

@@ -117,7 +117,7 @@ out, the dates that matter in the next two years, documents, fees and the offici
 |---|---|
 | Engine: facts, rules, points, levers, clocks | Works |
 | Canada, Express Entry (Federal Skilled Worker) | Works. The ranking score matched the code of the official calculator for more than 10,000 random profiles. |
-| Germany, Opportunity Card | Works. An independent review comes before v0.2.0. |
+| Germany, Opportunity Card and EU Blue Card | Work. An independent review comes before v0.2.0. |
 | `onboard` and `route` modes | Work |
 | More routes for Canada and Germany, and a matrix of all routes | v0.2.0 |
 | Plan, documents and tracker modes, first origin pack | v0.3.0 |
