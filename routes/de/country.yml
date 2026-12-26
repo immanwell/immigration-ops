@@ -1,0 +1,27 @@
+# Germany.
+#
+# Paid legal advice is for lawyers. The federal bar keeps the official list of them, under section 31
+# of the Federal Lawyers' Act (BRAO), and anyone may search it free of charge. Checked 2026-12-26 on
+# https://www.gesetze-im-internet.de/brao/__31.html and the page below.
+code: DE
+name: Germany
+official_domains: [gesetze-im-internet.de, bundesanzeiger.de, bundesregierung.de, arbeitsagentur.de, bamf.de, kmk.org]
+currency: EUR
+# The Residence Act names occupations by ISCO-08 group. Codes in a profile have four digits.
+occupation_classification: ISCO-08
+adviser_register:
+  name: Federal register of lawyers (Bundesweites Amtliches Anwaltsverzeichnis)
+  url: https://www.brak.de/service/bundesweites-amtliches-anwaltsverzeichnis/
+
+# What to call the facts _shared/resolvers.mjs works out, in the sentence "missing: ...". A label
+# covers everything below it.
+fact_labels:
+  de.skilled_worker: whether Germany recognises your qualification in full
+  de.qualification.accepted: whether your qualification is recognised where you earned it
+  de.qualification.partly_recognised: whether Germany recognises your qualification in part
+  de.qualification.shortage_group: the occupation your qualification leads to
+  de.language.german: your German level
+  de.language.english: your English level
+  de.experience: your years of work since you qualified
+  de.amounts.living_costs_month: the monthly amount to live on for this year
+  de.amounts: the salary limits for this year

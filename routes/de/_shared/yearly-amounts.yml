@@ -1,0 +1,65 @@
+# Amounts that change every 1 January. Each is stored under its year. A year that is not here is
+# unknown: last year's number is never used in its place.
+#
+# The Residence Act sets the salary limits as a share of the yearly ceiling for pension contributions
+# (Beitragsbemessungsgrenze in der allgemeinen Rentenversicherung). `published` holds the limits the
+# Ministry of the Interior announced, and a test checks that share and ceiling give the same amount.
+verified: 2026-12-26
+review_by: 2027-01-31 # by then the notices for 2027 should be out
+
+sources:
+  - id: ceiling-2026
+    title: Regulation on social security values for 2026 (SVBezGrV 2026), section 4
+    url: https://www.gesetze-im-internet.de/svbezgrv_2026/__4.html
+    kind: official
+    checked: 2026-12-26
+  - id: ceiling-2027
+    title: "Federal Government: contribution ceilings rise in 2027"
+    url: https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/newsletter-verbraucherschutz/beitragsbemessungsgrenzen-2027-2454638
+    kind: official
+    checked: 2026-12-26
+  - id: blue-card-2026
+    title: Notice on the minimum salaries for the EU Blue Card in 2026 (BAnz AT 18.12.2025 B3)
+    url: https://www.bundesanzeiger.de/pub/publication/REViP4bN6jVdpGxPaiQ/content/REViP4bN6jVdpGxPaiQ/BAnz%20AT%2018.12.2025%20B3.pdf
+    kind: official
+    checked: 2026-12-26
+  - id: blue-card
+    title: Residence Act (AufenthG), section 18g
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18g.html
+    kind: official
+    checked: 2026-12-26
+  - id: skilled-workers
+    title: Residence Act (AufenthG), section 18
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18.html
+    kind: official
+    checked: 2026-12-26
+  - id: experienced-workers
+    title: Employment Regulation (BeschV), section 6
+    url: https://www.gesetze-im-internet.de/beschv_2013/__6.html
+    kind: official
+    checked: 2026-12-26
+  - id: opportunity-card
+    title: "Federal Employment Agency: Opportunity Card"
+    url: https://www.arbeitsagentur.de/vor-ort/zav/working-and-living-in-germany/iss-en/issue-02-2026/opportunity-card
+    kind: official
+    checked: 2026-12-26
+
+currency: EUR
+
+pension_ceiling:
+  2026: { amount: 101400, source: ceiling-2026 }
+  2027: { amount: 106200, source: ceiling-2027 }
+
+# Percent of the ceiling, per year.
+salary_limits:
+  blue_card_standard: { percent: 50, source: blue-card }
+  blue_card_lower: { percent: 45.3, source: blue-card }
+  experienced_worker: { percent: 45, source: experienced-workers }
+  over_45: { percent: 55, source: skilled-workers }
+
+published:
+  2026: { blue_card_standard: 50700, blue_card_lower: 45934.20, source: blue-card-2026 }
+
+# What a person needs to live on with an Opportunity Card. The agency gave the amount "as of 2026".
+living_costs_month:
+  2026: { amount: 1091, source: opportunity-card }
