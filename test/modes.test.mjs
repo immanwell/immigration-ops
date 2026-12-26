@@ -43,8 +43,9 @@ test('the shared rules name fields that the output really has', async () => {
 });
 
 test('every reason the code can give is explained in plain words', () => {
-  const files = ['engine', 'routes/ca/_shared/facts'].flatMap((dir) =>
-    readdirSync(join(root, dir)).filter((n) => n.endsWith('.mjs') && !n.includes('.test.')).map((n) => join(dir, n)));
+  const files = ['engine', 'routes'].flatMap((dir) =>
+    readdirSync(join(root, dir), { recursive: true }).map((n) => join(dir, n)))
+    .filter((n) => n.endsWith('.mjs') && !n.includes('.test.') && !n.includes('testdata'));
   // A reason is written as words joined by underscores. "expired" is the only single word.
   const used = new Set(files.flatMap((file) =>
     [...read(file).matchAll(/(?:missing\(|doubt\(|reason: |problem: |= |\?\? |\? |: )'(expired|[a-z]+(?:_[a-z]+)+)'/g)]
