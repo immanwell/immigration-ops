@@ -8,7 +8,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USER_PATHS } from '../engine/paths.mjs';
@@ -51,6 +51,19 @@ function checkGit(cwd, report) {
   if (!tracked.length && !everCommitted.size && !open.length) report('ok', 'Git ignores your personal files, and none was ever committed');
 }
 
+/** Files another account on this computer could open. Windows has no such permission bits. */
+function checkPermissions(cwd, report) {
+  if (process.platform === 'win32') return;
+  const open = ['config', 'reports'].flatMap((dir) => {
+    const folder = join(cwd, dir);
+    if (!existsSync(folder)) return [];
+    return readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && statSync(join(folder, entry.name)).mode & 0o077)
+      .map((entry) => `${dir}/${entry.name}`);
+  });
+  if (open.length) report('warning', `Other accounts on this computer can read ${open.join(', ')}. Run:\n         chmod 600 ${open.join(' ')}`);
+}
+
 async function checkProfile(cwd, report) {
   const file = join(cwd, PROFILE);
   if (!existsSync(file)) {
@@ -85,6 +98,7 @@ export async function runDoctor({ cwd, nodeVersion = process.versions.node }) {
   report(absent.length ? 'error' : 'ok', absent.length ? `Packages are missing: ${absent.join(', ')}. Run: npm ci` : 'Packages are installed');
 
   checkGit(cwd, report);
+  checkPermissions(cwd, report);
   if (!absent.length) await checkProfile(cwd, report);
   return checks;
 }

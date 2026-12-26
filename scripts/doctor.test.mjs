@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,7 @@ async function project(t, { git = true, profile = true } = {}) {
   if (profile) {
     await mkdir(join(cwd, 'config'));
     await cp(join(root, 'templates/profile.example.yml'), join(cwd, 'config/profile.yml'));
+    await chmod(join(cwd, 'config/profile.yml'), 0o600);
   }
   const gitIn = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], { cwd, stdio: 'pipe' });
   if (git) gitIn('init', '-q');
@@ -49,6 +50,16 @@ test('a profile with a mistake is an error that names the field', async (t) => {
   const { cwd } = await project(t);
   await writeFile(join(cwd, 'config/profile.yml'), 'person: { date_of_birth: 1994 }\n');
   assert.match(found(await runDoctor({ cwd }), 'error').join(), /person\/date_of_birth/);
+});
+
+test('a profile or report that other accounts can read is a warning with the command to close it', { skip: process.platform === 'win32' }, async (t) => {
+  const { cwd } = await project(t);
+  await mkdir(join(cwd, 'reports'));
+  await writeFile(join(cwd, 'reports/001-a.md'), 'x');
+  await chmod(join(cwd, 'reports/001-a.md'), 0o644);
+  const warnings = found(await runDoctor({ cwd }), 'warning');
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /chmod 600 reports\/001-a\.md$/);
 });
 
 test('a personal file that git tracks is an error that names it', async (t) => {
