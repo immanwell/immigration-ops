@@ -4,13 +4,13 @@
  *
  * Facts it sets, where <a> is listening, reading, writing or speaking:
  *   ca.language.first|second.clb.<a>, .clb_min, .language, and ca.language.en_min, .fr_min
- *   ca.education.level, .canadian_credential, .two_years_in_canada
+ *   ca.education.level, .canadian_credential, .two_years_in_canada, .in_progress
  *   ca.experience.skilled_years, .foreign_skilled_years, .canadian_skilled_years,
  *     .single_occupation_years, .past_work_in_canada_years, .high_wage_years_2x|1_5x|1_3x
  *   ca.job_offer.qualifying, .high_wage_level
  *   ca.nomination.exists, ca.trade_certificate.exists
  *   ca.family.relative_in_canada, .sibling_in_canada
- *   ca.funds.sufficient, ca.authorised_to_work
+ *   ca.funds.required, .sufficient, ca.authorised_to_work
  *   ca.partner.language.clb.<a>, .clb_min, ca.partner.education.level, .two_years_in_canada,
  *     ca.partner.experience.canadian_skilled_years, .past_work_in_canada_years
  *

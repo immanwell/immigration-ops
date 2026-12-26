@@ -110,6 +110,15 @@ test('with no requirement in effect the answer is unknown, never met', () => {
   assert.equal(evaluateRoute(none, profile, dates).eligibility.status, 'unknown');
 });
 
+test('a requirement can show the amount it asks for, or that it is not known', () => {
+  const amount = { label: 'Money to show', fact: 'zz.money', currency: 'ZZD' };
+  const asking = packWith((r) => { r.requirements[0].amount = amount; });
+  const shown = (overrides) => requirement(evaluateRoute(asking, profile, { ...dates, overrides }), 'lang-min').amount;
+  assert.deepEqual(shown({ 'zz.money': 500 }), { label: 'Money to show', value: 500, currency: 'ZZD' });
+  assert.equal(shown({}).value, null);
+  assert.equal('amount' in requirement(evaluateRoute(asking, profile, dates), 'grid-min'), false);
+});
+
 test('a closed route still evaluates and carries its status and dates', () => {
   const closed = evaluateRoute(packWith((r) => { r.status = 'closed'; }), profile, dates);
   assert.deepEqual(closed.availability, { status: 'closed', in_effect: true });

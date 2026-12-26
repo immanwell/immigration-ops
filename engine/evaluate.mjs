@@ -13,7 +13,8 @@
  *   pack: { verified: string, review_by: string, overdue: boolean },
  *   availability: { status: 'active'|'pilot'|'paused'|'closed', in_effect: boolean },
  *   eligibility: RuleResult & {
- *     requirements: Array<{ id: string, label: string, source: string } & RuleResult>,
+ *     requirements: Array<{ id: string, label: string, source: string,
+ *       amount?: { label: string, value: number|null, currency: string } } & RuleResult>,
  *     not_checked: Array<{ id: string, label: string, source: string }> },
  *   points: Record<string, PointsResult>,
  *   competitiveness: null | { grid: string, score: number, missing: string[],
@@ -22,7 +23,7 @@
  * }} RouteResult
  */
 
-import { buildFacts, parseDate, withOverrides } from './facts.mjs';
+import { buildFacts, getFact, parseDate, withOverrides } from './facts.mjs';
 import { scoreGrid } from './points.mjs';
 import { combine, evaluateRule } from './rules.mjs';
 
@@ -85,8 +86,11 @@ export function evaluateRoute(pack, profile, { asOf, today = new Date().toISOStr
   const points = Object.fromEntries((route.points ?? []).map((id) => [id, scoreGrid(grids[id], id, facts)]));
   const requirements = route.requirements
     .filter((requirement) => inEffect(requirement, asOf))
-    .map(({ id, label, source, rule }) =>
-      ({ id, label, source, ...evaluateRule(rule, { facts, scoreGrid: (gridId) => points[gridId] }) }));
+    .map(({ id, label, source, rule, amount }) => ({
+      id, label, source,
+      ...evaluateRule(rule, { facts, scoreGrid: (gridId) => points[gridId] }),
+      ...(amount && { amount: { label: amount.label, value: getFact(facts, amount.fact).value ?? null, currency: amount.currency } }),
+    }));
 
   const eligibility = requirements.length
     ? combine(requirements, 'not_met', 'met')

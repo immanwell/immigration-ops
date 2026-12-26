@@ -95,6 +95,10 @@ requirements:
         - all:
             - { fact: ca.job_offer.qualifying, op: eq, value: true }
             - { fact: ca.authorised_to_work, op: eq, value: true }
+    amount:
+      label: Money to show for the size of your family, unless the job offer exception applies
+      fact: ca.funds.required
+      currency: CAD
     source: proof-of-funds
 
 not_checked:
