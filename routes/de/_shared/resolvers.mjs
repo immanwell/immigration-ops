@@ -5,11 +5,11 @@
  * Facts it sets:
  *   de.skilled_worker.degree, .vocational         recognised in full, or earned in Germany
  *   de.skilled_worker.recent_degree               the same, from the last three years
- *   de.qualification.accepted                     recognised by the state where it was earned
- *   de.qualification.partly_recognised, .shortage_group
+ *   de.qualification.accepted                     recognised at home or in Germany, in full or in part
+ *   de.qualification.partly_recognised, .shortage_group, .finished, .degree_finished
  *   de.language.german, .english                  0 for none, 1 (A1) to 6 (C2)
  *   de.experience.related_years_in_5, .related_years_in_7, .it_years_in_7
- *   de.offer.suitable                             in Germany, long enough, and it fits
+ *   de.offer.suitable, .suitable_it               in Germany, long enough, and it fits
  *   de.offer.at_standard, .at_lower, .at_lower_listed, .at_lower_it   and pays enough
  *   de.funds.covers_search_year, de.stay.six_months_in_5, de.partner.applies_too
  *   de.amounts.blue_card_standard, .blue_card_lower, .experienced_worker, .over_45,

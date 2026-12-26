@@ -26,8 +26,11 @@ export const REASONS = {
   recognition_not_stated: 'A qualification does not say whether Germany recognises it. The recognition portal, or the anabin database for degrees, can tell you.',
   home_recognition_not_stated: 'A qualification does not say whether the state where you earned it recognises it officially.',
   lawful_stay_not_stated: 'A stay does not say whether it was lawful.',
+  chamber_certificate_not_stated: 'Training that is not recognised where you did it can still count when a German chamber of commerce abroad issued the certificate. The profile does not say.',
+  equal_to_degree_not_stated: 'A recognised programme of three years or more is not a degree, and can be officially equal to one. The profile does not say. The decision on recognition does.',
   occupation_of_study_not_stated: 'A qualification does not say which occupation it leads to.',
   relation_not_stated: 'A job does not say whether it has to do with your qualification. It is counted as if it does.',
+  relation_to_which_qualification: 'You have more than one qualification that counts, and a job does not say which one it fits. It is counted from the first.',
   cefr_level_not_stated: 'A test result does not say its level from A1 to C2. Look on the certificate. Test scores are not converted here.',
   test_language_not_stated: 'A test does not say which language it is for.',
   amount_not_published: 'The official amount for this year is not in the tool. It changes every 1 January.',
@@ -37,6 +40,9 @@ export const REASONS = {
   contract_length_not_stated: 'A job offer does not say how long the contract runs, or that it is permanent.',
   offer_fit_not_stated: 'A job offer does not say whether the job fits your qualification.',
   offer_occupation_not_stated: 'A job offer has no occupation code.',
+
+  // Runs out
+  recent_degree_runs_out: 'The lower salary for a recent degree ends three years after the date on the certificate.',
 
   // Not valid on the date
   expired: 'A test result is too old to count on this date.',
@@ -54,12 +60,12 @@ export const REASONS = {
   part_time_unclear: 'The official text asks for full-time work and does not say whether part-time jobs add up to it.',
 
   self_employment_not_addressed: 'The official text does not mention self-employed work here. It is counted, and the authority may see it differently.',
-  part_time_not_addressed: 'Part-time work is counted by its hours here, so your years are a minimum. The authority can count it in full when it was your main work.',
+  part_time_not_addressed: 'Part-time work is counted by its hours here. The authority can count it in full when it was your main work, and may leave it out when it was not.',
   unpaid_work_unclear: 'The official text does not say whether unpaid work counts here. It is left out, so your years are a minimum.',
 
   funds_below_a_year: 'Your savings do not cover a full year at the official monthly amount. Pay from a part-time job, a shorter stay or a declaration from a sponsor can make up the difference, so this stays open.',
-  living_costs_one_person: 'The official monthly amount is for one person. A partner who comes along needs more, and the tool has no official figure for that.',
-  partner_card_not_checked: 'A husband, wife or registered partner who meets the conditions and applies together with you would add a point. The tool does not check their case.',
+  living_costs_one_person: 'The official monthly amount is for one person living alone. With a family the authority can ask for more, and the tool has no official figure for that.',
+  partner_card_not_checked: 'A husband, wife or registered partner who meets the conditions and applies together with you would add a point. The tool does not check their case. Two people with five points each cannot both use it.',
 
   // Decided by someone else, or moving
   officer_decides: 'An immigration officer decides whether a job offer is genuine.',

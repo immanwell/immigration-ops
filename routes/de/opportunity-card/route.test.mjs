@@ -79,6 +79,34 @@ test('too little money is open, because the law accepts other proof', () => {
   assert.equal(statuses(edge, { ...dates, asOf: '2027-01-01' }).livelihood, 'unknown');
 });
 
+test('the money is a yes only for one person living alone', () => {
+  const money = (person) => statuses({ ...edge, person: { ...edge.person, ...person } }).livelihood;
+  assert.equal(money({}), 'met');
+  assert.equal(money({ family_size: 3 }), 'unknown'); // a single parent
+  assert.equal(money({ family_size: undefined }), 'unknown');
+  assert.equal(money({ marital_status: 'married', partner_accompanying: undefined, family_size: 4 }), 'unknown');
+});
+
+test('short training counts once a German authority has recognised it in part', () => {
+  const profile = { ...edge, person: { ...edge.person, date_of_birth: '1995-04-04' }, experience: [], languages: [{ ...edge.languages[0], level: 'B2' }],
+    education: studied({ level: 'post-secondary-1y', recognised_where_earned: false, recognition: { DE: 'partial' }, occupation: { DE: '7115' } }) };
+  assert.equal(points(profile), 6);
+  assert.equal(run(profile).eligibility.status, 'met');
+});
+
+test('part-time work gives points only on assumptions', () => {
+  const profile = { ...edge, languages: [...edge.languages, german('B1')], experience: [{ ...edge.experience[0], start: '2021-01-01', end: null, hours_per_week: 15 }] };
+  assert.equal(points(profile), 8);
+  assert.equal(run({ ...profile, languages: [...edge.languages, german('A2')] }).points['opportunity-points'].assumed, true);
+});
+
+test('levers need a finished qualification to recognise', () => {
+  const ids = (education) => runLevers(pack, { ...edge, education }, dates).map((l) => l.id).filter((id) => id.startsWith('recognised'));
+  assert.deepEqual(ids([]), []);
+  assert.deepEqual(ids(studied({ level: 'secondary' })), []);
+  assert.deepEqual(ids(studied({})), ['recognised-in-part']);
+});
+
 test('a stay counts only when it is long enough, recent, lawful and in Germany', () => {
   const stay = (more) => points({ ...edge, stays: [{ country: 'DE', start: '2025-01-01', end: '2025-06-30', lawful: true, ...more }] }) - points(edge);
   assert.equal(stay({}), 1);
@@ -91,10 +119,13 @@ test('a stay counts only when it is long enough, recent, lawful and in Germany',
   assert.throws(() => run({ ...edge, stays: [short, { ...short, end: '2024-01-01' }] }), /stays\/1\/end/);
 });
 
-test("a partner's point is open for a married couple and closed for everyone else", () => {
+test("a partner's point is open for a couple and closed for everyone else", () => {
   const line = (marital_status, partner_accompanying) => run({ ...edge, person: { ...edge.person, marital_status, partner_accompanying } })
     .points['opportunity-points'].lines.find((l) => l.id === 'partner').missing.length > 0;
-  assert.deepEqual([line('married', true), line('married', false), line('common-law', true), line('single', false)], [true, false, false, false]);
+  assert.deepEqual([line('married', true), line('married', false), line('common-law', true), line('single', false)], [true, false, true, false]);
+  // Guidance 20b.1.1.12: not for an application inside Germany.
+  const inGermany = run({ ...edge, person: { ...edge.person, marital_status: 'married', partner_accompanying: true, residence: 'DE' } });
+  assert.deepEqual(inGermany.points['opportunity-points'].lines.find((l) => l.id === 'partner').missing, []);
 });
 
 test('each lever gives what the real thing would', () => {
@@ -137,7 +168,15 @@ test('savings in another currency are converted with the person\'s own rate', ()
 test('the clocks show the birthday and the end of the published amount', () => {
   const [first, second] = runClocks(pack, edge, { ...dates, months: 2 });
   assert.deepEqual([first.as_of, first.reason, first.eligibility], ['2026-12-27', 'birthday', 'not_met']);
-  assert.equal(second, undefined); // already a no, so the missing amount changes nothing
+  // Already a no, and one more condition opens up when the year has no amount.
+  assert.deepEqual([second.as_of, second.eligibility, second.requirements], ['2027-01-01', 'not_met', [{ id: 'livelihood', before: 'met', after: 'unknown' }]]);
   const skilled = runClocks(pack, pack.fixtures['skilled-worker.yml'].profile, { ...dates, months: 2 });
   assert.deepEqual([skilled[0].as_of, skilled[0].eligibility, skilled[0].notes], ['2027-01-01', 'unknown', ['amount_not_published']]);
+});
+
+test('years of work that slide out of the window are on the clock', () => {
+  const profile = { ...edge, person: { ...edge.person, date_of_birth: '1990-04-04' }, experience: [{ ...edge.experience[0], start: '2020-01-01' }], education: studied({ occupation: { DE: '2411' } }), languages: [edge.languages[0], german('A2')] };
+  assert.equal(points(profile), 6);
+  const lost = runClocks(pack, profile, dates).find((c) => c.eligibility === 'not_met');
+  assert.deepEqual([lost.as_of, lost.facts.includes('de.experience.related_years_in_7')], ['2027-01-01', true]);
 });

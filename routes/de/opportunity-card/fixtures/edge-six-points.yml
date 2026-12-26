@@ -3,7 +3,7 @@
 name: Edge case, exactly six points on the last day before turning 35
 as_of: 2026-12-26
 profile:
-  person: { date_of_birth: 1991-12-27, marital_status: single, partner_accompanying: false }
+  person: { date_of_birth: 1991-12-27, marital_status: single, partner_accompanying: false, family_size: 1 }
   education: [{ level: bachelor, completed: 2014-06-30, country: ZZ, recognised_where_earned: true, recognition: { DE: none }, occupation: { DE: "2513" } }]
   languages: [{ test: ielts-general, date: 2026-05-01, level: C1 }]
   experience: [{ start: 2023-01-01, end: 2024-12-31, hours_per_week: 40, paid: true, self_employed: false, matches_qualification: true }]

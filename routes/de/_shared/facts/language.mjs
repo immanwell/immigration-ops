@@ -1,7 +1,7 @@
 /** German and English, from the level on a certificate. 0 means none, 1 is A1 and 6 is C2. */
 
 import { given, missing, stateOf } from '../../../../engine/entries.mjs';
-import { getFact } from '../../../../engine/facts.mjs';
+import { getFact, weakestState } from '../../../../engine/facts.mjs';
 
 /** Tests whose name says the language. For any other the profile gives `language`. */
 const LANGUAGE_OF = { 'celpip-general': 'en', 'ielts-general': 'en', 'pte-core': 'en', 'tef-canada': 'fr', 'tcf-canada': 'fr' };
@@ -25,7 +25,10 @@ export function addLanguages(facts, { scale }, asOf) {
         if (value === 0) {
           throw new Error(`languages/${i}/level: expected one of ${scale.levels.join(', ')}, got ${JSON.stringify(entry.level)}`);
         }
-        known.push({ value, state: stateOf(entry) });
+        // null is a test still to be taken. No date at all is a result nobody can place.
+        const state = entry.date === null ? weakestState([stateOf(entry), 'planned']) : stateOf(entry);
+        const undated = entry.date === undefined && state === 'verified';
+        known.push(undated ? { value, state: 'assumed', reason: 'date_not_stated' } : { value, state });
       }
     });
     known.sort((a, b) => b.value - a.value || SOLID_FIRST.indexOf(a.state) - SOLID_FIRST.indexOf(b.state));

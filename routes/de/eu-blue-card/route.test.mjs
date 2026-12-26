@@ -58,6 +58,26 @@ test('IT work without a degree opens only IT jobs', () => {
   assert.equal(status(offer({ occupation: { DE: '1330' } }, itWorker), 'salary'), 'met');
 });
 
+test('IT work takes the place of a degree that is not recognised or does not fit', () => {
+  const it = { ...itWorker, job_offers: [{ ...itWorker.job_offers[0], matches_qualification: false }] };
+  const biology = { level: 'bachelor', completed: '2014-06-30', country: 'ZZ' };
+  assert.equal(run({ ...it, education: [{ ...biology, recognition: { DE: 'none' } }] }).status, 'met');
+  assert.equal(run({ ...it, education: [{ ...biology, recognition: { DE: 'full' } }] }).status, 'met');
+  // The same offer without the IT work does not fit, and that is a no.
+  assert.equal(run({ ...it, experience: [], education: [{ ...biology, recognition: { DE: 'full' } }] }).status, 'not_met');
+});
+
+test('a programme that may equal a degree is open, not a no', () => {
+  const training = (more) => run({ ...base, education: [{ level: 'post-secondary-3y', completed: '2014-06-30', country: 'ZZ', recognition: { DE: 'full' }, ...more }] }).status;
+  assert.deepEqual([training({}), training({ equals_degree: true }), training({ equals_degree: false })], ['unknown', 'met', 'not_met']);
+});
+
+test('the report says that the right of a recent degree runs out', () => {
+  const recent = { ...base, education: [{ ...base.education[0], completed: '2024-06-30' }] };
+  assert.equal(fact(recent, 'de.skilled_worker.recent_degree').reason, 'recent_degree_runs_out');
+  assert.equal(fact(base, 'de.skilled_worker.recent_degree').value, false);
+});
+
 test('the three years of IT work are in IT, recent, and never fewer', () => {
   const years = (more) => status({ ...itWorker, experience: [{ ...itWorker.experience[0], ...more }] }, 'qualification');
   assert.equal(years({ start: '2023-12-28' }), 'not_met');
@@ -122,13 +142,15 @@ test('without an offer, the levers show what one would do', () => {
   assert.deepEqual(levers, { 'offer-standard': 'met', 'offer-listed': 'met' });
   const noDegree = Object.fromEntries(runLevers(pack, { ...itWorker, job_offers: [] }, dates).map((l) => [l.id, l.eligibility.after]));
   assert.equal(noDegree['offer-it'], 'met');
-  // Somebody with a recognised degree does not need the rule for those without one.
-  const both = { ...itWorker, education: base.education, job_offers: [] };
-  assert.equal(runLevers(pack, both, dates).some((l) => l.id === 'offer-it'), false);
 });
 
 test('looking a degree up shows what it would settle', () => {
   const unsure = pack.fixtures['degree-not-looked-up.yml'].profile;
   const found = runLevers(pack, unsure, dates).find((l) => l.id === 'recognised-degree');
   assert.deepEqual(found.eligibility, { before: 'unknown', after: 'met' });
+  // A school certificate or training is not a degree that could be recognised as one.
+  for (const level of ['secondary', 'post-secondary-2y']) {
+    const other = { ...unsure, education: [{ ...unsure.education[0], level }] };
+    assert.equal(runLevers(pack, other, dates).some((l) => l.id === 'recognised-degree'), false, level);
+  }
 });

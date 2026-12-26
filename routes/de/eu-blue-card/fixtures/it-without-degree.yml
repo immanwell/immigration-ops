@@ -1,12 +1,14 @@
 # No degree. IT work from 2023-12-27 to 2026-12-26 is exactly three years, in occupation 2522, which is
 # in group 25. The offer is in group 25 too and pays 46,000, above the lower limit of 45,934.20.
+# The job does not fit the person's only qualification, a school certificate. That does not matter,
+# because the IT work takes the place of a degree.
 name: Qualifies through IT work, without a degree
 as_of: 2026-12-26
 profile:
-  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false }
+  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false, family_size: 1 }
   education: [{ level: secondary, completed: 2008-06-30, country: ZZ }]
   experience: [{ start: 2023-12-27, end: null, hours_per_week: 40, paid: true, self_employed: false, occupation: { DE: "2522" } }]
-  job_offers: [{ country: DE, occupation: { DE: "2523" }, salary: { amount: 46000, currency: EUR, per: year }, permanent: true, matches_qualification: true }]
+  job_offers: [{ country: DE, occupation: { DE: "2523" }, salary: { amount: 46000, currency: EUR, per: year }, permanent: true, matches_qualification: false }]
 expect:
   eligibility: met
   requirements: { qualification: met, offer: met, salary: met }

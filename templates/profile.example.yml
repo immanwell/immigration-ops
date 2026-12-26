@@ -34,7 +34,7 @@ education:
   # secondary, post-secondary-1y, post-secondary-2y, post-secondary-3y, bachelor, master,
   # professional or doctorate. `professional` is for licensed fields such as medicine or law.
   - level: bachelor
-    # The date you finished. Still studying? Give the date you expect to finish and add
+    # The date you finished. For Germany, the date on the certificate. Still studying? Give the date you expect to finish and add
     # `state: planned`. With null it is never counted.
     completed: 2016-11-25
     country: KE
@@ -47,13 +47,18 @@ education:
     # 1. Is it an official qualification in the country where you earned it?
     # 2. Does Germany recognise it? Look a degree up on https://anabin.kmk.org.
     #      full     your university is H+ there and the degree "entspricht" or "gleichwertig", or a
-    #               statement from the ZAB says "entspricht", or a decision says fully equivalent
+    #               statement from the ZAB says "entspricht" or "entspricht formal", or a decision
+    #               says fully equivalent
     #      partial  a German authority decided in writing what is missing
-    #      none     neither. "Bedingt vergleichbar" is none, and still a yes to question 1
+    #      none     neither. "Bedingt vergleichbar" is none, and from an H+ university it is still a
+    #               yes to question 1. H- is a no to both
     # 3. The ISCO-08 code of the occupation it leads to.
     recognised_where_earned: true
     # recognition: { DE: full }
     # occupation: { DE: "2522" }
+    # Only for training that is not a degree:
+    # chamber_certificate: false # did a German chamber of commerce abroad issue it?
+    # equals_degree: false # does the German decision say it is equal to a degree?
 
 # One entry per test. Canada accepts celpip-general, ielts-general, pte-core, tef-canada and
 # tcf-canada.
@@ -89,7 +94,9 @@ experience:
     during_full_time_study: false
     paid: true
     # authorised: true # only for work outside your own country: were you allowed to work there?
-    matches_qualification: true # for Germany: does the job have to do with what you studied?
+    # For Germany: skilled work that your qualification prepared you for? Unskilled work in the same
+    # field is a no, such as a nurse working as a care assistant.
+    matches_qualification: true
 
 # Leave this section out if you have no partner. The entries work the same way as yours.
 partner:
@@ -114,12 +121,14 @@ nominations: []
 job_offers: []
 # - { country: CA, occupation: { CA: "22220" }, hours_per_week: 40, lasts_a_year: true, seasonal: false }
 # For Germany, the salary before tax, how long the contract runs, and two questions about the job:
-# does it fit your qualification, and does it need a degree or training of two years or more?
+# does it fit your qualification, and does it need a degree or training of two years or more? It fits
+# when it usually needs a degree and uses part of what you learned, even in another subject.
 # - { country: DE, occupation: { DE: "2522" }, salary: { amount: 52000, currency: EUR, per: year },
 #     permanent: true, matches_qualification: true, needs_qualification: true }
 
 # Time you have spent in a country you want to move to. One entry for each unbroken stay. Holidays
-# away do not break it.
+# away do not break it. In Germany, time during an asylum procedure is lawful here only if you were
+# granted protection.
 stays: []
 # - { country: DE, start: 2024-02-01, end: 2024-09-30, lawful: true } # end: null if you are there now
 

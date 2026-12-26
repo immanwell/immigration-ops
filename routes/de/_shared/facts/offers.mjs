@@ -32,20 +32,22 @@ export function addOffers(facts, { least_months: least, it_without_degree: it },
   const pays = offers.map((offer) => yearlyPay(offer, amounts.currency));
   const year = asOf.slice(0, 4);
 
-  const suits = (offer, i) => all([
+  const inOccupation = (i, groups) => (codes[i] ? inGroups(codes[i], groups) : 'offer_occupation_not_stated');
+  const real = (offer, i) => all([
     given(offer.country) ? countryCode(offer.country, `job_offers/${i}/country`) === COUNTRY : 'details_not_stated',
     lastsLongEnough(offer, least.months),
-    offer.matches_qualification ?? 'offer_fit_not_stated',
   ]);
-  const inOccupation = (i, groups) => (codes[i] ? inGroups(codes[i], groups) : 'offer_occupation_not_stated');
+  const suits = (offer, i) => all([real(offer, i), offer.matches_qualification ?? 'offer_fit_not_stated']);
+  // On the strength of IT work, the job has to fit that work and not a degree (guidance 18g.2.1).
+  const suitsIt = (offer, i) => all([real(offer, i), inOccupation(i, it.groups)]);
   const reaches = (i, limit) => {
     if (limit === undefined) return 'amount_not_published';
     return pays[i].reason ?? pays[i].pay >= limit;
   };
-  /** An offer that suits, reaches the limit and is in one of the groups, if there are any. */
-  const reaching = (limitName, groups) => {
+  /** One offer that passes the test and reaches the limit. */
+  const reaching = (limitName, passes) => {
     const limit = salaryLimit(amounts, limitName, year);
-    const judge = (offer, i) => all([suits(offer, i), groups ? inOccupation(i, groups) : true, reaches(i, limit)]);
+    const judge = (offer, i) => all([passes(offer, i), reaches(i, limit)]);
     const fact = anyEntry(offers, judge);
     // One such offer paid in euros is enough for an answer that no exchange rate can change.
     const solid = offers.some((offer, i) => judge(offer, i) === true && !pays[i].converted);
@@ -53,9 +55,11 @@ export function addOffers(facts, { least_months: least, it_without_degree: it },
   };
 
   facts.set('de.offer.suitable', anyEntry(offers, suits));
-  facts.set('de.offer.at_standard', reaching('blue_card_standard'));
-  facts.set('de.offer.at_lower', reaching('blue_card_lower'));
-  facts.set('de.offer.at_lower_listed', reaching('blue_card_lower', shortage.groups));
-  facts.set('de.offer.at_lower_it', reaching('blue_card_lower', it.groups));
+  facts.set('de.offer.suitable_it', anyEntry(offers, suitsIt));
+  facts.set('de.offer.at_standard', reaching('blue_card_standard', suits));
+  facts.set('de.offer.at_lower', reaching('blue_card_lower', suits));
+  facts.set('de.offer.at_lower_listed', reaching('blue_card_lower',
+    (offer, i) => all([suits(offer, i), inOccupation(i, shortage.groups)])));
+  facts.set('de.offer.at_lower_it', reaching('blue_card_lower', suitsIt));
 }
 

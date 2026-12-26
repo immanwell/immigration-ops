@@ -5,7 +5,8 @@
  * @typedef {import('./rules.mjs').Status} Status
  * `facts` are the ones that caused the change, and `notes` the reasons they give for it.
  * @typedef {{ as_of: string, reason: 'birthday'|'rule-date'|'profile', facts: string[],
- *   notes: string[], eligibility: Status, points: Record<string, { total: number, delta: number }> }} ClockResult
+ *   notes: string[], eligibility: Status, requirements: Array<{ id: string, before: Status, after: Status }>,
+ *   points: Record<string, { total: number, delta: number }> }} ClockResult
  */
 
 import { evaluateRoute, resolveFacts } from './evaluate.mjs';
@@ -20,6 +21,7 @@ const toIso = (day) => new Date(day * DAY).toISOString().slice(0, 10);
 /** What has to differ for a day to count as a change. */
 const outcome = (result) => JSON.stringify([
   result.eligibility.status,
+  result.eligibility.requirements.map(({ id, status }) => [id, status]),
   result.availability.in_effect,
   Object.values(result.points).map(({ total }) => total),
 ]);
@@ -80,6 +82,9 @@ export function runClocks(pack, profile, { asOf, today, months = 24 }) {
       facts,
       notes: [...new Set(facts.map((path) => factsAfter.get(path)?.reason).filter(Boolean))],
       eligibility: next.eligibility.status,
+      requirements: next.eligibility.requirements
+        .map(({ id, status }) => ({ id, before: current.eligibility.requirements.find((r) => r.id === id)?.status, after: status }))
+        .filter(({ before, after }) => before !== undefined && before !== after),
       points: Object.fromEntries(Object.entries(next.points).map(([id, { total }]) =>
         [id, { total, delta: total - current.points[id].total }])),
     });

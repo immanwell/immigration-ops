@@ -3,7 +3,7 @@
 name: Not eligible, enough points and no language
 as_of: 2026-12-26
 profile:
-  person: { date_of_birth: 2000-03-03, marital_status: single, partner_accompanying: false }
+  person: { date_of_birth: 2000-03-03, marital_status: single, partner_accompanying: false, family_size: 1 }
   education: [{ level: post-secondary-2y, completed: 2021-06-30, country: ZZ, recognised_where_earned: false, recognition: { DE: partial }, occupation: { DE: "7115" } }]
   languages: []
   experience: []
