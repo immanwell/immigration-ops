@@ -1,0 +1,17 @@
+# Work 2020-01-01 to 2024-12-31 is five years in the last seven = 3, and not 3 + 2. German B1 = 2.
+# Age 39 = 1. A stay in Germany from 2022-03-01 to 2022-08-31 is exactly six months = 1. Total 7.
+# A partner comes along, so the money for two is not known and the answer stays open. Married, so the
+# point for a partner is open too.
+name: Unknown, enough points and a partner who comes along
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1987-02-10, marital_status: married, partner_accompanying: true, family_size: 2 }
+  education: [{ level: post-secondary-3y, completed: 2010-06-30, country: ZZ, recognised_where_earned: true, recognition: { DE: none }, occupation: { DE: "7411" } }]
+  languages: [{ test: goethe, language: de, date: 2026-02-01, level: B1 }]
+  experience: [{ start: 2020-01-01, end: 2024-12-31, hours_per_week: 40, paid: true, self_employed: false, matches_qualification: true }]
+  stays: [{ country: DE, start: 2022-03-01, end: 2022-08-31, lawful: true }]
+  funds: { amount: 40000, currency: EUR }
+expect:
+  eligibility: unknown
+  points: { opportunity-points: 7 }
+  requirements: { points: met, qualification: met, language: met, livelihood: unknown }

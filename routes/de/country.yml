@@ -5,7 +5,8 @@
 # https://www.gesetze-im-internet.de/brao/__31.html and the page below.
 code: DE
 name: Germany
-official_domains: [gesetze-im-internet.de, bundesanzeiger.de, bundesregierung.de, arbeitsagentur.de, bamf.de, kmk.org]
+# hessen.de is there because that state publishes the federal ministry's guidance to the authorities.
+official_domains: [gesetze-im-internet.de, bundesanzeiger.de, bundesregierung.de, arbeitsagentur.de, bamf.de, kmk.org, hessen.de]
 currency: EUR
 # The Residence Act names occupations by ISCO-08 group. Codes in a profile have four digits.
 occupation_classification: ISCO-08
@@ -23,5 +24,8 @@ fact_labels:
   de.language.german: your German level
   de.language.english: your English level
   de.experience: your years of work since you qualified
+  de.funds: whether your savings cover a year
+  de.stay: any lawful stay of six months in Germany in the last five years
+  de.partner: whether a partner applies with you and meets the conditions
   de.amounts.living_costs_month: the monthly amount to live on for this year
   de.amounts: the salary limits for this year

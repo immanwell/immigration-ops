@@ -1,0 +1,160 @@
+id: de/opportunity-card
+name: Opportunity Card (Chancenkarte)
+country: DE
+authority: German missions abroad and the local immigration offices
+kind: job-seeker
+leads_to: { status: temporary-residence, on_grant: true }
+status: active
+verified: 2026-12-26
+review_by: 2027-03-26
+
+sources:
+  - id: card
+    title: Residence Act (AufenthG), section 20a
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html
+    kind: official
+    checked: 2026-12-26
+  - id: points
+    title: Residence Act (AufenthG), section 20b
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__20b.html
+    kind: official
+    checked: 2026-12-26
+  - id: points-table
+    title: Residence Act (AufenthG), annex with the points table
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/anlage.html
+    kind: official
+    checked: 2026-12-26
+  - id: skilled-workers
+    title: Residence Act (AufenthG), section 18
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18.html
+    kind: official
+    checked: 2026-12-26
+  - id: general-conditions
+    title: Residence Act (AufenthG), section 5
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__5.html
+    kind: official
+    checked: 2026-12-26
+  - id: guidance
+    title: Federal Ministry of the Interior, guidance on the Skilled Immigration Act, as of 1 June 2024 (PDF)
+    url: https://innen.hessen.de/sites/innen.hessen.de/files/2025-02/aktualisierung_der_anwendungshinweise_des_bundesministeriums_des_inneren_und_fuer_heimat_zum_fachkraefteeinwanderungsgesetz.pdf
+    kind: official
+    checked: 2026-12-26
+  - id: agency
+    title: "Federal Employment Agency: Opportunity Card"
+    url: https://www.arbeitsagentur.de/vor-ort/zav/working-and-living-in-germany/iss-en/issue-02-2026/opportunity-card
+    kind: official
+    checked: 2026-12-26
+  - id: free-movement
+    title: Freedom of Movement Act/EU (FreizügG/EU), section 1
+    url: https://www.gesetze-im-internet.de/freiz_gg_eu_2004/__1.html
+    kind: official
+    checked: 2026-12-26
+  - id: visa-fee
+    title: Residence Regulation (AufenthV), section 46
+    url: https://www.gesetze-im-internet.de/aufenthv/__46.html
+    kind: official
+    checked: 2026-12-26
+  - id: permit-fee
+    title: Residence Regulation (AufenthV), section 45
+    url: https://www.gesetze-im-internet.de/aufenthv/__45.html
+    kind: official
+    checked: 2026-12-26
+  - id: degree-statement
+    title: "Central Office for Foreign Education (ZAB): fees"
+    url: https://zab.kmk.org/en/statement-comparability/fees
+    kind: official
+    checked: 2026-12-26
+
+# There are two ways in. A skilled worker (Fachkraft, section 18 (3)) needs none of the first three.
+# Everyone else needs all three. So each of the three also accepts a skilled worker.
+requirements:
+  - id: points
+    label: At least 6 points, or Germany recognises your qualification in full
+    rule:
+      any:
+        - &degree { fact: de.skilled_worker.degree, op: eq, value: true }
+        - &vocational { fact: de.skilled_worker.vocational, op: eq, value: true }
+        - { points: opportunity-points, op: gte, value: 6 }
+    source: points-table
+  - id: qualification
+    label: A degree, or training of at least two years, that is officially recognised where you earned it or recognised by Germany in full or in part
+    rule:
+      any:
+        - *degree
+        - *vocational
+        - { fact: de.qualification.accepted, op: eq, value: true }
+        # Section 20b (1), last sentence: a finding of partial recognition replaces this condition.
+        - { fact: de.qualification.partly_recognised, op: eq, value: true }
+    source: card
+  - id: language
+    label: German at A1 or English at B2 or higher, unless Germany recognises your qualification in full
+    rule:
+      any:
+        - *degree
+        - *vocational
+        - { fact: de.language.german, op: gte, value: 1 }
+        - { fact: de.language.english, op: gte, value: 4 }
+    source: card
+  - id: livelihood
+    label: Enough money to live on for the whole stay
+    rule: { fact: de.funds.covers_search_year, op: eq, value: true }
+    amount:
+      label: Money to live on, per month and for one person
+      fact: de.amounts.living_costs_month
+      currency: EUR
+    source: card
+
+not_checked:
+  - id: discretion
+    label: The authority agrees. The law says the card "may" be issued, so meeting every condition gives no right to it
+    source: card
+  - id: free-movement
+    label: You are not a citizen of an EU or EEA country, whose citizens come under another law
+    source: free-movement
+  - id: inside-germany
+    label: If you are already in Germany, you hold a permit for training, study or work. Citizens of some countries are excused
+    source: card
+  - id: earlier-card
+    label: If you had an Opportunity Card before, enough time has passed since
+    source: card
+  - id: general
+    label: Your identity is clear, you have a valid passport, and there is no ground for expulsion
+    source: general-conditions
+  - id: certificates
+    label: Your language certificates come from a provider the authority accepts. English needs one even if it is an official language where you live
+    source: guidance
+
+points: [opportunity-points]
+
+levers:
+  - id: recognised-in-full
+    label: Germany recognises your qualification in full
+    set: { de.skilled_worker.degree: true }
+  - id: recognised-in-part
+    label: A German authority recognises your qualification in part
+    set: { de.qualification.partly_recognised: true }
+  - { id: german-a2, label: German at A2, raise_to: { de.language.german: 2 } }
+  - { id: german-b1, label: German at B1, raise_to: { de.language.german: 3 } }
+  - { id: german-b2, label: German at B2, raise_to: { de.language.german: 4 } }
+  - { id: english-b2, label: English at B2, raise_to: { de.language.english: 4 } }
+  - { id: english-c1, label: English at C1, raise_to: { de.language.english: 5 } }
+
+documents:
+  - { id: passport, label: Passport, issued_by: Your country's passport office, source: general-conditions }
+  - id: qualification-proof
+    label: Proof that your qualification is officially recognised where you earned it. For a degree, a print of the anabin entries can be enough
+    issued_by: Central Office for Foreign Education (ZAB)
+    lead_time: { max: 3, unit: months }
+    source: degree-statement
+  - { id: language-certificate, label: "Certificate for German or English, with the level", issued_by: A recognised language test provider, source: guidance }
+  - { id: work-proof, label: "References or confirmations of your work since you qualified, if you claim points for it", issued_by: Your employers, source: guidance }
+  - { id: money-proof, label: "Proof of the money, such as savings, a blocked account, a contract for a part-time job or a sponsor's declaration", issued_by: "Your bank, employer or sponsor", source: guidance }
+
+fees:
+  - { id: visa, label: National visa, amount: 75, currency: EUR, per: applicant, source: visa-fee }
+  - { id: permit, label: "Residence permit, when it is issued in Germany", amount: 100, currency: EUR, per: applicant, source: permit-fee }
+  - { id: degree-statement, label: "Statement of Comparability for a degree, if you need one", amount: 208, currency: EUR, per: applicant, source: degree-statement }
+
+timeline:
+  - { id: search, label: "Longest first stay, to look for work", duration: { max: 12, unit: months }, source: card }
+  - { id: follow-up, label: "Longest extension, with an offer of skilled work and no other permit open to you", duration: { max: 24, unit: months }, source: card }

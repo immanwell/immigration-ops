@@ -1,0 +1,76 @@
+# Section 20b (1) lists twelve features by number. The annex to the Act gives the points for each.
+# The numbers are in the comments. What is unclear follows the ministry's guidance.
+grids:
+  opportunity-points:
+    label: Opportunity Card
+    factors:
+      - id: partial-recognition # no. 1
+        label: A German authority recognises your qualification in part
+        kind: lookup
+        input: de.qualification.partly_recognised
+        map: { true: 4 }
+        default: 0
+        source: points-table
+      - id: german # no. 4, 3 and 2. Only the highest counts
+        label: German, from A2
+        kind: bands
+        input: de.language.german
+        bands: [{ min: 2, below: 3, points: 1 }, { min: 3, below: 4, points: 2 }, { min: 4, points: 3 }]
+        default: 0
+        source: points-table
+      - id: english # no. 5
+        label: English at C1
+        kind: bands
+        input: de.language.english
+        bands: [{ min: 5, points: 1 }]
+        default: 0
+        source: points-table
+      - id: experience # no. 6 or 7, never both
+        label: Work since you qualified, in a job your qualification prepared you for
+        kind: group
+        take: highest
+        cap: 3
+        source: points
+        factors:
+          - id: five-in-seven
+            label: Five years in the last seven
+            kind: bands
+            input: de.experience.related_years_in_7
+            bands: [{ min: 5, points: 3 }]
+            default: 0
+            source: points-table
+          - id: two-in-five
+            label: Two years in the last five
+            kind: bands
+            input: de.experience.related_years_in_5
+            bands: [{ min: 2, points: 2 }]
+            default: 0
+            source: points-table
+      - id: shortage # no. 8
+        label: Your qualification is for a listed shortage occupation
+        kind: lookup
+        input: de.qualification.shortage_group
+        map: { true: 1 }
+        default: 0
+        source: points-table
+      - id: age # no. 9 and 10. "Not older than 35" ends the day before the 35th birthday (20b.1.1.9)
+        label: Age on the day you apply
+        kind: bands
+        input: person.age
+        bands: [{ max: 34, points: 2 }, { min: 35, max: 39, points: 1 }]
+        default: 0
+        source: guidance
+      - id: earlier-stay # no. 11
+        label: Six months of lawful, unbroken stay in Germany in the last five years
+        kind: lookup
+        input: de.stay.six_months_in_5
+        map: { true: 1 }
+        default: 0
+        source: points-table
+      - id: partner # no. 12
+        label: A husband, wife or registered partner who qualifies and applies with you
+        kind: lookup
+        input: de.partner.applies_too
+        map: { true: 1 }
+        default: 0
+        source: points-table

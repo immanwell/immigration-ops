@@ -38,7 +38,7 @@ const PARTNER_SECTIONS = ['languages', 'experience', 'education'];
 
 /** Kept whole for country resolvers, which read the detail of each entry. */
 const RAW_SECTIONS = ['languages', 'experience', 'education', 'nominations', 'job_offers', 'family',
-  'certificates', 'funds'];
+  'certificates', 'funds', 'stays'];
 
 const PERSON_FIELDS = ['citizenships', 'residence', 'marital_status', 'partner_accompanying', 'family_size',
   'authorised_to_work_in'];
