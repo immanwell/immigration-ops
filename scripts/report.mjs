@@ -134,15 +134,21 @@ function leversSection({ levers }, labels) {
     effects(['Change', 'Qualifying'], own.map((l) => [l.label, becomes(l), changes(l.points, labels)]), labels)];
 }
 
+/** The answer from that day on. When it stays the same, the conditions that changed are counted. */
+function standing(clock, before) {
+  const n = clock.eligibility === before ? gained(clock) : 0;
+  return `${STATUS[clock.eligibility]}${n ? `, ${Math.abs(n)} ${n > 0 ? 'more' : 'fewer'} condition${Math.abs(n) === 1 ? '' : 's'} met` : ''}`;
+}
+
 const WHY = { birthday: 'Your birthday', 'rule-date': 'A rule starts or ends', profile: 'Something in your profile' };
-function clocksSection({ clocks, route }, labels) {
-  if (!clocks.length) return ['## What time will do', 'Nothing changes in the next two years if your profile stays as it is.'];
+function clocksSection({ clocks, route, result }, labels) {
+  if (!clocks.length) return ['## What time will do', 'Your answer does not change in the next two years if your profile stays as it is. The official rules and amounts still can.'];
   const what = ({ reason, facts, notes }) => {
     if (reason !== 'profile') return WHY[reason];
     return notes.length ? notes.map((n) => REASONS[n] ?? n).join(' ') : `${WHY.profile}: ${firstFew(named(facts, route))}`;
   };
   return ['## What time will do', 'If nothing else changes. Each line is compared with the one before it.',
-    effects(['Date', 'Why', 'Qualifying'], clocks.map((c) => [c.as_of, what(c), STATUS[c.eligibility], changes(c.points, labels)]), labels)];
+    effects(['Date', 'Why', 'Qualifying'], clocks.map((c, i) => [c.as_of, what(c), standing(c, (clocks[i - 1] ?? { eligibility: result.eligibility.status }).eligibility), changes(c.points, labels)]), labels)];
 }
 
 const PER = { applicant: 'You', partner: 'Partner', child: 'Each child', person: 'Each person', family: 'Whole family' };

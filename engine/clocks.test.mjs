@@ -19,7 +19,7 @@ const level = (overall) => [{ ...profile.languages[0], scores: { overall } }];
 test('a birthday that costs points is found on the day', () => {
   // 35 until 10 April 2027, then the lower age band.
   assert.deepEqual(runClocks(pack, { ...profile, person: person('1991-04-10') }, dates), [
-    { as_of: '2027-04-10', reason: 'birthday', facts: ['person.age'], notes: [], eligibility: 'met',
+    { as_of: '2027-04-10', reason: 'birthday', facts: ['person.age'], notes: [], eligibility: 'met', requirements: [],
       points: { 'toy-grid': { total: 57, delta: -6 } } }]);
 });
 
@@ -32,7 +32,7 @@ test('a job still held reaches a band on the exact day', () => {
     experience: [{ start: '2024-06-01', hours_per_week: 40 }] };
   // Three full years are complete at the end of 31 May 2027.
   assert.deepEqual(runClocks(pack, p, dates), [
-    { as_of: '2027-05-31', reason: 'profile', facts: ['experience.years'], notes: [], eligibility: 'met',
+    { as_of: '2027-05-31', reason: 'profile', facts: ['experience.years'], notes: [], eligibility: 'met', requirements: [],
       points: { 'toy-grid': { total: 59, delta: 5 } } }]);
 });
 
@@ -70,7 +70,7 @@ test('a rule that ends is found the day after its last day', () => {
   route.requirements[0].effective_until = '2027-03-31';
   route.requirements[1].rule.value = 10;
   assert.deepEqual(runClocks({ ...pack, route }, { ...profile, languages: level(6) }, dates), [
-    { as_of: '2027-04-01', reason: 'rule-date', facts: [], notes: [], eligibility: 'met',
+    { as_of: '2027-04-01', reason: 'rule-date', facts: [], notes: [], eligibility: 'met', requirements: [],
       points: { 'toy-grid': { total: 33, delta: 0 } } }]);
 });
 
