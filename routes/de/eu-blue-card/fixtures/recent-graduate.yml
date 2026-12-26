@@ -1,0 +1,12 @@
+# The degree was earned exactly three years ago, and "not more than three years" includes that day. So
+# the lower limit applies in any occupation. 2431 is not listed. 46,000 is above 45,934.20.
+name: Qualifies at the lower salary, with a degree from exactly three years ago
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1999-04-04, marital_status: single, partner_accompanying: false }
+  education: [{ level: master, completed: 2023-12-26, country: ZZ, recognition: { DE: full } }]
+  experience: []
+  job_offers: [{ country: DE, occupation: { DE: "2431" }, salary: { amount: 46000, currency: EUR, per: year }, permanent: true, matches_qualification: true }]
+expect:
+  eligibility: met
+  requirements: { qualification: met, offer: met, salary: met }

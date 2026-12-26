@@ -1,0 +1,12 @@
+# Nobody has checked whether Germany recognises the degree. The offer is fine at the standard salary,
+# and the person has no IT work, so everything rests on that one question.
+name: Unknown, nobody has looked the degree up
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false }
+  education: [{ level: bachelor, completed: 2014-06-30, country: ZZ }]
+  experience: []
+  job_offers: [{ country: DE, occupation: { DE: "2431" }, salary: { amount: 60000, currency: EUR, per: year }, permanent: true, matches_qualification: true }]
+expect:
+  eligibility: unknown
+  requirements: { qualification: unknown, offer: met, salary: unknown }

@@ -44,8 +44,8 @@ This describes what is built. Planned parts are marked.
 | What changes the result | `engine/levers.mjs`, `engine/clocks.mjs` | Built |
 | Pack loading and schemas | `engine/pack.mjs`, `engine/schema.mjs`, `engine/schema/` | Built |
 | Canada's own facts | `routes/ca/_shared/` | Built |
-| Germany's own facts | `routes/de/_shared/` | Built, its routes come in v0.2.0 |
-| Route packs | `routes/ca/express-entry-fsw/` | One built, more in v0.2.0 |
+| Germany's own facts | `routes/de/_shared/` | Built |
+| Route packs | `routes/ca/express-entry-fsw/`, `routes/de/opportunity-card/`, `routes/de/eu-blue-card/` | Built, more in v0.2.0 |
 | Commands | `scripts/`: `assess`, `report`, `validate`, `doctor` | Built |
 | Modes | `modes/onboard.md`, `modes/route.md` | Built, more from v0.2.0 |
 | Origin packs | `origins/` | Planned, v0.3.0 |

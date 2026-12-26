@@ -1,0 +1,12 @@
+# 45.3 percent of 101,400 is 45,934.20. The offer pays 3,827.85 a month, and 12 x 3,827.85 = 45,934.20.
+# Occupation 2512 is in group 25. Six months is the shortest contract allowed.
+name: Qualifies at exactly the lower salary, in a listed occupation
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false }
+  education: [{ level: bachelor, completed: 2014-06-30, country: ZZ, recognition: { DE: full } }]
+  experience: []
+  job_offers: [{ country: DE, occupation: { DE: "2512" }, salary: { amount: 3827.85, currency: EUR, per: month }, months: 6, matches_qualification: true }]
+expect:
+  eligibility: met
+  requirements: { qualification: met, offer: met, salary: met }

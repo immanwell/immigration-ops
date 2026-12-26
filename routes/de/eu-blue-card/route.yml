@@ -1,0 +1,148 @@
+id: de/eu-blue-card
+name: EU Blue Card (Blaue Karte EU)
+country: DE
+authority: German missions abroad and the local immigration offices
+kind: employer-sponsored
+leads_to: { status: temporary-residence, on_grant: true }
+status: active
+verified: 2026-12-26
+review_by: 2027-03-26
+
+sources:
+  - id: blue-card
+    title: Residence Act (AufenthG), section 18g
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18g.html
+    kind: official
+    checked: 2026-12-26
+  - id: skilled-workers
+    title: Residence Act (AufenthG), section 18
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18.html
+    kind: official
+    checked: 2026-12-26
+  - id: refusal
+    title: Residence Act (AufenthG), section 19f
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__19f.html
+    kind: official
+    checked: 2026-12-26
+  - id: settlement
+    title: Residence Act (AufenthG), section 18c
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html
+    kind: official
+    checked: 2026-12-26
+  - id: general-conditions
+    title: Residence Act (AufenthG), section 5
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__5.html
+    kind: official
+    checked: 2026-12-26
+  - id: guidance
+    title: Federal Ministry of the Interior, guidance on the Skilled Immigration Act, as of 1 June 2024 (PDF)
+    url: https://innen.hessen.de/sites/innen.hessen.de/files/2025-02/aktualisierung_der_anwendungshinweise_des_bundesministeriums_des_inneren_und_fuer_heimat_zum_fachkraefteeinwanderungsgesetz.pdf
+    kind: official
+    checked: 2026-12-26
+  - id: visa-fee
+    title: Residence Regulation (AufenthV), section 46
+    url: https://www.gesetze-im-internet.de/aufenthv/__46.html
+    kind: official
+    checked: 2026-12-26
+  - id: permit-fee
+    title: Residence Regulation (AufenthV), section 45
+    url: https://www.gesetze-im-internet.de/aufenthv/__45.html
+    kind: official
+    checked: 2026-12-26
+  - id: degree-statement
+    title: "Central Office for Foreign Education (ZAB): fees"
+    url: https://zab.kmk.org/en/statement-comparability/fees
+    kind: official
+    checked: 2026-12-26
+
+# Section 18g has four ways in. Each needs a person and an offer that fit together, so the third
+# requirement names the pairs. A fact about an offer is only true when one single offer has it all.
+requirements:
+  - id: qualification
+    label: A university degree that Germany recognises, or three years of IT work at that level in the last seven years
+    rule:
+      any:
+        - &degree { fact: de.skilled_worker.degree, op: eq, value: true }
+        - &it-work { fact: de.experience.it_years_in_7, op: gte, value: 3 }
+    source: blue-card
+  - id: offer
+    label: A job offer in Germany for at least six months that fits your qualification
+    rule: { fact: de.offer.suitable, op: eq, value: true }
+    source: blue-card
+  - id: salary
+    label: The offer reaches the salary limit that applies to you
+    rule:
+      any:
+        - all: [*degree, { fact: de.offer.at_standard, op: eq, value: true }]
+        - all: [*degree, { fact: de.offer.at_lower_listed, op: eq, value: true }]
+        - all:
+            - { fact: de.skilled_worker.recent_degree, op: eq, value: true }
+            - { fact: de.offer.at_lower, op: eq, value: true }
+        - all: [*it-work, { fact: de.offer.at_lower_it, op: eq, value: true }]
+    amounts:
+      - { label: "Standard salary this year, before tax", fact: de.amounts.blue_card_standard, currency: EUR }
+      - label: Lower salary this year, before tax, for a listed shortage occupation, a degree from the last three years, or IT work without a degree
+        fact: de.amounts.blue_card_lower
+        currency: EUR
+      - { label: Standard salary from next 1 January, fact: de.amounts.blue_card_standard_next_year, currency: EUR }
+      - { label: Lower salary from next 1 January, fact: de.amounts.blue_card_lower_next_year, currency: EUR }
+    source: blue-card
+
+not_checked:
+  - id: agency
+    label: At the lower salary, the Federal Employment Agency approves the job. It compares the pay and conditions with those of local workers
+    source: blue-card
+  - id: profession
+    label: If your profession is regulated, such as doctor or teacher, you have the licence for it or a promise of one
+    source: skilled-workers
+  - id: real-job
+    label: You and the employer confirm that the job will really be done, under a contract in Germany
+    source: skilled-workers
+  - id: refusal
+    label: No ground for refusal applies, such as an open asylum claim or a posting from an employer abroad
+    source: refusal
+  - id: general
+    label: Your identity is clear, you have a valid passport, your living costs are covered, and there is no ground for expulsion
+    source: general-conditions
+
+levers:
+  - id: recognised-degree
+    label: Germany recognises your degree in full
+    set: { de.skilled_worker.degree: true }
+  - id: offer-standard
+    label: A job offer that fits your degree, at the standard salary
+    set: { de.offer.suitable: true, de.offer.at_standard: true }
+  - id: offer-listed
+    label: A job offer that fits your degree, in a listed shortage occupation, at the lower salary
+    set: { de.offer.suitable: true, de.offer.at_lower_listed: true }
+  - id: offer-recent
+    label: A job offer that fits your degree, in any occupation, at the lower salary
+    when: { fact: de.skilled_worker.recent_degree, op: eq, value: true }
+    set: { de.offer.suitable: true, de.offer.at_lower: true }
+  - id: offer-it
+    label: An IT job offer at the lower salary, on your work experience and without a degree
+    when:
+      all:
+        - *it-work
+        - not: { all: [{ fact: de.skilled_worker.degree, op: exists }, *degree] }
+    set: { de.offer.suitable: true, de.offer.at_lower_it: true }
+
+documents:
+  - { id: passport, label: Passport, issued_by: Your country's passport office, source: general-conditions }
+  - { id: contract, label: "Work contract or binding offer, with the salary before tax and the length", issued_by: Your employer, source: guidance }
+  - id: degree-proof
+    label: Proof that Germany recognises your degree. A print of the anabin entries can be enough. The ZAB is faster when the statement is for an EU Blue Card
+    issued_by: Central Office for Foreign Education (ZAB)
+    lead_time: { max: 3, unit: months }
+    source: degree-statement
+  - { id: it-proof, label: "Without a degree, proof of three years of IT work at that level", issued_by: Your employers, source: guidance }
+
+fees:
+  - { id: visa, label: National visa, amount: 75, currency: EUR, per: applicant, source: visa-fee }
+  - { id: permit, label: EU Blue Card, amount: 100, currency: EUR, per: applicant, source: permit-fee }
+  - { id: degree-statement, label: "Statement of Comparability for a degree, if you need one", amount: 208, currency: EUR, per: applicant, source: degree-statement }
+
+timeline:
+  - { id: length, label: "Longest first card. A shorter contract gives a shorter one", duration: { max: 48, unit: months }, source: skilled-workers }
+  - { id: settlement, label: "Work with the card before permanent residence is possible, with German at A1", duration: { max: 27, unit: months }, source: settlement }
+  - { id: settlement-b1, label: The same with German at B1, duration: { max: 21, unit: months }, source: settlement }
