@@ -7,3 +7,5 @@ occupation_classification: TOY
 adviser_register:
   name: Testland Register of Advisers
   url: https://advisers.gov.example/register
+fact_labels:
+  zz.language: your language test

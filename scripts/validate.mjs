@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { evaluateRoute } from '../engine/evaluate.mjs';
 import { listRoutes, loadCountry, loadPack, validateCountry, validatePack } from '../engine/pack.mjs';
+import { FACT_LABELS, factsRead, labelOf } from './labels.mjs';
 
 const MIN_FIXTURES = 3;
 
@@ -61,6 +62,14 @@ function sharedProblems({ country, shared }) {
     if (data.review_by <= data.verified) problems.push('review_by must be after verified');
     return problems.map((text) => `_shared/${name}.yml: ${text}`);
   });
+}
+
+/** Facts a report would have to name by their path, because nobody gave them a name. */
+function labelProblems({ route, grids, country }) {
+  const labels = { ...FACT_LABELS, ...country.fact_labels };
+  return factsRead([route.requirements, grids])
+    .filter((path) => !labelOf(path, labels))
+    .map((path) => `the fact ${path} has no plain name. Add one to fact_labels in country.yml`);
 }
 
 /** Runs one persona and compares the result with what was worked out by hand. */
@@ -161,7 +170,7 @@ export async function validateAll(routesRoot, { today = new Date().toISOString()
 
     const { route, country } = pack;
     if (route.review_by <= route.verified) errors.push(`${id}/route.yml: review_by must be after verified`);
-    errors.push(...[...sourceProblems(route.sources, citations(pack), country), ...personaProblems(pack)].map((text) => `${id}/${text}`));
+    errors.push(...[...sourceProblems(route.sources, citations(pack), country), ...labelProblems(pack), ...personaProblems(pack)].map((text) => `${id}/${text}`));
     warnIfDue(`${id}/route.yml`, route);
   }
   return { ok: errors.length === 0, countries, routes, errors, warnings };

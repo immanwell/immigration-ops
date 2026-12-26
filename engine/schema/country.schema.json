@@ -15,6 +15,11 @@
       "items": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" }
     },
     "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "fact_labels": {
+      "description": "Plain names for the facts this country's resolvers add. A label covers everything below its path.",
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
     "occupation_classification": { "type": "string", "minLength": 1 },
     "adviser_register": {
       "type": "object",
