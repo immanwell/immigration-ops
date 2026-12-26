@@ -26,7 +26,7 @@ This describes what is built. Planned parts are marked.
                            facts ► rules, points ► levers, clocks
                                   │
                                   ▼
-                 scripts/assess.mjs (JSON)   scripts/report.mjs (Markdown, every number)
+                 scripts/assess.mjs (JSON)   scripts/report.mjs, matrix.mjs (Markdown)
                                   │
                                   ▼
                  modes/*.md (AI: interviews, explains, writes "In short")
@@ -46,8 +46,8 @@ This describes what is built. Planned parts are marked.
 | Canada's own facts | `routes/ca/_shared/` | Built |
 | Germany's own facts | `routes/de/_shared/` | Built |
 | Route packs | `routes/ca/express-entry-fsw/`, `routes/de/opportunity-card/`, `routes/de/eu-blue-card/` | Built, more in v0.2.0 |
-| Commands | `scripts/`: `assess`, `report`, `validate`, `doctor` | Built |
-| Modes | `modes/onboard.md`, `modes/route.md` | Built, more from v0.2.0 |
+| Commands | `scripts/`: `assess`, `report`, `matrix`, `validate`, `doctor` | Built |
+| Modes | `modes/onboard.md`, `modes/assess.md`, `modes/route.md` | Built, more in v0.2.0 |
 | Origin packs | `origins/` | Planned, v0.3.0 |
 
 Only `engine/pack.mjs` and `engine/schema.mjs` read files. The rest of the engine takes data and
@@ -63,9 +63,9 @@ fail one. Facts carry a `reason`, and `scripts/reasons.mjs` turns each into a se
 ## Data flow
 
 ```
-onboard ──► config/profile.yml ──► route (one route in depth) ──► reports/NNN-*.md
+onboard ──► config/profile.yml ──► assess (every route in one table) ──► reports/NNN-matrix-*.md
                                     │
-                                    ├──► assess: every route side by side    (planned, v0.2.0)
+                                    ├──► route (one route in depth) ──► reports/NNN-<route>-*.md
                                     └──► plan: documents and tracker         (planned, v0.3.0)
 ```
 
