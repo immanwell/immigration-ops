@@ -3,7 +3,7 @@
 One folder per country, one folder per route inside it.
 
 ```
-routes/<country>/country.yml          official domains, currency, adviser register
+routes/<country>/country.yml          official domains, currency, adviser register, plain names for facts
 routes/<country>/_shared/             data every route in the country uses
 routes/<country>/<route>/route.yml    requirements, sources, fees, documents, timeline
 routes/<country>/<route>/points.yml   points grids, if the route has them

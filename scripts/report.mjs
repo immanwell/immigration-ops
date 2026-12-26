@@ -13,6 +13,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { assessFrom, OPTIONS, runCommand } from './assess.mjs';
+import { labelOf } from './labels.mjs';
 import { REASONS } from './reasons.mjs';
 
 export const TO_WRITE = '_To be written. See modes/route.md._';
@@ -21,12 +22,15 @@ const number = (n) => n.toLocaleString('en-CA');
 const signed = (n) => (n > 0 ? `+${number(n)}` : n < 0 ? `-${number(-n)}` : '0');
 const cell = (text) => String(text).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
+const money = ({ amount, currency }) => `${number(amount)} ${currency}`;
 const duration = (d) => (d ? `${d.min === undefined ? '' : `${d.min} to `}${d.max} ${d.unit}` : '');
 
 const STATUS = { met: 'Yes', not_met: 'No', unknown: 'Unknown' };
 const status = ({ status: s, assumed }) => (assumed && s !== 'unknown' ? `${STATUS[s]}, on assumptions` : STATUS[s]);
-/** "ca.experience.skilled_years" means nothing to a reader, so facts are named by their last part. */
-const plain = (path) => path.split('.').filter((p) => p.length > 2).slice(-2).join(' ').replace(/_/g, ' ');
+/** Facts by name, each name once. One without a name is shown by the end of its path. */
+const named = (paths, { fact_labels: labels }) => [...new Set(paths.map((path) =>
+  labelOf(path, labels) ?? path.split('.').slice(-2).join(' ').replace(/_/g, ' ')))];
+const firstFew = (names) => `${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''}`;
 
 function warnings({ result, updates, route }) {
   const lines = [];
@@ -39,13 +43,16 @@ function warnings({ result, updates, route }) {
   return lines.map((line) => `> ${line}`).join('\n>\n');
 }
 
-function eligibilitySection({ result }) {
+function eligibilitySection({ result, route }) {
   const { eligibility } = result;
-  const rows = eligibility.requirements.map((r) => [r.label, status(r), r.missing.map(plain).join(', ')]);
+  const rows = eligibility.requirements.map((r) => [r.label, status(r), named(r.missing, route).join(', ')]);
+  const amounts = eligibility.requirements.map((r) => r.amount).filter((amount) => amount && amount.value !== null);
   return [
     '## Do you qualify?',
     `**${status(eligibility)}** for the requirements this tool can check, on ${result.as_of}.`,
     table(['Requirement', 'Met', 'What is missing'], rows),
+    ...amounts.map(({ label, value, currency, home }) =>
+      `**${label}:** at least ${money({ amount: value, currency })}${home ? `, about ${money(home)} at the exchange rate in your profile` : ''}.`),
     ...(eligibility.not_checked.length ? ['The tool cannot check these. You also need all of them:',
       eligibility.not_checked.map(({ label }) => `- ${label}`).join('\n')] : []),
   ];
@@ -63,20 +70,27 @@ function pointRows(lines, depth = 0) {
 function pointsSections({ result }, labels) {
   return Object.values(result.points).flatMap((grid) => [
     `## Points: ${labels[grid.id] ?? grid.id}`,
-    `**${number(grid.total)}**${grid.max ? ` out of ${number(grid.max)}` : ''}${grid.assumed ? ', partly on assumptions' : ''}.`,
+    `**${number(grid.total)}**${grid.lines.some((l) => l.missing.length) ? ' so far' : ''}${grid.max ? ` out of ${number(grid.max)}` : ''}${grid.assumed ? ', partly on assumptions' : ''}.`,
     table(['Factor', 'Points', 'Most', 'Note', 'Source'], pointRows(grid.lines)),
   ]);
 }
 
-function drawsSection({ result }) {
+function drawsSection({ result, route }) {
   const compared = result.competitiveness;
   if (!compared) return [];
+  // A missing detail can only add points, so a gap can still close and a lead can still grow.
+  const open = compared.missing.length > 0;
+  const margin = (m) => {
+    if (m === 0) return open ? 'the same or above' : 'the same';
+    if (m > 0) return `${number(m)}${open ? ' or more' : ''} above`;
+    return `${open ? 'up to ' : ''}${number(-m)} below`;
+  };
   const rows = compared.draws.map((d) => [
-    `${d.date}${d.older_scoring ? ' *' : ''}`, d.category, d.condition ?? 'None', number(d.cutoff),
-    d.margin === 0 ? 'the same' : `${number(Math.abs(d.margin))} ${d.margin > 0 ? 'above' : 'below'}`]);
+    `${d.date}${d.older_scoring ? ' *' : ''}`, d.category, d.condition ?? 'None', number(d.cutoff), margin(d.margin)]);
   return [
     '## How your score compares',
-    `Your score is **${number(compared.score)}**${compared.missing.length ? ', and could be higher once the missing details are filled in' : ''}. These are the latest rounds this route could enter.`,
+    `Your score ${open ? 'so far ' : ''}is **${number(compared.score)}**. These are the latest rounds this route could enter.`,
+    ...(open ? [`**The score is not complete, so do not read the last column as your real gap yet.** Still missing: ${named(compared.missing, route).join(', ')}.`] : []),
     '**Look at the condition first.** A score above the cut-off means nothing if you did not meet the condition of that round.',
     table(['Date', 'Round', 'Condition', 'Lowest score invited', 'You are'], rows),
     ...(compared.draws.some((d) => d.older_scoring) ? ['\\* The way scores are worked out changed after this round, so the comparison is rough.'] : []),
@@ -87,12 +101,12 @@ const total = (points) => Object.values(points).reduce((sum, { delta }) => sum +
 const changes = (points, labels) => Object.entries(points).map(([id, { delta }]) => `${labels[id] ?? id} ${signed(delta)}`).join(', ');
 const becomes = ({ before, after }) => (before === after ? 'No change' : `${STATUS[before]} to ${STATUS[after]}`);
 
-function assumptionsSection({ notes, levers }, labels) {
+function assumptionsSection({ notes, levers, route }, labels) {
   const without = levers.filter((l) => l.id.startsWith('without:'));
   if (!notes.length && !without.length) return ['## What this rests on', 'Everything used here is marked as verified in your profile.'];
   return [
     '## What this rests on',
-    ...(notes.length ? [notes.map(({ reason, facts }) => `- ${REASONS[reason] ?? reason} (${[...new Set(facts.map(plain))].slice(0, 3).join(', ')}${facts.length > 3 ? ' and more' : ''})`).join('\n')] : []),
+    ...(notes.length ? [notes.map(({ reason, facts }) => `- ${REASONS[reason] ?? reason} (${firstFew(named(facts, route))})`).join('\n')] : []),
     ...(without.length ? ['If something you only assume or plan does not happen:',
       table(['Without', 'Qualifying', 'Points'], without.map((l) => [l.label.replace('Without this ', '').replace(' entry: ', ': '), becomes(l.eligibility), changes(l.points, labels)]))] : []),
   ];
@@ -106,11 +120,11 @@ function leversSection({ levers }, labels) {
 }
 
 const WHY = { birthday: 'Your birthday', 'rule-date': 'A rule starts or ends', profile: 'Something in your profile' };
-function clocksSection({ clocks }, labels) {
+function clocksSection({ clocks, route }, labels) {
   if (!clocks.length) return ['## What time will do', 'Nothing changes in the next two years if your profile stays as it is.'];
   const what = ({ reason, facts, notes }) => {
     if (reason !== 'profile') return WHY[reason];
-    return notes.length ? notes.map((n) => REASONS[n] ?? n).join(' ') : `${WHY.profile}: ${facts.map(plain).slice(0, 2).join(', ')}`;
+    return notes.length ? notes.map((n) => REASONS[n] ?? n).join(' ') : `${WHY.profile}: ${firstFew(named(facts, route))}`;
   };
   return ['## What time will do', 'If nothing else changes. Each line is compared with the one before it.',
     table(['Date', 'Why', 'Qualifying', 'Points'], clocks.map((c) => [c.as_of, what(c), STATUS[c.eligibility], changes(c.points, labels)]))];
@@ -119,7 +133,6 @@ function clocksSection({ clocks }, labels) {
 const PER = { applicant: 'You', partner: 'Partner', child: 'Each child', person: 'Each person', family: 'Whole family' };
 function practicalSections({ route, costs }) {
   const home = costs.find((c) => c.home)?.home.currency;
-  const money = ({ amount, currency }) => `${number(amount)} ${currency}`;
   return [
     ...(route.documents.length ? ['## Documents', table(['Document', 'From', 'Usually takes', 'Valid for'],
       route.documents.map((d) => [d.label, d.issued_by, duration(d.lead_time), duration(d.valid_for)]))] : []),
@@ -173,8 +186,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { values } = parseArgs({ options: { ...OPTIONS, out: { type: 'string' } } });
     const output = await assessFrom(values);
     const file = values.out ?? await nextReport(fileURLToPath(new URL('../reports', import.meta.url)), output);
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, renderReport(output));
+    // A report holds the same details as the profile, so only its owner can read it.
+    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+    await writeFile(file, renderReport(output), { mode: 0o600 });
     console.log(relative(process.cwd(), file));
   });
 }

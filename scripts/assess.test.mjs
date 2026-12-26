@@ -57,6 +57,12 @@ test('the template runs on the real route, and says what its result rests on', a
     { reason: 'exchange_rate', state: 'assumed', at_least: false, facts: ['ca.funds.sufficient'] });
 });
 
+test('the money to show comes in both currencies', async () => {
+  const out = await assess('--route', 'ca/express-entry-fsw', '--profile', template, '--as-of', '2026-12-25');
+  const { amount } = out.result.eligibility.requirements.find((r) => r.id === 'settlement-funds');
+  assert.deepEqual([amount.value, amount.currency, amount.home], [19001, 'CAD', { amount: 19001 * 95, currency: 'KES' }]);
+});
+
 test('notes gather the facts that share a reason', async (t) => {
   const profile = parse(await readFile(template, 'utf8'));
   profile.languages = [{ ...profile.languages[0], date: '2024-01-01' }];

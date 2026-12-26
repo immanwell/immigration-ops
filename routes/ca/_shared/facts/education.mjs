@@ -85,6 +85,10 @@ export function addEducation(facts, tables, asOf) {
     if (!entries) continue;
     facts.set(`${to}.education.level`, levelOf(entries, where, tables, asOf));
     facts.set(`${to}.education.two_years_in_canada`, studiedTwoYears(entries, where));
+    // With a date it would start to count on that day. Without one it never does, so say so.
+    if (entries.some(({ completed }) => completed === null)) {
+      facts.set(`${to}.education.in_progress`, { value: true, state: 'planned', reason: 'no_expected_date' });
+    }
     if (from === 'profile') facts.set('ca.education.canadian_credential', canadianCredential(entries, tables, asOf));
   }
 }

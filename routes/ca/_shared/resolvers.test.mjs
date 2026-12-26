@@ -440,6 +440,26 @@ test('funds are compared with the amount for the family', () => {
   assert.deepEqual(enough(undefined, { amount: 1, currency: 'CAD' }), MISSING('family_size_not_stated'));
 });
 
+test('no savings is a certain no, whatever the exchange rate', () => {
+  const none = (funds) => fact({ person: { family_size: 1 }, funds }, 'ca.funds.sufficient');
+  assert.deepEqual(none({ amount: 0, currency: 'ZZD', equivalents: { CAD: 0 } }), { value: false, state: 'verified' });
+  assert.deepEqual(none({ amount: 0, currency: 'ZZD' }), { value: false, state: 'verified' });
+});
+
+test('the amount to show is known from the family alone', () => {
+  const required = (person) => fact({ person }, 'ca.funds.required');
+  assert.deepEqual(required({ family_size: 1 }), { value: 15263, state: 'verified' });
+  assert.equal(required({ family_size: 9 }).value, 48616);
+  assert.deepEqual(required({}), MISSING());
+});
+
+test('a credential with no finishing date says that it is never counted', () => {
+  const degree = (completed) => ({ level: 'master', completed, country: 'GH', state: 'planned' });
+  assert.deepEqual(fact({ education: [degree(null)] }, 'ca.education.in_progress'), { value: true, state: 'planned', reason: 'no_expected_date' });
+  assert.deepEqual(fact({ education: [degree('2027-06-30')] }, 'ca.education.in_progress'), MISSING());
+  assert.equal(fact({ partner: { education: [degree(null)] } }, 'ca.partner.education.in_progress').value, true);
+});
+
 test('the lowest level in each language is there whichever comes first', () => {
   const f = facts({ languages: [ielts(CLB9), tef(NCLC7)] });
   assert.equal(getFact(f, 'ca.language.en_min').value, 9);

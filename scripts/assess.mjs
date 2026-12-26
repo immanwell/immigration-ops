@@ -21,6 +21,7 @@ import { parseDate } from '../engine/facts.mjs';
 import { runLevers } from '../engine/levers.mjs';
 import { listRoutes, loadPack } from '../engine/pack.mjs';
 import { convert, prepareProfile, validateProfile } from '../engine/profile.mjs';
+import { FACT_LABELS } from './labels.mjs';
 import { checkUpdates } from './updates.mjs';
 
 const DISCLAIMER = 'This is general information worked out from published official rules. It can be out of date '
@@ -85,6 +86,14 @@ function sourcesOf({ route, shared }) {
 export function assess(pack, profile, dates) {
   const { route, country } = pack;
   const home = profile.preferences?.home_currency;
+  const atHome = (amount, currency) => {
+    const converted = home && home !== currency && amount !== null ? convert(amount, currency, home, profile.preferences) : null;
+    return converted === null ? null : { amount: converted, currency: home };
+  };
+  const result = evaluateRoute(pack, profile, dates);
+  for (const { amount } of result.eligibility.requirements) {
+    if (amount) amount.home = atHome(amount.value, amount.currency);
+  }
   return {
     route: {
       id: route.id,
@@ -97,14 +106,13 @@ export function assess(pack, profile, dates) {
       timeline: route.timeline ?? [],
       sources: sourcesOf(pack),
       adviser_register: country.adviser_register,
+      fact_labels: { ...FACT_LABELS, ...country.fact_labels },
     },
-    result: evaluateRoute(pack, profile, dates),
+    result,
     levers: runLevers(pack, profile, dates),
     clocks: runClocks(pack, profile, dates),
-    costs: (route.fees ?? []).map(({ id, label, per, amount, currency, source }) => {
-      const converted = home && home !== currency ? convert(amount, currency, home, profile.preferences) : null;
-      return { id, label, per, amount, currency, home: converted === null ? null : { amount: converted, currency: home }, source };
-    }),
+    costs: (route.fees ?? []).map(({ id, label, per, amount, currency, source }) =>
+      ({ id, label, per, amount, currency, home: atHome(amount, currency), source })),
     notes: notesFrom(resolveFacts(pack, profile, dates.asOf)),
     disclaimer: DISCLAIMER,
   };

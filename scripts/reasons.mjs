@@ -12,6 +12,7 @@ export const REASONS = {
   occupation_not_stated: 'A job has no occupation code, so it is left out and your years are a minimum.',
   country_not_stated: 'A job does not say which country it was in, so it is left out and your years are a minimum.',
   completion_not_stated: 'A credential has no completion date, so it could be finished or not.',
+  no_expected_date: 'A credential you have not finished has no expected date, so its level is never counted, now or later. Add the date you expect to finish and mark it planned.',
   assessment_not_stated: 'A foreign credential has no assessment report yet. It is counted as if the report will agree with the level you gave.',
   date_not_stated: 'A test result has no date, so nobody can tell whether it is still valid.',
   score_not_stated: 'A test result has a score missing.',

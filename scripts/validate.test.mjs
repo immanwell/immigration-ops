@@ -94,6 +94,10 @@ test('a route needs three personas, one who qualifies and one who does not', asy
   assert.match(errors[1], /not_met/);
 });
 
+test('a fact without a plain name is an error', async (t) => {
+  assert.match(await onlyError(t, 'country.yml', 'zz.language: your', 'zz.other: your'), /zz\.language\.level.*fact_labels/);
+});
+
 test('a past review date is a warning and not an error', async (t) => {
   const result = await after(t, 'toy/route.yml', 'review_by: 2099-12-31', 'review_by: 2026-11-30');
   assert.equal(result.ok, true);

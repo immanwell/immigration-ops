@@ -11,3 +11,33 @@ occupation_classification: NOC 2021
 adviser_register:
   name: College of Immigration and Citizenship Consultants
   url: https://www.college-ic.ca/protecting-the-public/find-an-immigration-consultant
+
+# What to call the facts _shared/resolvers.mjs works out, in the sentence "missing: ...". A label
+# covers everything below it.
+fact_labels:
+  ca.language.first: your test scores in your first official language
+  ca.language.second: your test scores in your second official language
+  ca.language.en_min: your English test scores
+  ca.language.fr_min: your French test scores
+  ca.education.level: your education
+  ca.education.canadian_credential: any credential earned in Canada
+  ca.education.two_years_in_canada: any full-time study in Canada
+  ca.education.in_progress: a credential you have not finished
+  ca.experience.skilled_years: your years of skilled work
+  ca.experience.foreign_skilled_years: your years of skilled work outside Canada
+  ca.experience.canadian_skilled_years: your years of skilled work in Canada
+  ca.experience.single_occupation_years: your years in one skilled occupation
+  ca.experience.past_work_in_canada_years: any past work in Canada
+  ca.experience.high_wage_years_2x: your years in a high-wage occupation in Canada
+  ca.experience.high_wage_years_1_5x: your years in a high-wage occupation in Canada
+  ca.experience.high_wage_years_1_3x: your years in a high-wage occupation in Canada
+  ca.job_offer: any job offer in Canada
+  ca.nomination: any nomination by a province or territory
+  ca.trade_certificate: any Canadian trade certificate
+  ca.family.relative_in_canada: any relative in Canada
+  ca.family.sibling_in_canada: any brother or sister in Canada
+  ca.funds: your savings
+  ca.authorised_to_work: whether you may work in Canada
+  ca.partner.language: your partner's test scores
+  ca.partner.education: your partner's education
+  ca.partner.experience: your partner's work in Canada
