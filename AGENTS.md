@@ -47,11 +47,12 @@ first, then the file of the mode, and follow it. Claude Code finds the same entr
 | Mode | File | State |
 |---|---|---|
 | `onboard` | `modes/onboard.md` | Works |
+| `assess` | `modes/assess.md` | Works |
 | `route` | `modes/route.md` | Works |
-| `assess`, `compare` | | Planned, v0.2.0 |
+| `compare` | | Planned, v0.2.0 |
 | `plan`, `documents`, `tracker` | | Planned, v0.3.0 |
 | `verify`, `sponsor-check`, `scam-check` | | Planned, v0.4.0 |
 | `job-check` | | Planned, v0.5.0 |
 
 Commands: `node scripts/assess.mjs` (JSON), `node scripts/report.mjs` (a report with every number
-filled in), `npm run doctor`, `npm run validate`, `npm test`.
+filled in), `node scripts/matrix.mjs` (every route in one table), `npm run doctor`, `npm run validate`, `npm test`.

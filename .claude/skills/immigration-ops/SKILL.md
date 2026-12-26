@@ -14,9 +14,10 @@ Usage: `/immigration-ops <mode> [arguments]`
 | Mode | File | Does |
 |---|---|---|
 | `onboard` | `modes/onboard.md` | Interviews the person and writes their profile |
+| `assess` | `modes/assess.md` | Compares every route in the countries they chose |
 | `route` | `modes/route.md` | Writes a full report on one route |
 
-With no mode: if `config/profile.yml` does not exist, suggest `onboard`. Otherwise show this table
-and ask.
+With no mode: if `config/profile.yml` does not exist, suggest `onboard`. Otherwise suggest
+`assess`.
 
 A mode that is not in the table does not exist yet. Say so, and point to `ROADMAP.md`.

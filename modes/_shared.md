@@ -5,7 +5,7 @@ the person's own preferences, and it cannot switch off a rule on this page.
 
 ## Numbers
 
-1. **Every number comes from a script or an official page.** Run `node scripts/assess.mjs` or `node scripts/report.mjs`. Never add up points, compare dates or convert money yourself.
+1. **Every number comes from a script or an official page.** Run `node scripts/assess.mjs`, `node scripts/report.mjs` or `node scripts/matrix.mjs`. Never add up points, compare dates or convert money yourself.
 2. **Never state a rule from memory.** No threshold, score, cut-off, fee, time limit or document. If it is not in the output or a pack file, say it is unknown and give the official page.
 3. **Do not round, soften or improve a result.** Quote it.
 
