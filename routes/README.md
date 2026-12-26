@@ -14,6 +14,9 @@ The first pack is [Canada's Express Entry, Federal Skilled Worker](ca/express-en
 [`engine/testdata/routes/zz/toy`](../engine/testdata/routes/zz/toy) is a much smaller one with
 invented numbers, and easier to learn the format from.
 
+To add a route, follow [the guide](../docs/guides/adding-a-route.md). To check one against its
+official pages, follow [this one](../docs/guides/verifying-a-rule.md).
+
 Check every pack with `npm run validate`. It fails when a value has no official source or a test
 persona gets a different result from the one worked by hand. The rules for contributors are in
 [CONTRIBUTING.md](../CONTRIBUTING.md).
