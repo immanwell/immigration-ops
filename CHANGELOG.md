@@ -3,6 +3,48 @@
 All notable changes are recorded here. Versions follow [semantic versioning](https://semver.org/).
 Rule and data changes have their own section, because users need to know when a number moved.
 
+## [0.2.0](https://github.com/immanwell/immigration-ops/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+
+### Features
+
+* **cli:** compare every route in one table ([7fa08cc](https://github.com/immanwell/immigration-ops/commit/7fa08cc85caf9fe3cb89794b0a20ebe08ff0f456))
+* **de:** facts for job offers, IT work and recent degrees ([289c95c](https://github.com/immanwell/immigration-ops/commit/289c95ce9fe1f6837e70b42e18f50a793f5934dc))
+* **de:** facts for money, stays and a partner ([d784501](https://github.com/immanwell/immigration-ops/commit/d784501c9d0f02baad9ae43db2209e13a141be7d))
+* **de:** shared data and facts for Germany ([2881250](https://github.com/immanwell/immigration-ops/commit/2881250cc1275b06a36644e8215ee507f887bcb0))
+* **de:** turn a profile into German facts ([5787a70](https://github.com/immanwell/immigration-ops/commit/5787a708e27efc5e09bf39366970ee66df29d477))
+* **engine:** let a requirement show several amounts ([6fe1ea0](https://github.com/immanwell/immigration-ops/commit/6fe1ea0bc797dc5859c4bd1eb5bc86f8925aa09e))
+* **engine:** profile fields for recognition, salaries and related work ([d4b3ef4](https://github.com/immanwell/immigration-ops/commit/d4b3ef41c624e57e2b861ab4f36a0f9f561f16de))
+* **engine:** say what a permit can turn into ([617ab3d](https://github.com/immanwell/immigration-ops/commit/617ab3da0ea04ab59e9634eb161a7ebcfda2ce53))
+* **engine:** show a change that settles one requirement ([6a17695](https://github.com/immanwell/immigration-ops/commit/6a1769568c362a58dc565816dde77012d9b7d40e))
+* **modes:** assess, and Germany's questions in the interview ([ee8dd74](https://github.com/immanwell/immigration-ops/commit/ee8dd746c786facc466bb21d1ca56d30054c84c7))
+* **modes:** compare every route in one table ([767ee59](https://github.com/immanwell/immigration-ops/commit/767ee591e03638b7a03dae20caf45882599c8abf))
+* **report:** keep notes to what the route reads ([534748b](https://github.com/immanwell/immigration-ops/commit/534748b06af30ba3d3a500ab8f4d7c4b5b5784c2))
+
+
+### Bug fixes
+
+* **de:** correct what the independent review found ([94a84c3](https://github.com/immanwell/immigration-ops/commit/94a84c37393d9c38b703378a999688bd1b9b50be))
+* **de:** judge every fact on the qualification that counts ([794afd0](https://github.com/immanwell/immigration-ops/commit/794afd01a6e9a709b7cb3af0eef8ed226d7d0ea1))
+* **engine:** put a condition that changes on the clock ([be2f88e](https://github.com/immanwell/immigration-ops/commit/be2f88ec9f331ab0b8a38e1a90a9a40c7be9d8b7))
+
+
+### Rule and data changes
+
+* **de/eu-blue-card:** add the EU Blue Card ([fe6ce0d](https://github.com/immanwell/immigration-ops/commit/fe6ce0db83b6074af8b2f64edb2766d919b718dd))
+* **de/opportunity-card:** add the opportunity card ([9ff39af](https://github.com/immanwell/immigration-ops/commit/9ff39af098e1beee363734012dee1dcd1075f9b6))
+* **de:** country file, yearly amounts, qualifications and language levels ([f5fde3b](https://github.com/immanwell/immigration-ops/commit/f5fde3bed521756e5cabbf0231ae100577166b58))
+
+
+### Documentation
+
+* add the rural programme to the v0.2.0 plan ([ee088de](https://github.com/immanwell/immigration-ops/commit/ee088de1966c8ef6eb6331e6a8754966ba45be9c))
+* correct the age rule in the v0.2.0 plan ([afbabac](https://github.com/immanwell/immigration-ops/commit/afbabaca18f2197981340f45da647adbb6232f5b))
+* describe the matrix ([86bcdb3](https://github.com/immanwell/immigration-ops/commit/86bcdb31b1b9c8d709862f105705efdd7b4d5771))
+* plan v0.2.0, Germany first ([5b91c26](https://github.com/immanwell/immigration-ops/commit/5b91c268641af9360140ba7450cb12740f503136))
+* plan v0.2.0, Germany first ([ca8fd3b](https://github.com/immanwell/immigration-ops/commit/ca8fd3b747b60ccdc1e60b4097f15b9fa015b655))
+* record what the review of the German routes found ([a49721f](https://github.com/immanwell/immigration-ops/commit/a49721f2a7d5655fe4fbb7fefdaee14a228e54f5))
+
 ## [0.1.0](https://github.com/immanwell/immigration-ops/compare/v0.0.1...v0.1.0) (2026-12-26)
 
 
