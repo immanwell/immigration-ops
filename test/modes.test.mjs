@@ -1,9 +1,14 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assessFrom } from '../scripts/assess.mjs';
+import { parse } from 'yaml';
+import { loadPack } from '../engine/pack.mjs';
+import { prepareProfile } from '../engine/profile.mjs';
+import { assess, assessFrom } from '../scripts/assess.mjs';
 import { REASONS } from '../scripts/reasons.mjs';
 import { renderReport, TO_WRITE } from '../scripts/report.mjs';
 
@@ -58,8 +63,14 @@ const example = () => assessFrom({ route: 'ca/express-entry-fsw', profile: join(
 /** The text between "In short" and the next heading. */
 const summaryOf = (report) => /## In short\n\n([\s\S]*?)\n\n## /.exec(report)[1];
 let output;
+/** Amara before any language test. */
+let untested;
 before(async () => {
   output = await example();
+  const profile = parse(read('examples/amara/profile.yml'));
+  const pack = await loadPack(join(root, 'routes'), 'ca/express-entry-fsw');
+  const dates = { asOf: '2026-12-25', today: '2026-12-25' };
+  untested = { ...assess(pack, prepareProfile({ ...profile, languages: [] }), dates), updates: output.updates };
   // The example shows the day it was made, so it does not turn overdue as time passes.
   output.result.pack.overdue = false;
 });
@@ -89,6 +100,38 @@ test('a report opens with a warning when the copy or the rules are old', () => {
   const [top] = renderReport(old).split('## In short');
   for (const expected of [/git pull/, /overdue/, /is paused/, /not in effect/]) assert.match(top, expected);
   assert.doesNotMatch(renderReport(output).split('## In short')[0], /git pull|overdue|paused/);
+});
+
+test('with no language score the report says what a test would give and does not call the gap real', () => {
+  const report = renderReport(untested);
+  assert.match(report, /\| English at CLB 7 in every ability.*\| Unknown to /);
+  assert.match(report, /\| English at CLB 9 in every ability/);
+  assert.match(report, /The score is not complete.*your test scores in your first official language/);
+  assert.match(report, /\*\*\d+\*\* so far out of 100/);
+  assert.match(report, /\| up to \d+ below \|/);
+  assert.doesNotMatch(report, /\| \d+ below \|/);
+  assert.doesNotMatch(renderReport(output), /not complete|so far|up to \d+ below/);
+});
+
+test('what is missing is named in plain words, once each', () => {
+  const [, section] = renderReport(untested).split('## Do you qualify?');
+  const rows = section.split('\n## ')[0].split('\n').filter((line) => /\| Unknown \|/.test(line));
+  assert.equal(rows.length, 2);
+  for (const row of rows) assert.equal(row.match(/your test scores in your first official language/g).length, 1, row);
+  assert.doesNotMatch(renderReport(untested), /clb|_years|\bca\./);
+});
+
+test('the money to show is in the report, in both currencies', () => {
+  assert.match(renderReport(output), /Money to show.*at least 15,263 CAD, about 152,630 GHS/);
+});
+
+test('a new report can be read only by its owner', { skip: process.platform === 'win32' }, (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'report-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const file = join(dir, 'new/report.md');
+  execFileSync(process.execPath, [join(root, 'scripts/report.mjs'), '--route', 'ca/express-entry-fsw', '--offline',
+    '--profile', join(root, 'examples/amara/profile.yml'), '--out', file], { stdio: 'pipe' });
+  assert.equal(statSync(file).mode & 0o777, 0o600);
 });
 
 test('every round in the report comes with its condition', () => {

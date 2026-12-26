@@ -24,6 +24,8 @@ Amara meets the requirements this tool can check, and scores 427. That puts her 
 | At least 67 points out of 100 on the selection factors | Yes, on assumptions |  |
 | Enough money for the size of the family, or a valid job offer and permission to work in Canada | Yes, on assumptions |  |
 
+**Money to show for the size of your family, unless the job offer exception applies:** at least 15,263 CAD, about 152,630 GHS at the exchange rate in your profile.
+
 The tool cannot check these. You also need all of them:
 
 - You plan to live outside the province of Quebec, which selects its own skilled workers
@@ -105,8 +107,8 @@ Your score is **427**. These are the latest rounds this route could enter.
 
 ## What this rests on
 
-- The official text does not say whether self-employed work counts here. It is left out, so your years are a minimum. A licensed adviser can tell you how it is treated. (experience foreign skilled years, experience single occupation years)
-- Your savings were converted with the exchange rate in your profile, which moves. (funds sufficient)
+- The official text does not say whether self-employed work counts here. It is left out, so your years are a minimum. A licensed adviser can tell you how it is treated. (your years of skilled work outside Canada, your years in one skilled occupation)
+- Your savings were converted with the exchange rate in your profile, which moves. (your savings)
 
 If something you only assume or plan does not happen:
 
