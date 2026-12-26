@@ -34,7 +34,9 @@ education:
   # secondary, post-secondary-1y, post-secondary-2y, post-secondary-3y, bachelor, master,
   # professional or doctorate. `professional` is for licensed fields such as medicine or law.
   - level: bachelor
-    completed: 2016-11-25 # the date you finished, or null if you have not
+    # The date you finished. Still studying? Give the date you expect to finish and add
+    # `state: planned`. With null it is never counted.
+    completed: 2016-11-25
     country: KE
     # The date on your assessment report, for a credential from outside the country you want to
     # move to. Leave it out if you have none.
@@ -87,7 +89,8 @@ partner:
       scores: { listening: 6, reading: 6, writing: 5.5, speaking: 6 }
   experience: []
 
-# Savings you can use and prove, without loans or property.
+# Savings you can use and prove, without loans or property. An amount of 0 means you have none. If
+# you would rather not say, leave the section out.
 funds:
   amount: 2100000
   currency: KES

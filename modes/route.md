@@ -16,11 +16,13 @@ Use it as `route <id>`, for example `route ca/express-entry-fsw`. With no id, li
 
 **Two sentences first:** do they meet the requirements, and how do they stand against the rounds they could really be invited in?
 
-Then up to five short points, only the ones that matter for this person:
+Then up to six short points, only the ones that matter for this person:
 
 - **What would settle an unknown.** Always first, if there is one.
 - **What the answer rests on**, and what happens without it.
 - **The changes that help most**, from the report. Say what each involves. A large number that depends on someone else, such as a nomination, is not something they can simply do.
+- **A language test**, when there is no score yet. Give the two levels the report shows. Say that the ranking score is not complete, and do not describe the gap to a round as real.
+- **The money to show**, when they do not have it or have not said. The report has the amount.
 - **The next date that matters**, from "What time will do".
 - **What to ask a licensed adviser**, when the official text leaves their case open.
 
