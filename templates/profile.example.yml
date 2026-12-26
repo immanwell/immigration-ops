@@ -43,9 +43,14 @@ education:
     credential_assessment: 2026-03-02
     # Only for study in the country you want to move to: two academic years or more, full time?
     # two_years_full_time: false
-    # For Germany. Is it an official qualification in the country where you earned it? Does Germany
-    # recognise it: full, partial or none? Leave it out if you have not checked. And the ISCO-08
-    # code of the occupation it leads to.
+    # For Germany, three answers. Leave out what you have not checked.
+    # 1. Is it an official qualification in the country where you earned it?
+    # 2. Does Germany recognise it? Look a degree up on https://anabin.kmk.org.
+    #      full     your university is H+ there and the degree "entspricht" or "gleichwertig", or a
+    #               statement from the ZAB says "entspricht", or a decision says fully equivalent
+    #      partial  a German authority decided in writing what is missing
+    #      none     neither. "Bedingt vergleichbar" is none, and still a yes to question 1
+    # 3. The ISCO-08 code of the occupation it leads to.
     recognised_where_earned: true
     # recognition: { DE: full }
     # occupation: { DE: "2522" }
@@ -112,6 +117,11 @@ job_offers: []
 # does it fit your qualification, and does it need a degree or training of two years or more?
 # - { country: DE, occupation: { DE: "2522" }, salary: { amount: 52000, currency: EUR, per: year },
 #     permanent: true, matches_qualification: true, needs_qualification: true }
+
+# Time you have spent in a country you want to move to. One entry for each unbroken stay. Holidays
+# away do not break it.
+stays: []
+# - { country: DE, start: 2024-02-01, end: 2024-09-30, lawful: true } # end: null if you are there now
 
 # Certificates of qualification in a trade.
 certificates: []

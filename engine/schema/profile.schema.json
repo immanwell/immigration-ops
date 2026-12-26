@@ -187,6 +187,22 @@
         }
       }
     },
+    "stays": {
+      "description": "One entry for each unbroken stay in a country the person wants to move to.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["country", "start", "end"],
+        "properties": {
+          "country": { "$ref": "#/$defs/country" },
+          "start": { "$ref": "route#/$defs/date" },
+          "end": { "description": "null for a stay that goes on.", "anyOf": [{ "$ref": "route#/$defs/date" }, { "type": "null" }] },
+          "lawful": { "type": ["boolean", "null"] },
+          "state": { "$ref": "#/$defs/state" }
+        }
+      }
+    },
     "certificates": {
       "type": "array",
       "items": {

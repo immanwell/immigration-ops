@@ -4,14 +4,15 @@ import { given, missing, stateOf } from '../../../../engine/entries.mjs';
 import { experienceYears, getFact, weakestState } from '../../../../engine/facts.mjs';
 import { firstQualified } from './qualifications.mjs';
 
-/** Below this a week is part-time work, which the Act does not mention. Not an immigration rule. */
+/** Below this a week is part-time work. The Act gives no number, so this is not an immigration rule. */
 const FULL_TIME_HOURS = 30;
 
 /**
- * Section 20b (1) asks for work "in connection with" the qualification, done after earning it. It
- * says nothing about self-employed, part-time or unpaid work. Self-employed work is counted and
- * marked assumed. Part-time work is counted by its hours and unpaid work is left out, so either
- * makes the years a minimum.
+ * Section 20b (1) asks for work "in connection with" the qualification, done after earning it. The
+ * ministry's guidance (20b.1.1.6) adds that unskilled work in the same field does not count, and
+ * that part-time work can count when it was the person's main work. That is a judgement, so it is
+ * counted by its hours and the years are a minimum. Neither text mentions self-employed or unpaid
+ * work. The first is counted and marked assumed, and the second is left out.
  */
 function relatedYears(jobs, qualified, withinYears, asOf) {
   // Checks every job first, so an error names the right one.

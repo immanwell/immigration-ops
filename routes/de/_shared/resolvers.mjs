@@ -8,11 +8,13 @@
  *   de.qualification.partly_recognised, .shortage_group
  *   de.language.german, .english                  0 for none, 1 (A1) to 6 (C2)
  *   de.experience.related_years_in_5, .related_years_in_7
+ *   de.funds.covers_search_year, de.stay.six_months_in_5, de.partner.applies_too
  *   de.amounts.blue_card_standard, .blue_card_lower, .experienced_worker, .over_45,
  *     .living_costs_month                         in euros, for the year of the assessment
  */
 
 import { addAmounts } from './facts/amounts.mjs';
+import { addCircumstances } from './facts/circumstances.mjs';
 import { addExperience } from './facts/experience.mjs';
 import { addLanguages } from './facts/language.mjs';
 import { addQualifications } from './facts/qualifications.mjs';
@@ -28,5 +30,6 @@ export default function resolve(known, { shared, asOf }) {
   addQualifications(facts, shared.qualifications, asOf);
   addExperience(facts, shared.qualifications, asOf);
   addLanguages(facts, shared.language, asOf);
+  addCircumstances(facts, shared['yearly-amounts'], asOf);
   return facts;
 }
