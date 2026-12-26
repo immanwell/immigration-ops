@@ -16,8 +16,9 @@ alongside a real move, and a correct rule matters more than a deadline.
 | 6 | **career-ops bridge** | Profile import, route-filter export, and `job-check` for a posting or offer. | v0.5.0 | |
 | 7 | **Launch** | The README has a recorded demo, there is a public write-up, the contributor guides have been proven by an outside contribution, and Australia and United Kingdom packs are open as "help wanted". | v0.6.0 | |
 
-The detailed plan for milestone 2 is in
-[`docs/plans/2026-11-15-v0.1.0-first-route.md`](docs/plans/2026-11-15-v0.1.0-first-route.md).
+The detailed plans are in [`docs/plans`](docs/plans): one for
+[milestone 2](docs/plans/2026-11-15-v0.1.0-first-route.md) and one for
+[milestone 3](docs/plans/2026-12-26-v0.2.0-canada-and-germany.md).
 Each later milestone gets its own plan when it starts.
 
 ## Countries
