@@ -1,7 +1,4 @@
 # Which qualifications count, and the occupations with a lower Blue Card salary.
-#
-# Not covered: a certificate from a German chamber of commerce abroad (section 20a (4) no. 1 c), and
-# a tertiary programme that is not a degree but is equal to one (section 18g (1), last sentence).
 verified: 2026-12-26
 review_by: 2027-03-26
 
@@ -31,9 +28,21 @@ sources:
 degree:
   levels: [bachelor, master, professional, doctorate]
   source: skilled-workers
-vocational: # training of at least two years, section 2 (12a) and section 20a (4)
+# Training of at least two years: section 2 (12a) for a German one, and section 20a (4) sentence 3
+# no. 1 a for one that only the home country recognises.
+vocational:
   levels: [post-secondary-2y, post-secondary-3y]
   source: definitions
+# Once Germany has recognised it, in full or in part, its length does not matter. Section 18 (3) no. 1
+# names none, and section 20b (1), last sentence, drops the two years.
+recognised_vocational:
+  levels: [post-secondary-1y, post-secondary-2y, post-secondary-3y]
+  source: skilled-workers
+# A programme of at least three years that is not a degree can be equal to one, section 18g (1),
+# sentence 5.
+equal_to_degree:
+  levels: [post-secondary-3y]
+  source: blue-card
 
 # ISCO-08 groups named in section 18g (1), sentence 2, no. 1. A code belongs to a group when it
 # starts with the same digits.

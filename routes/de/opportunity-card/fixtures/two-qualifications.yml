@@ -1,0 +1,19 @@
+# The person relies on the bachelor from 2025-06-30. The diploma from 2012 is not recognised anywhere,
+# so it does not start the years of work, and its occupation gives no point. Work since 2025-06-30 is
+# about a year and a half = 0. English C1 = 1. Age 34 = 2. The bachelor's occupation, 2411, is not
+# listed = 0. Total 3.
+name: Not eligible, an older diploma that does not count
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1992-04-04, marital_status: single, partner_accompanying: false, family_size: 1 }
+  education:
+    - { level: post-secondary-2y, completed: 2012-06-30, country: ZZ, recognised_where_earned: false, chamber_certificate: false, recognition: { DE: none }, occupation: { DE: "2512" } }
+    - { level: bachelor, completed: 2025-06-30, country: ZZ, recognised_where_earned: true, recognition: { DE: none }, occupation: { DE: "2411" } }
+  languages: [{ test: ielts-general, date: 2026-05-01, level: C1 }]
+  experience: [{ start: 2019-01-01, end: null, hours_per_week: 40, paid: true, self_employed: false, matches_qualification: true }]
+  stays: []
+  funds: { amount: 14000, currency: EUR }
+expect:
+  eligibility: not_met
+  points: { opportunity-points: 3 }
+  requirements: { points: not_met, qualification: met, language: met, livelihood: met }

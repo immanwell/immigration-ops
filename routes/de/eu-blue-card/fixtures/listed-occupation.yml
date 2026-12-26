@@ -3,7 +3,7 @@
 name: Qualifies at exactly the lower salary, in a listed occupation
 as_of: 2026-12-26
 profile:
-  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false }
+  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false, family_size: 1 }
   education: [{ level: bachelor, completed: 2014-06-30, country: ZZ, recognition: { DE: full } }]
   experience: []
   job_offers: [{ country: DE, occupation: { DE: "2512" }, salary: { amount: 3827.85, currency: EUR, per: month }, months: 6, matches_qualification: true }]

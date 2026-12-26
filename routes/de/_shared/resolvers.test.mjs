@@ -70,7 +70,9 @@ test('training of two years or more is the other kind of skilled worker', () => 
     return ['degree', 'vocational'].map((kind) => getFact(f, `de.skilled_worker.${kind}`).value);
   };
   assert.deepEqual(both({ level: 'post-secondary-2y' }), [false, true]);
-  assert.deepEqual(both({ level: 'post-secondary-1y' }), [false, false]);
+  // Once Germany has recognised it, the length no longer matters. A German one has to have two years.
+  assert.deepEqual(both({ level: 'post-secondary-1y' }), [false, true]);
+  assert.deepEqual(both({ level: 'post-secondary-1y', country: 'DE', recognition: undefined }), [false, false]);
   assert.deepEqual(both({ level: 'secondary' }), [false, false]);
   assert.deepEqual(both({ level: 'master' }), [true, false]);
 });
@@ -84,12 +86,32 @@ test('an unfinished qualification does not count, and one without a date is unkn
   assert.deepEqual(fact({}, 'de.skilled_worker.degree'), MISSING());
 });
 
-test('the weaker test asks only about the state where it was earned', () => {
-  const accepted = (more) => fact({ education: [degree(more)] }, 'de.qualification.accepted');
+test('for the way with points, recognition at home or a German decision will do', () => {
+  const accepted = (more) => fact({ education: [degree({ recognition: { DE: 'none' }, ...more })] }, 'de.qualification.accepted');
   assert.deepEqual(accepted({ recognised_where_earned: true }), YES);
   assert.deepEqual(accepted({ recognised_where_earned: false }), NO);
   assert.deepEqual(accepted({}), MISSING('home_recognition_not_stated'));
   assert.deepEqual(accepted({ level: 'post-secondary-1y', recognised_where_earned: true }), NO);
+  // Section 20b (1), last sentence: partial recognition replaces the two years and the home country.
+  assert.deepEqual(accepted({ level: 'post-secondary-1y', recognised_where_earned: false, recognition: { DE: 'partial' } }), YES);
+  assert.deepEqual(accepted({ recognised_where_earned: false, recognition: undefined }), MISSING('recognition_not_stated'));
+});
+
+test('a certificate from a German chamber abroad stands in for recognition at home', () => {
+  const training = (more) => fact({ education: [degree({ level: 'post-secondary-3y', recognised_where_earned: false, recognition: { DE: 'none' }, ...more })] }, 'de.qualification.accepted');
+  assert.deepEqual(training({ chamber_certificate: true }), YES);
+  assert.deepEqual(training({ chamber_certificate: false }), NO);
+  assert.deepEqual(training({}), MISSING('chamber_certificate_not_stated'));
+});
+
+test('a recognised three-year programme can be equal to a degree', () => {
+  const programme = (more) => fact({ education: [degree({ level: 'post-secondary-3y', recognition: { DE: 'full' }, ...more })] }, 'de.skilled_worker.degree');
+  assert.deepEqual(programme({}), MISSING('equal_to_degree_not_stated'));
+  assert.deepEqual(programme({ equals_degree: true }), YES);
+  assert.deepEqual(programme({ equals_degree: false }), NO);
+  assert.deepEqual(programme({ country: 'DE', recognition: undefined }), MISSING('equal_to_degree_not_stated'));
+  assert.deepEqual(programme({ recognition: { DE: 'none' } }), NO);
+  assert.deepEqual(programme({ level: 'post-secondary-2y', equals_degree: true }), NO);
 });
 
 test('recognition in part and the listed occupation groups are facts of their own', () => {
@@ -97,26 +119,37 @@ test('recognition in part and the listed occupation groups are facts of their ow
   assert.deepEqual(of({ recognition: { DE: 'partial' } }, 'de.qualification.partly_recognised'), YES);
   assert.deepEqual(of({ recognition: { DE: 'full' } }, 'de.qualification.partly_recognised'), NO);
   assert.deepEqual(of({ country: 'DE' }, 'de.qualification.partly_recognised'), NO);
-  const listed = (code) => of({ occupation: { DE: code } }, 'de.qualification.shortage_group').value;
+  const listed = (code) => of({ recognised_where_earned: true, occupation: { DE: code } }, 'de.qualification.shortage_group').value;
   // 25 and 222 are on the list. 24 and 223 are not.
   assert.deepEqual(['2513', '2221', '2411', '2230', '1330', '1340', '1311'].map(listed), [true, true, false, false, true, true, false]);
-  assert.deepEqual(of({}, 'de.qualification.shortage_group'), MISSING('occupation_of_study_not_stated'));
+  assert.deepEqual(of({ recognised_where_earned: true }, 'de.qualification.shortage_group'), MISSING('occupation_of_study_not_stated'));
+  // A listed occupation gives nothing when the qualification itself does not count.
+  assert.deepEqual(of({ recognised_where_earned: false, recognition: { DE: 'none' }, occupation: { DE: '2513' } }, 'de.qualification.shortage_group'), NO);
   assert.throws(() => of({ occupation: { DE: '25' } }, 'de.qualification.shortage_group'), /education\/0.*four-digit ISCO/);
 });
 
 // ---- Experience -----------------------------------------------------------------------------
 
-const related = (jobs, years = 5, education = [degree()]) => fact({ education, experience: jobs }, `de.experience.related_years_in_${years}`);
+const counting = (more) => degree({ recognised_where_earned: true, recognition: { DE: 'none' }, ...more });
+const related = (jobs, years = 5, education = [counting()]) => fact({ education, experience: jobs }, `de.experience.related_years_in_${years}`);
 
 test('only work after the qualification and inside the window counts', () => {
   // Seven years at work, five of them in each window at most.
   assert.deepEqual(related([job({ start: '2019-01-01' })]), { value: 5, state: 'verified' });
   assert.equal(related([job({ start: '2019-12-27' })], 7).value, 7);
   // The degree came in the middle: 2024-12-27 to 2026-12-26 is two years.
-  assert.equal(related([job()], 5, [degree({ completed: '2024-12-27' })]).value, 2);
-  assert.equal(related([job({ end: '2024-12-27' })], 5, [degree({ completed: '2024-12-27' })]).value, 0);
-  // The first qualification starts the clock, not the latest one.
-  assert.equal(related([job()], 5, [degree({ level: 'master', completed: '2025-06-30' }), degree()]).value, 5);
+  assert.equal(related([job()], 5, [counting({ completed: '2024-12-27' })]).value, 2);
+  assert.equal(related([job({ end: '2024-12-27' })], 5, [counting({ completed: '2024-12-27' })]).value, 0);
+  // Of two that count, the first starts the years. The job does not say which one it fits.
+  assert.deepEqual(related([job({ start: '2019-01-01' })], 5, [counting({ level: 'master', completed: '2025-06-30' }), counting()]),
+    { value: 5, state: 'assumed', reason: 'relation_to_which_qualification' });
+  // One that does not count starts nothing.
+  const older = counting({ level: 'post-secondary-2y', completed: '2012-06-30', recognised_where_earned: false, chamber_certificate: false });
+  const younger = counting({ completed: '2025-06-30' });
+  assert.deepEqual(related([job()], 5, [older, younger]), related([job()], 5, [younger]));
+  // One that may count leaves the years open.
+  const unsure = { ...older, recognised_where_earned: undefined };
+  assert.deepEqual([related([job()], 5, [unsure, younger]).at_least, related([job()], 5, [unsure, younger]).reason], [true, 'home_recognition_not_stated']);
   assert.deepEqual(related([job()], 5, []), { value: 0, state: 'verified' });
 });
 
@@ -131,7 +164,9 @@ test('what the law does not mention is never a certain answer', () => {
   assert.deepEqual(one({ self_employed: true }), { value: 1, state: 'assumed', reason: 'self_employment_not_addressed' });
   assert.deepEqual(one({ matches_qualification: undefined }), { value: 1, state: 'assumed', reason: 'relation_not_stated' });
   assert.deepEqual(one({ hours_per_week: undefined }), { value: 1, state: 'assumed', reason: 'hours_not_stated' });
-  assert.deepEqual(one({ hours_per_week: 15 }), { value: 0.5, state: 'verified', reason: 'part_time_not_addressed', at_least: true });
+  assert.deepEqual(one({ self_employed: undefined }), { value: 1, state: 'assumed', reason: 'self_employment_not_stated' });
+  assert.deepEqual(one({ paid: undefined }), { value: 1, state: 'assumed', reason: 'pay_not_stated' });
+  assert.deepEqual(one({ hours_per_week: 15 }), { value: 0.5, state: 'assumed', reason: 'part_time_not_addressed', at_least: true });
   assert.deepEqual(one({ paid: false }), { value: 0, state: 'verified', reason: 'unpaid_work_unclear', at_least: true });
   assert.deepEqual(one({ matches_qualification: false }), { value: 0, state: 'verified' });
 });
@@ -153,6 +188,12 @@ test('the level on the certificate counts, from A1 to C2', () => {
   assert.deepEqual(level([]), { value: 0, state: 'verified' });
   assert.deepEqual(level([german('B1')], 'english'), { value: 0, state: 'verified' });
   assert.throws(() => level([german('b1')]), /languages\/0\/level.*A1.*"b1"/);
+});
+
+test('a test without a date is never a result in hand', () => {
+  const level = (more) => fact({ languages: [german('B2', more)] }, 'de.language.german');
+  assert.deepEqual(level({ date: null }), { value: 4, state: 'planned' });
+  assert.deepEqual(level({ date: undefined }), { value: 4, state: 'assumed', reason: 'date_not_stated' });
 });
 
 test('scores are not turned into a level, and an unknown test is not "none"', () => {

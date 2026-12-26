@@ -64,6 +64,11 @@ sources:
     url: https://zab.kmk.org/en/statement-comparability/fees
     kind: official
     checked: 2026-12-26
+  - id: degree-statement-time
+    title: "Central Office for Foreign Education (ZAB): application"
+    url: https://zab.kmk.org/en/statement-comparability/application
+    kind: official
+    checked: 2026-12-26
 
 # There are two ways in. A skilled worker (Fachkraft, section 18 (3)) needs none of the first three.
 # Everyone else needs all three. So each of the three also accepts a skilled worker.
@@ -83,8 +88,6 @@ requirements:
         - *degree
         - *vocational
         - { fact: de.qualification.accepted, op: eq, value: true }
-        # Section 20b (1), last sentence: a finding of partial recognition replaces this condition.
-        - { fact: de.qualification.partly_recognised, op: eq, value: true }
     source: card
   - id: language
     label: German at A1 or English at B2 or higher, unless Germany recognises your qualification in full
@@ -96,7 +99,7 @@ requirements:
         - { fact: de.language.english, op: gte, value: 4 }
     source: card
   - id: livelihood
-    label: Enough money to live on for the whole stay
+    label: Savings that cover a year at the official monthly amount, for one person living alone
     rule: { fact: de.funds.covers_search_year, op: eq, value: true }
     amounts:
       - { label: "Money to live on, per month and for one person", fact: de.amounts.living_costs_month, currency: EUR }
@@ -115,6 +118,12 @@ not_checked:
   - id: earlier-card
     label: If you had an Opportunity Card before, enough time has passed since
     source: card
+  - id: insurance
+    label: You have health insurance for the whole stay, and money to leave again. The authority can ask for more than the monthly amount, for example when your rent is high
+    source: guidance
+  - id: decision-day
+    label: You still have the points for work on the day the authority decides, which can be months after you apply. Age counts on the day you apply
+    source: guidance
   - id: general
     label: Your identity is clear, you have a valid passport, and there is no ground for expulsion
     source: general-conditions
@@ -127,10 +136,13 @@ points: [opportunity-points]
 levers:
   - id: recognised-in-full
     label: Germany recognises your qualification in full
+    when: { fact: de.qualification.finished, op: eq, value: true }
     set: { de.skilled_worker.degree: true }
   - id: recognised-in-part
     label: A German authority recognises your qualification in part
-    set: { de.qualification.partly_recognised: true }
+    when: { fact: de.qualification.finished, op: eq, value: true }
+    # Section 20b (1), last sentence: this also replaces the proof from the home country.
+    set: { de.qualification.partly_recognised: true, de.qualification.accepted: true }
   - { id: german-a2, label: German at A2, raise_to: { de.language.german: 2 } }
   - { id: german-b1, label: German at B1, raise_to: { de.language.german: 3 } }
   - { id: german-b2, label: German at B2, raise_to: { de.language.german: 4 } }
@@ -143,7 +155,7 @@ documents:
     label: Proof that your qualification is officially recognised where you earned it. For a degree, a print of the anabin entries can be enough
     issued_by: Central Office for Foreign Education (ZAB)
     lead_time: { max: 3, unit: months }
-    source: degree-statement
+    source: degree-statement-time
   - { id: language-certificate, label: "Certificate for German or English, with the level", issued_by: A recognised language test provider, source: guidance }
   - { id: work-proof, label: "References or confirmations of your work since you qualified, if you claim points for it", issued_by: Your employers, source: guidance }
   - { id: money-proof, label: "Proof of the money, such as savings, a blocked account, a contract for a part-time job or a sponsor's declaration", issued_by: "Your bank, employer or sponsor", source: guidance }
@@ -155,4 +167,4 @@ fees:
 
 timeline:
   - { id: search, label: "Longest first stay, to look for work", duration: { max: 12, unit: months }, source: card }
-  - { id: follow-up, label: "Longest extension, with an offer of skilled work and no other permit open to you", duration: { max: 24, unit: months }, source: card }
+  - { id: follow-up, label: "Longest extension, with an offer of skilled work, no other permit open to you, and the approval of the Federal Employment Agency", duration: { max: 24, unit: months }, source: card }

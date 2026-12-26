@@ -386,6 +386,8 @@
             "additionalProperties": { "enum": ["full", "partial", "none"] }
           },
           "recognised_where_earned": { "type": ["boolean", "null"] },
+          "chamber_certificate": { "description": "Issued by a German chamber of commerce abroad.", "type": ["boolean", "null"] },
+          "equals_degree": { "description": "Not a degree, and officially equal to one.", "type": ["boolean", "null"] },
           "occupation": { "$ref": "#/$defs/occupation" },
           "state": {
             "$ref": "#/$defs/state"

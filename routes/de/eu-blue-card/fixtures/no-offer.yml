@@ -2,7 +2,7 @@
 name: Not eligible, no job offer yet
 as_of: 2026-12-26
 profile:
-  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false }
+  person: { date_of_birth: 1990-04-04, marital_status: single, partner_accompanying: false, family_size: 1 }
   education: [{ level: bachelor, completed: 2014-06-30, country: ZZ, recognition: { DE: full } }]
   experience: []
   job_offers: []

@@ -4,7 +4,7 @@
 name: Qualifies as a skilled worker, with no points at all
 as_of: 2026-12-26
 profile:
-  person: { date_of_birth: 1980-05-05, marital_status: single, partner_accompanying: false }
+  person: { date_of_birth: 1980-05-05, marital_status: single, partner_accompanying: false, family_size: 1 }
   education: [{ level: bachelor, completed: 2004-06-30, country: ZZ, recognised_where_earned: true, recognition: { DE: full }, occupation: { DE: "2411" } }]
   languages: []
   experience: []
