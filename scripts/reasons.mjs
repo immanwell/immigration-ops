@@ -22,6 +22,14 @@ export const REASONS = {
   family_size_not_stated: 'The profile does not say how many people are in your family.',
   details_not_stated: 'An entry is missing a detail that decides whether it counts.',
 
+  recognition_not_stated: 'A qualification does not say whether Germany recognises it. The recognition portal, or the anabin database for degrees, can tell you.',
+  home_recognition_not_stated: 'A qualification does not say whether the state where you earned it recognises it officially.',
+  occupation_of_study_not_stated: 'A qualification does not say which occupation it leads to.',
+  relation_not_stated: 'A job does not say whether it has to do with your qualification. It is counted as if it does.',
+  cefr_level_not_stated: 'A test result does not say its level from A1 to C2. Look on the certificate. Test scores are not converted here.',
+  test_language_not_stated: 'A test does not say which language it is for.',
+  amount_not_published: 'The official amount for this year is not in the tool. It changes every 1 January.',
+
   // Not valid on the date
   expired: 'A test result is too old to count on this date.',
   not_taken_yet: 'A test has a date in the future, so it does not count yet.',
@@ -36,6 +44,10 @@ export const REASONS = {
   special_rule_not_covered: 'Your occupation has special rules this tool does not cover.',
   student_work_continuity: 'Work while studying counts only without gaps, and a job shorter than a year cannot show that.',
   part_time_unclear: 'The official text asks for full-time work and does not say whether part-time jobs add up to it.',
+
+  self_employment_not_addressed: 'The official text does not mention self-employed work here. It is counted, and the authority may see it differently.',
+  part_time_not_addressed: 'The official text does not say how part-time work counts here. It is counted by its hours, so your years are a minimum.',
+  unpaid_work_unclear: 'The official text does not say whether unpaid work counts here. It is left out, so your years are a minimum.',
 
   // Decided by someone else, or moving
   officer_decides: 'An immigration officer decides whether a job offer is genuine.',
