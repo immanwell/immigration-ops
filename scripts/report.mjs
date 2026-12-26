@@ -18,25 +18,27 @@ import { REASONS } from './reasons.mjs';
 
 export const TO_WRITE = '_To be written. See modes/route.md._';
 
-const number = (n) => n.toLocaleString('en-CA');
+export const number = (n) => n.toLocaleString('en-CA');
 const signed = (n) => (n > 0 ? `+${number(n)}` : n < 0 ? `-${number(-n)}` : '0');
 const cell = (text) => String(text).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
-const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
+export const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
 /** Cents only when there are any. */
-const money = ({ amount, currency }) =>
+export const money = ({ amount, currency }) =>
   `${amount.toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })} ${currency}`;
-const duration = (d) => (d ? `${d.min === undefined ? '' : `${d.min} to `}${d.max} ${d.unit}` : '');
+export const duration = (d) => (d ? `${d.min === undefined ? '' : `${d.min} to `}${d.max} ${d.unit}` : '');
 
 const STATUS = { met: 'Yes', not_met: 'No', unknown: 'Unknown' };
-const status = ({ status: s, assumed }) => (assumed && s !== 'unknown' ? `${STATUS[s]}, on assumptions` : STATUS[s]);
+export const status = ({ status: s, assumed }) => (assumed && s !== 'unknown' ? `${STATUS[s]}, on assumptions` : STATUS[s]);
 /** Facts by name, each name once. One without a name is shown by the end of its path. */
-const named = (paths, { fact_labels: labels }) => [...new Set(paths.map((path) =>
+export const named = (paths, { fact_labels: labels }) => [...new Set(paths.map((path) =>
   labelOf(path, labels) ?? path.split('.').slice(-2).join(' ').replace(/_/g, ' ')))];
 const firstFew = (names) => `${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''}`;
 
+export const outOfDate = (updates) => (updates.behind
+  ? [`**This copy is out of date.** You have ${updates.current} and ${updates.latest} is out. Rules may have changed. Run \`git pull\` and make this report again.`] : []);
+
 function warnings({ result, updates, route }) {
-  const lines = [];
-  if (updates.behind) lines.push(`**This copy is out of date.** You have ${updates.current} and ${updates.latest} is out. Rules may have changed. Run \`git pull\` and make this report again.`);
+  const lines = outOfDate(updates);
   if (result.pack.overdue) lines.push(`**These rules are overdue for a check.** They were due for review by ${result.pack.review_by}. Compare them with the official pages at the end before relying on them.`);
   const { status: open, in_effect: inEffect } = result.availability;
   if (open === 'closed' || open === 'paused') lines.push(`**${route.name} is ${open}.** This shows what the rules would give if it were open.`);
@@ -103,14 +105,14 @@ const total = (points) => Object.values(points).reduce((sum, { delta }) => sum +
 const changes = (points, labels) => Object.entries(points).map(([id, { delta }]) => `${labels[id] ?? id} ${signed(delta)}`).join(', ');
 /** Conditions a change meets that were not met before, less the ones it loses. */
 const gained = ({ requirements }) => requirements.reduce((n, { before, after }) => n + (after === 'met') - (before === 'met'), 0);
-function becomes(lever) {
+export function becomes(lever) {
   const { eligibility: { before, after } } = lever;
   if (before !== after) return `${STATUS[before]} to ${STATUS[after]}`;
   const n = gained(lever);
   if (n === 0) return 'No change';
   return `${before === 'met' ? '' : `Still ${STATUS[before].toLowerCase()}, `}${Math.abs(n)} ${n > 0 ? 'more' : 'fewer'} condition${Math.abs(n) === 1 ? '' : 's'} met`;
 }
-const byEffect = (a, b) => (b.eligibility.before !== b.eligibility.after) - (a.eligibility.before !== a.eligibility.after)
+export const byEffect = (a, b) => (b.eligibility.before !== b.eligibility.after) - (a.eligibility.before !== a.eligibility.after)
   || gained(b) - gained(a) || total(b.points) - total(a.points);
 
 /** A route without points gets no column for them. */
@@ -160,6 +162,7 @@ function practicalSections({ route, costs }) {
     ...(costs.length ? ['## Official fees', table(['Fee', 'For', 'Amount', ...(home ? [`About, in ${home}`] : [])],
       costs.map((c) => [c.label, PER[c.per], money(c), ...(home ? [c.home ? money(c.home) : ''] : [])])),
     `Tests, assessments, translations and medical exams cost extra.${home ? ' The converted amounts use the exchange rate in your profile.' : ''}`] : []),
+    ...(route.next.length ? ['## What it can lead to', table(['What', 'Not before'], route.next.map((n) => [n.label, n.after ? duration(n.after) : '']))] : []),
     ...(route.timeline.length ? ['## Time limits', table(['What', 'How long'], route.timeline.map((t) => [t.label, duration(t.duration)]))] : []),
   ];
 }
@@ -195,21 +198,25 @@ export function renderReport(output, summary = TO_WRITE) {
 }
 
 /** reports/007-ca-express-entry-fsw-2026-12-25.md, one after the highest number there. */
-async function nextReport(dir, output) {
+async function nextReport(slug, asOf) {
+  const dir = fileURLToPath(new URL('../reports', import.meta.url));
   const names = await readdir(dir).catch(() => []);
   const highest = Math.max(0, ...names.map((name) => Number(/^(\d{3,})-/.exec(name)?.[1] ?? 0)));
-  const slug = output.route.id.replace('/', '-');
-  return join(dir, `${String(highest + 1).padStart(3, '0')}-${slug}-${output.result.as_of}.md`);
+  return join(dir, `${String(highest + 1).padStart(3, '0')}-${slug}-${asOf}.md`);
+}
+
+/** A report holds the same details as the profile, so only its owner can read it. */
+export async function saveReport(text, { out, slug, asOf }) {
+  const file = out ?? await nextReport(slug, asOf);
+  await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+  await writeFile(file, text, { mode: 0o600 });
+  console.log(relative(process.cwd(), file));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await runCommand(async () => {
     const { values } = parseArgs({ options: { ...OPTIONS, out: { type: 'string' } } });
     const output = await assessFrom(values);
-    const file = values.out ?? await nextReport(fileURLToPath(new URL('../reports', import.meta.url)), output);
-    // A report holds the same details as the profile, so only its owner can read it.
-    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-    await writeFile(file, renderReport(output), { mode: 0o600 });
-    console.log(relative(process.cwd(), file));
+    await saveReport(renderReport(output), { out: values.out, slug: output.route.id.replace('/', '-'), asOf: output.result.as_of });
   });
 }

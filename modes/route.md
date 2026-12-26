@@ -2,7 +2,7 @@
 
 Write a full report on one route. Read [`_shared.md`](_shared.md) first.
 
-Use it as `route <id>`, for example `route ca/express-entry-fsw`. With no id, list the routes and ask.
+Use it as `route <id>`, for example `route ca/express-entry-fsw`. With no id, offer the `assess` mode, which compares them all.
 
 ## Steps
 

@@ -365,8 +365,9 @@ final word.
 | `competitiveness` | no | For routes with rounds: the `grid` to compare, the `draws` file in `_shared/`, and the `program` whose rounds count |
 | `levers` | no | `id`, `label`, one of `set`, `raise_to` or `add`, and `when` to show it only to some people |
 | `documents` | no | `id`, `label`, `issued_by`, `source`, and if the page says so `lead_time` and `valid_for` |
-| `fees` | no | `id`, `label`, `amount`, `currency`, `per` (`applicant`, `partner`, `child`, `person` or `family`), `source` |
+| `fees` | no | `id`, `label`, `amount`, `currency`, `per` (`applicant`, `partner`, `child`, `person` or `family`), `source`. `optional: true` keeps a fee that only some people pay out of the total |
 | `timeline` | no | `id`, `label`, `duration`, `source` |
+| `next` | no | What the status can turn into later: `id`, `label`, `source`, and `after` for the least time it takes |
 | `unlocks` | no | Routes this one opens: `route`, `label`. Reports do not show it yet |
 
 A duration has a `max`, a `unit` (`days`, `weeks` or `months`) and sometimes a `min`.

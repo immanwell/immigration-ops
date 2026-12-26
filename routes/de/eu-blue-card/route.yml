@@ -163,9 +163,11 @@ documents:
 fees:
   - { id: visa, label: National visa, amount: 75, currency: EUR, per: applicant, source: visa-fee }
   - { id: permit, label: EU Blue Card, amount: 100, currency: EUR, per: applicant, source: permit-fee }
-  - { id: degree-statement, label: "Statement of Comparability for a degree, if you need one", amount: 208, currency: EUR, per: applicant, source: degree-statement }
+  - { id: degree-statement, label: "Statement of Comparability for a degree, if you need one", amount: 208, currency: EUR, per: applicant, optional: true, source: degree-statement }
 
 timeline:
   - { id: length, label: "Longest first card. A shorter contract gives a shorter one", duration: { max: 48, unit: months }, source: skilled-workers }
-  - { id: settlement, label: "Work with the card before permanent residence is possible, with German at A1", duration: { max: 27, unit: months }, source: settlement }
-  - { id: settlement-b1, label: The same with German at B1, duration: { max: 21, unit: months }, source: settlement }
+
+next:
+  - { id: settlement-b1, label: "Permanent residence, with German at B1, pension contributions and some general conditions", after: { max: 21, unit: months }, source: settlement }
+  - { id: settlement-a1, label: "Permanent residence, the same with German at A1", after: { max: 27, unit: months }, source: settlement }

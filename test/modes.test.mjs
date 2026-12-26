@@ -21,7 +21,7 @@ test('every mode is listed for every AI tool, and every listed mode exists', () 
     assert.equal(name, file);
     return name;
   }).sort();
-  assert.deepEqual(modes.sort(), ['onboard', 'route']);
+  assert.deepEqual(modes.sort(), ['assess', 'onboard', 'route']);
   assert.deepEqual(linked(read('AGENTS.md')), modes);
   assert.deepEqual(linked(read('.claude/skills/immigration-ops/SKILL.md')), modes);
 });

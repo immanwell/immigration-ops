@@ -41,17 +41,20 @@ is in the repository.
 
 ```
 /immigration-ops onboard
+/immigration-ops assess
 /immigration-ops route ca/express-entry-fsw
 ```
 
-The first interviews you and writes your profile. The second writes your report and explains it. In
-another AI coding CLI, ask it to follow `modes/onboard.md`, then `modes/route.md`.
+The first interviews you and writes your profile. The second compares every route in the countries you
+chose. The third writes a full report on one route and explains it. In another AI coding CLI, ask it
+to follow `modes/onboard.md`, `modes/assess.md` and `modes/route.md`.
 
 **Or without any AI.** Copy the template, change every value in it, and run the report:
 
 ```bash
 mkdir -p config && cp templates/profile.example.yml config/profile.yml
 chmod 600 config/profile.yml   # not needed on Windows
+npm run matrix
 npm run report -- --route ca/express-entry-fsw
 ```
 
@@ -118,8 +121,8 @@ out, the dates that matter in the next two years, documents, fees and the offici
 | Engine: facts, rules, points, levers, clocks | Works |
 | Canada, Express Entry (Federal Skilled Worker) | Works. The ranking score matched the code of the official calculator for more than 10,000 random profiles. |
 | Germany, Opportunity Card and EU Blue Card | Work. An independent reviewer compared them with the law, and what they found is fixed. |
-| `onboard` and `route` modes | Work |
-| More routes for Canada and Germany, and a matrix of all routes | v0.2.0 |
+| `onboard`, `assess` and `route` modes | Work |
+| More routes for Canada and Germany, and a side-by-side `compare` mode | v0.2.0 |
 | Plan, documents and tracker modes, first origin pack | v0.3.0 |
 | Source and announcement watch, sponsor and scam checks | v0.4.0 |
 | career-ops bridge | v0.5.0 |
