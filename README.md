@@ -4,19 +4,61 @@
 
 [![CI](https://github.com/immanwell/immigration-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/immanwell/immigration-ops/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status: early](https://img.shields.io/badge/status-early%20design-orange.svg)](ROADMAP.md)
+[![Status: early](https://img.shields.io/badge/status-early-orange.svg)](ROADMAP.md)
 
 immigration-ops is an open-source, local-first tool that runs inside an AI coding CLI such as
-Claude Code. You describe yourself once. It checks you against work and skilled migration
-routes in several countries, shows which are open, which are realistic and what would change
-the answer, then turns the route you choose into a plan and a tracked document checklist.
+Claude Code, or on its own from a terminal. You describe yourself once. It checks you against the
+official rules of a migration route, shows whether you qualify, how you score, what the answer
+rests on, and what would change it.
 
 It does for moving country what [career-ops](https://github.com/santifer/career-ops) does for
 job search. It informs and prepares. It never files anything, and it is not legal advice.
 
-> **Status: early.** The design, the contribution standards and the first implementation plan
-> are published. The engine and the first route pack are being built now. See
-> [what works today](#what-works-today). If you want to shape it, this is the best time.
+> **Status: early.** One route works from start to finish: Canada's Express Entry, Federal Skilled
+> Worker Program. More of Canada and Germany come next. See [what works today](#what-works-today).
+
+## Try it
+
+You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or later.
+
+```bash
+git clone https://github.com/immanwell/immigration-ops.git
+cd immigration-ops
+npm ci
+npm run doctor
+```
+
+**See a report first**, for an invented nurse called Amara:
+
+```bash
+npm run report -- --route ca/express-entry-fsw --profile examples/amara/profile.yml
+```
+
+It prints the path of the file it wrote. A [finished one](examples/amara/report-ca-express-entry-fsw.md)
+is in the repository.
+
+**Then your own, with Claude Code.** Start `claude` in this folder and type:
+
+```
+/immigration-ops onboard
+/immigration-ops route ca/express-entry-fsw
+```
+
+The first interviews you and writes your profile. The second writes your report and explains it. In
+another AI coding CLI, ask it to follow `modes/onboard.md`, then `modes/route.md`.
+
+**Or without any AI.** Copy the template, change every value in it, and run the report:
+
+```bash
+mkdir -p config && cp templates/profile.example.yml config/profile.yml
+chmod 600 config/profile.yml   # not needed on Windows
+npm run report -- --route ca/express-entry-fsw
+```
+
+Your profile and reports stay on your machine, and git ignores them. If you use an AI tool, what it
+reads and what you type to it go to its provider.
+
+To update, run `git pull && npm ci`. It never touches your files.
 
 ## Why I am building this
 
@@ -40,40 +82,43 @@ arithmetic in tested code, and is honest about what it does not know.
 | | |
 |---|---|
 | **Rules are data** | Thresholds, points grids, fees and document lists live in versioned files. Each one cites an official government source and the date it was last checked. |
-| **Arithmetic is code** | Eligibility and points are computed by a deterministic, tested engine. The AI interviews you, explains and plans. It never adds up points. |
-| **Unknown is an answer** | A test you have not sat yet is shown as an assumption, with what happens if the result comes in lower. A missing fact is never a silent guess. |
+| **Arithmetic is code** | Eligibility and points are computed by a deterministic, tested engine. The AI interviews you and explains the result. It never adds up points. |
+| **Unknown is an answer** | A test you have not sat yet is shown as an assumption, with what happens without it. A missing fact is never a silent guess. |
 | **Levers and clocks** | See what moves your result (a language level, a degree, a nomination) and what time does to it (a birthday, an expiring test, a rule's end date). |
-| **Routes and origins** | Route packs describe the destination. Origin packs describe your starting line: embassy, degree recognition, document legalisation, test centres. |
-| **Changes are caught** | Official pages and announcement feeds are watched on a schedule. A changed page or a new notice opens an issue the same day, and reports say when a rule has not been re-verified. A number only ever changes through a reviewed pull request. |
+| **Routes and origins** | Route packs describe the destination. Origin packs, planned for v0.3.0, describe your starting line: embassy, degree recognition, document legalisation, test centres. |
+| **Changes are caught** | Every rule has a review date, and reports say when it has passed or when your copy is out of date. A number only ever changes through a reviewed pull request. Watching the official pages and announcements on a schedule is planned for v0.4.0. |
 | **Private by design** | Everything runs on your machine. Your profile and documents are separated from the tool by a written data contract and ignored by git. |
 
-## What it will look like
+## What a report looks like
 
-The layout below is an illustration with invented numbers. It is not a real assessment.
+From [Amara's report](examples/amara/report-ca-express-entry-fsw.md). She scores 427, counting a
+French test she has planned and not taken yet:
 
-```
-Route matrix for profile "amara"                              as of 2027-01-10
+| Date | Round | Condition | Lowest score invited | You are |
+| --- | --- | --- | --- | --- |
+| 2026-12-16 | French-language proficiency | NCLC 7 or higher in all four French abilities | 424 | 3 above |
+| 2026-11-26 | STEM occupations | At least 12 months of full-time work in one listed STEM occupation in the past 3 years, in Canada or abroad | 547 | 120 below |
+| 2026-09-04 * | Healthcare and social services occupations | At least 12 months of full-time work in one listed healthcare or social services occupation in the past 3 years, in Canada or abroad | 475 | 48 below |
 
-Route                          Eligible        Score vs cut-off   Gaps   Leads to
-ca/express-entry-fsw           yes (assumed)   000 vs 000         1      permanent residence
-ca/provincial-nominee-example  yes             n/a                2      nomination, then PR
-de/eu-blue-card                needs an offer  n/a                1      residence, PR later
-de/opportunity-card            yes             0 of 0 points      0      job search stay
+\* The way scores are worked out changed after this round, so the comparison is rough.
 
-Assumed: language test not yet taken. Without it, ca/express-entry-fsw becomes "unknown".
-Biggest lever: provincial nomination.   Next clock: birthday in 4 months.
-Sources checked between 2026-12-01 and 2027-01-05. Information, not advice.
-```
+| Change | Qualifying | Points |
+| --- | --- | --- |
+| A nomination from a province or territory | No change | Selection factors 0, Ranking score (CRS) +550 |
+| One level higher in every English ability, your first official language | No change | Selection factors +1, Ranking score (CRS) +51 |
+| A completed master's degree, assessed | No change | Selection factors +2, Ranking score (CRS) +27 |
+
+The full report also has every point with its source, what happens if the French test does not work
+out, the dates that matter in the next two years, documents, fees and the official pages.
 
 ## What works today
 
 | Part | State |
 |---|---|
-| Design, architecture, data contract | Published in [`docs/design`](docs/design/2026-11-15-immigration-ops-design.md) |
-| Contribution standards, CI, release automation | In place |
-| Engine: facts, rules, points, levers, clocks | Planned for v0.1.0, see the [plan](docs/plans/2026-11-15-v0.1.0-first-route.md) |
-| First route: Canada, Express Entry (Federal Skilled Worker) | Planned for v0.1.0 |
-| Canada and Germany packs, route matrix | v0.2.0 |
+| Engine: facts, rules, points, levers, clocks | Works |
+| Canada, Express Entry (Federal Skilled Worker) | Works. The ranking score matched the code of the official calculator for more than 10,000 random profiles. |
+| `onboard` and `route` modes | Work |
+| More routes for Canada, Germany, and a matrix of all routes | v0.2.0 |
 | Plan, documents and tracker modes, first origin pack | v0.3.0 |
 | Source and announcement watch, sponsor and scam checks | v0.4.0 |
 | career-ops bridge | v0.5.0 |
@@ -104,12 +149,16 @@ immigration-ops is an independent project. It is not affiliated with or endorsed
 
 ## Contributing
 
-You do not need to write code to help, and you do not need to wait for v0.1.0.
+You do not need to write code to help.
 
-- **Tell us about a route.** Open a [route request](https://github.com/immanwell/immigration-ops/issues/new/choose) with the official
-  government links. Official sources are the most valuable thing you can bring.
-- **Describe your starting line.** If you have been through an application from your country,
-  an origin pack is mostly what you already know.
+- **Check a rule.** Open the official page, compare, and tell us or fix it. The guide is
+  [verifying a rule](docs/guides/verifying-a-rule.md).
+- **Add a route.** [Adding a route](docs/guides/adding-a-route.md) builds a small one step by step.
+- **Ask for a route.** Open a [route request](https://github.com/immanwell/immigration-ops/issues/new/choose)
+  with the official government links.
+- **Describe your starting line.** If you have been through an application from your country, you
+  know most of what an origin pack needs. The format comes in v0.3.0. Until then, use the
+  [origin pack form](https://github.com/immanwell/immigration-ops/issues/new/choose).
 - **Challenge the design.** The [design document](docs/design/2026-11-15-immigration-ops-design.md)
   is open for comment in [Discussions](https://github.com/immanwell/immigration-ops/discussions).
 
