@@ -32,6 +32,12 @@ export const REASONS = {
   test_language_not_stated: 'A test does not say which language it is for.',
   amount_not_published: 'The official amount for this year is not in the tool. It changes every 1 January.',
 
+  salary_not_stated: 'A job offer does not say what it pays.',
+  salary_in_eur_not_stated: 'A job offer pays in another currency and the profile has no exchange rate for the euro.',
+  contract_length_not_stated: 'A job offer does not say how long the contract runs, or that it is permanent.',
+  offer_fit_not_stated: 'A job offer does not say whether the job fits your qualification.',
+  offer_occupation_not_stated: 'A job offer has no occupation code.',
+
   // Not valid on the date
   expired: 'A test result is too old to count on this date.',
   not_taken_yet: 'A test has a date in the future, so it does not count yet.',
@@ -58,5 +64,7 @@ export const REASONS = {
   // Decided by someone else, or moving
   officer_decides: 'An immigration officer decides whether a job offer is genuine.',
   study_conditions_not_checked: 'A credential from this country also has to meet conditions the profile does not ask about.',
+  salary_exchange_rate: 'The salary in an offer was converted with the exchange rate in your profile, which moves.',
+  agency_judges_level: 'The Federal Employment Agency judges whether your IT work was at the level of a degree.',
   exchange_rate: 'Your savings were converted with the exchange rate in your profile, which moves.',
 };

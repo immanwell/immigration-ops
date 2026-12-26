@@ -7,7 +7,8 @@
  * @typedef {'verified'|'assumed'|'planned'|'missing'} FactState
  * `at_least` marks a number that can only turn out higher, such as years of work when one job
  * does not say enough to be counted. `reason` says why a fact is assumed, missing or a minimum.
- * @typedef {{ value: any, state: FactState, reason?: string, at_least?: boolean }} Fact
+ * `always_note` is for a reason the person should see even when no rule of the route reads the fact.
+ * @typedef {{ value: any, state: FactState, reason?: string, at_least?: boolean, always_note?: boolean }} Fact
  * @typedef {Map<string, Fact>} Facts keys are dotted paths
  */
 

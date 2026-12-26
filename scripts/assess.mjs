@@ -21,7 +21,7 @@ import { parseDate } from '../engine/facts.mjs';
 import { runLevers } from '../engine/levers.mjs';
 import { listRoutes, loadPack } from '../engine/pack.mjs';
 import { convert, prepareProfile, validateProfile } from '../engine/profile.mjs';
-import { FACT_LABELS } from './labels.mjs';
+import { FACT_LABELS, factsRead } from './labels.mjs';
 import { checkUpdates } from './updates.mjs';
 
 const DISCLAIMER = 'This is general information worked out from published official rules. It can be out of date '
@@ -59,11 +59,15 @@ async function readProfile(file) {
   return prepareProfile(profile);
 }
 
-/** Every fact that explains itself, gathered by reason. */
-function notesFrom(facts) {
+/**
+ * What the facts say about themselves, gathered by reason. A country works out facts for all its
+ * routes, so only those this route reads are kept, and any that a person should always hear about.
+ */
+function notesFrom(facts, { route, grids }) {
+  const read = new Set(factsRead([route.requirements, grids]));
   const groups = new Map();
-  for (const [fact, { state, reason, at_least: atLeast = false }] of facts) {
-    if (!reason) continue;
+  for (const [fact, { state, reason, at_least: atLeast = false, always_note: always }] of facts) {
+    if (!reason || !(always || read.has(fact))) continue;
     const key = `${reason} ${state} ${atLeast}`;
     if (!groups.has(key)) groups.set(key, { reason, state, at_least: atLeast, facts: [] });
     groups.get(key).facts.push(fact);
@@ -91,8 +95,8 @@ export function assess(pack, profile, dates) {
     return converted === null ? null : { amount: converted, currency: home };
   };
   const result = evaluateRoute(pack, profile, dates);
-  for (const { amount } of result.eligibility.requirements) {
-    if (amount) amount.home = atHome(amount.value, amount.currency);
+  for (const amount of result.eligibility.requirements.flatMap((r) => r.amounts ?? [])) {
+    amount.home = atHome(amount.value, amount.currency);
   }
   return {
     route: {
@@ -113,7 +117,7 @@ export function assess(pack, profile, dates) {
     clocks: runClocks(pack, profile, dates),
     costs: (route.fees ?? []).map(({ id, label, per, amount, currency, source }) =>
       ({ id, label, per, amount, currency, home: atHome(amount, currency), source })),
-    notes: notesFrom(resolveFacts(pack, profile, dates.asOf)),
+    notes: notesFrom(resolveFacts(pack, profile, dates.asOf), pack),
     disclaimer: DISCLAIMER,
   };
 }

@@ -38,6 +38,6 @@ export function labelOf(path, labels) {
 /** Every fact the rules and grids of a route read. */
 export function factsRead(node) {
   if (node === null || typeof node !== 'object') return [];
-  const own = [node.fact, node.input].filter((path) => typeof path === 'string');
+  const own = [node.fact, node.input, ...(Array.isArray(node.inputs) ? node.inputs : [])].filter((path) => typeof path === 'string');
   return [...new Set([...own, ...Object.values(node).flatMap(factsRead)])];
 }
