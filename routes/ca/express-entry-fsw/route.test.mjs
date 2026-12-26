@@ -1,6 +1,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { runClocks } from '../../../engine/clocks.mjs';
 import { evaluateRoute } from '../../../engine/evaluate.mjs';
 import { runLevers } from '../../../engine/levers.mjs';
 import { loadPack } from '../../../engine/pack.mjs';
@@ -80,6 +81,15 @@ test('the levels for a first result are shown only when they apply', () => {
   for (const id of ['english-first-7', 'english-first-9', 'french-first-9']) {
     assert.equal(lever([english([5, 5, 5, 5], FIRST)], id), undefined, id);
   }
+});
+
+test('a credential with an expected date starts to count on that day', () => {
+  const studying = (completed) => ({ ...base, education: [...base.education, { level: 'master', completed, country: 'GH', state: 'planned' }] });
+  const gain = (profile) => runClocks(pack, profile, dates).find((c) => c.facts.includes('ca.education.level'));
+  const found = gain(studying('2027-06-30'));
+  assert.equal(found.as_of, '2027-06-30');
+  assert.ok(found.points.crs.delta > 0);
+  assert.equal(gain(studying(null)), undefined);
 });
 
 test('unstated permission to work in Canada never gives a certain yes', () => {
