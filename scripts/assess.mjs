@@ -82,6 +82,16 @@ function sourcesOf({ route, shared }) {
     .map(({ id, title, url, checked }) => ({ id, title: title ?? id, url, checked }));
 }
 
+/** The fees one person pays in any case, added up by currency. */
+function totals(fees) {
+  const sums = new Map();
+  for (const { per, amount, currency, optional } of fees) {
+    if (optional || !['applicant', 'person'].includes(per)) continue;
+    sums.set(currency, (sums.get(currency) ?? 0) + amount);
+  }
+  return [...sums].map(([currency, amount]) => ({ amount, currency }));
+}
+
 /**
  * @param {import('../engine/pack.mjs').Pack} pack
  * @param {object} profile a valid profile, from `prepareProfile`
@@ -108,6 +118,7 @@ export function assess(pack, profile, dates) {
       grids: Object.fromEntries(Object.entries(pack.grids).map(([id, grid]) => [id, grid.label ?? id])),
       documents: route.documents ?? [],
       timeline: route.timeline ?? [],
+      next: route.next ?? [],
       sources: sourcesOf(pack),
       adviser_register: country.adviser_register,
       fact_labels: { ...FACT_LABELS, ...country.fact_labels },
@@ -115,8 +126,10 @@ export function assess(pack, profile, dates) {
     result,
     levers: runLevers(pack, profile, dates),
     clocks: runClocks(pack, profile, dates),
-    costs: (route.fees ?? []).map(({ id, label, per, amount, currency, source }) =>
-      ({ id, label, per, amount, currency, home: atHome(amount, currency), source })),
+    costs: (route.fees ?? []).map(({ id, label, per, amount, currency, optional, source }) =>
+      ({ id, label, per, amount, currency, home: atHome(amount, currency), ...(optional && { optional }), source })),
+    // What every applicant pays, before a family or anything only some people need.
+    costs_alone: totals(route.fees ?? []).map((sum) => ({ ...sum, home: atHome(sum.amount, sum.currency) })),
     notes: notesFrom(resolveFacts(pack, profile, dates.asOf), pack),
     disclaimer: DISCLAIMER,
   };
@@ -131,11 +144,8 @@ export const OPTIONS = {
   offline: { type: 'boolean', default: false },
 };
 
-/**
- * Reads the files the options name and works the route out.
- * @param {Record<string, any>} values parsed from OPTIONS
- */
-export async function assessFrom(values) {
+/** Reads the dates, the routes there are and the profile that the options name. */
+async function prepare(values) {
   const root = values['routes-root'];
   const today = localToday();
   const asOf = values['as-of'] ?? today;
@@ -144,25 +154,63 @@ export async function assessFrom(values) {
   } catch (error) {
     throw new UsageError(error.message);
   }
+  return { root, routes: await listRoutes(root), dates: { asOf, today } };
+}
 
-  const routes = await listRoutes(root);
-  if (!routes.includes(values.route)) {
-    const what = values.route ? `There is no route called ${values.route}.` : 'Say which route with --route.';
-    throw new UsageError(`${what} The routes are:\n  ${routes.join('\n  ')}`);
-  }
-  const profile = await readProfile(values.profile);
-  const pack = await loadPack(root, values.route);
-
-  let output;
+/** Works out one route, and names the field when the engine cannot use a value in the profile. */
+async function workOut(root, id, profile, dates) {
+  const pack = await loadPack(root, id);
   try {
-    output = assess(pack, profile, { asOf, today });
+    return assess(pack, profile, dates);
   } catch (error) {
     // The engine throws a plain Error for a value it cannot use. Anything else is our own bug.
     if (error.constructor !== Error) throw error;
     throw new UsageError(`profile: ${error.message}`);
   }
-  const updates = checkUpdates({ cwd: here('..'), ...(values.offline && { listRemoteTags: () => [] }) });
-  return { ...output, updates };
+}
+
+const updatesFor = ({ offline }) => checkUpdates({ cwd: here('..'), ...(offline && { listRemoteTags: () => [] }) });
+
+/**
+ * Reads the files the options name and works the route out.
+ * @param {Record<string, any>} values parsed from OPTIONS
+ */
+export async function assessFrom(values) {
+  const { root, routes, dates } = await prepare(values);
+  if (!routes.includes(values.route)) {
+    const what = values.route ? `There is no route called ${values.route}.` : 'Say which route with --route.';
+    throw new UsageError(`${what} The routes are:\n  ${routes.join('\n  ')}`);
+  }
+  const profile = await readProfile(values.profile);
+  return { ...await workOut(root, values.route, profile, dates), updates: updatesFor(values) };
+}
+
+/**
+ * Works out every route in the countries the person chose, or in all of them.
+ * @param {Record<string, any>} values parsed from OPTIONS, and `all`
+ * @returns {Promise<{ as_of: string, results: object[], failed: Array<{ id: string, reason: string }>,
+ *   left_out: string[], updates: object, disclaimer: string }>} `left_out` are routes in other countries
+ */
+export async function assessAll(values) {
+  const { root, routes, dates } = await prepare(values);
+  const profile = await readProfile(values.profile);
+  const chosen = values.all ? [] : (profile.preferences?.countries ?? []).map((code) => code.toLowerCase());
+  const wanted = (id) => chosen.length === 0 || chosen.includes(id.split('/')[0]);
+  const results = [];
+  const failed = [];
+  for (const id of routes.filter(wanted)) {
+    // One route that cannot be read must not hide the others.
+    try {
+      results.push(await workOut(root, id, profile, dates));
+    } catch (error) {
+      failed.push({ id, reason: error.message });
+    }
+  }
+  if (!results.length && failed.length) throw new UsageError(failed.map(({ id, reason }) => `${id}: ${reason}`).join('\n'));
+  if (!results.length) {
+    throw new UsageError(`There is no route yet for ${chosen.join(', ').toUpperCase()}. Use --all to see every route there is:\n  ${routes.join('\n  ')}`);
+  }
+  return { as_of: dates.asOf, results, failed, left_out: routes.filter((id) => !wanted(id)), updates: updatesFor(values), disclaimer: DISCLAIMER };
 }
 
 /** Runs a command, and shows a mistake the person can fix without a stack trace. */
