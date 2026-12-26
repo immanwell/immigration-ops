@@ -1,0 +1,15 @@
+# Recognised in part = 4, age 26 = 2. Total 6, which is enough. The partial finding also replaces the
+# proof from the home country. But there is no German and no English, so the language stops it.
+name: Not eligible, enough points and no language
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 2000-03-03, marital_status: single, partner_accompanying: false }
+  education: [{ level: post-secondary-2y, completed: 2021-06-30, country: ZZ, recognised_where_earned: false, recognition: { DE: partial }, occupation: { DE: "7115" } }]
+  languages: []
+  experience: []
+  stays: []
+  funds: { amount: 14000, currency: EUR }
+expect:
+  eligibility: not_met
+  points: { opportunity-points: 6 }
+  requirements: { points: met, qualification: met, language: not_met, livelihood: met }

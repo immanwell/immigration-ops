@@ -1,0 +1,16 @@
+# Recognised in full, so points, language and the weaker test do not matter. Points anyway: age 46 = 0,
+# no language = 0, no work = 0, occupation 2411 is not on the list = 0. Total 0.
+# Money: 12 x 1,091 = 13,092, and 13,092 is there.
+name: Qualifies as a skilled worker, with no points at all
+as_of: 2026-12-26
+profile:
+  person: { date_of_birth: 1980-05-05, marital_status: single, partner_accompanying: false }
+  education: [{ level: bachelor, completed: 2004-06-30, country: ZZ, recognised_where_earned: true, recognition: { DE: full }, occupation: { DE: "2411" } }]
+  languages: []
+  experience: []
+  stays: []
+  funds: { amount: 13092, currency: EUR }
+expect:
+  eligibility: met
+  points: { opportunity-points: 0 }
+  requirements: { points: met, qualification: met, language: met, livelihood: met }
