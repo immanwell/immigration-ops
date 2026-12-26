@@ -35,8 +35,9 @@ export function schemaErrors(schema, data, file) {
   const check = ajv.getSchema(schema);
   if (check(data)) return [];
   const lines = check.errors
-    // An "exactly one of" failure also reports each option it tried, and "if" repeats "then".
-    .filter((e) => e.keyword !== 'if' && !/\/oneOf\/\d+\/required$/.test(e.schemaPath))
+    // An "exactly one of" failure also reports each option it tried. "if" repeats "then", and
+    // "propertyNames" repeats what is wrong with the name.
+    .filter((e) => !['if', 'propertyNames'].includes(e.keyword) && !/\/oneOf\/\d+\/required$/.test(e.schemaPath))
     .map(({ instancePath, keyword, message, params, data: value }) => {
       const where = instancePath.slice(1) || '(top level)';
       if (keyword === 'additionalProperties') return `${where} has an unknown field "${params.additionalProperty}"`;

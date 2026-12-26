@@ -43,6 +43,12 @@ education:
     credential_assessment: 2026-03-02
     # Only for study in the country you want to move to: two academic years or more, full time?
     # two_years_full_time: false
+    # For Germany. Is it an official qualification in the country where you earned it? Does Germany
+    # recognise it: full, partial or none? Leave it out if you have not checked. And the ISCO-08
+    # code of the occupation it leads to.
+    recognised_where_earned: true
+    # recognition: { DE: full }
+    # occupation: { DE: "2522" }
 
 # One entry per test. Canada accepts celpip-general, ielts-general, pte-core, tef-canada and
 # tcf-canada.
@@ -60,6 +66,7 @@ languages:
     scores: { listening: 217, reading: 181, writing: 271, speaking: 271 }
   # A test for another country says its language, so it is not taken for a spelling mistake:
   # - { test: goethe-b1, language: de, date: 2026-02-10, level: B1 }
+  # Germany needs the level from the certificate, A1 to C2, for an English test too: `level: C1`.
 
 # Every job from the last ten years. List only work where you did the main duties of the
 # occupation, and in Canada, only work for a Canadian employer while you had temporary status.
@@ -77,6 +84,7 @@ experience:
     during_full_time_study: false
     paid: true
     # authorised: true # only for work outside your own country: were you allowed to work there?
+    matches_qualification: true # for Germany: does the job have to do with what you studied?
 
 # Leave this section out if you have no partner. The entries work the same way as yours.
 partner:
@@ -100,6 +108,10 @@ nominations: []
 
 job_offers: []
 # - { country: CA, occupation: { CA: "22220" }, hours_per_week: 40, lasts_a_year: true, seasonal: false }
+# For Germany, the salary before tax, how long the contract runs, and two questions about the job:
+# does it fit your qualification, and does it need a degree or training of two years or more?
+# - { country: DE, occupation: { DE: "2522" }, salary: { amount: 52000, currency: EUR, per: year },
+#     permanent: true, matches_qualification: true, needs_qualification: true }
 
 # Certificates of qualification in a trade.
 certificates: []

@@ -23,14 +23,24 @@ export function convert(amount, from, to, { home_currency: home, fx = {} } = {})
   return Number.isFinite(result) ? Math.round(result * 100) / 100 : null;
 }
 
-/** A copy whose funds are also given in every currency the person has a rate for. */
-export function prepareProfile(profile) {
-  const { funds, preferences } = profile;
-  if (!funds || !preferences?.fx) return profile;
+/** The same money in every currency the person has a rate for. */
+function withEquivalents(money, preferences) {
   const converted = Object.keys(preferences.fx)
-    .filter((currency) => currency !== funds.currency)
-    .map((currency) => [currency, convert(funds.amount, funds.currency, currency, preferences)])
+    .filter((currency) => currency !== money.currency)
+    .map((currency) => [currency, convert(money.amount, money.currency, currency, preferences)])
     .filter(([, amount]) => amount !== null);
   // An amount the person wrote down themselves comes first.
-  return { ...profile, funds: { ...funds, equivalents: { ...Object.fromEntries(converted), ...funds.equivalents } } };
+  return { ...money, equivalents: { ...Object.fromEntries(converted), ...money.equivalents } };
+}
+
+/** A copy whose funds and salaries are also given in every currency the person has a rate for. */
+export function prepareProfile(profile) {
+  const { funds, job_offers: offers, preferences } = profile;
+  if (!preferences?.fx) return profile;
+  return {
+    ...profile,
+    ...(funds && { funds: withEquivalents(funds, preferences) }),
+    ...(offers && { job_offers: offers.map((offer) =>
+      (offer.salary ? { ...offer, salary: withEquivalents(offer.salary, preferences) } : offer)) }),
+  };
 }

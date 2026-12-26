@@ -62,3 +62,17 @@ test('funds gain the currencies there is a rate for, and keep an amount already 
   assert.equal(prepareProfile({ funds }).funds.equivalents, undefined);
   assert.equal(funds.equivalents, undefined);
 });
+
+test('a salary in an offer is converted like the funds', () => {
+  const offer = { country: 'DE', salary: { amount: 750000, currency: 'KES', per: 'month' } };
+  const prepared = prepareProfile({ job_offers: [offer, { country: 'CA' }], preferences: { home_currency: 'KES', fx: { EUR: 150 } } });
+  assert.deepEqual(prepared.job_offers, [{ ...offer, salary: { ...offer.salary, equivalents: { EUR: 5000 } } }, { country: 'CA' }]);
+  assert.equal(offer.salary.equivalents, undefined);
+});
+
+test('the fields for Germany are checked like the others', () => {
+  assert.match(onlyError((p) => { p.education[0].recognition = { DE: 'yes' }; }), /education\/0\/recognition\/DE/);
+  assert.match(onlyError((p) => { p.education[0].recognition = { Germany: 'full' }; }), /education\/0\/recognition/);
+  assert.match(onlyError((p) => { p.job_offers = [{ country: 'DE', salary: { amount: '50000', currency: 'EUR', per: 'year' } }]; }), /job_offers\/0\/salary\/amount/);
+  assert.match(onlyError((p) => { p.job_offers = [{ country: 'DE', salary: { amount: 50000, currency: 'EUR' } }]; }), /job_offers\/0\/salary.*per/);
+});
