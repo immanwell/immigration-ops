@@ -100,6 +100,17 @@ test('unstated permission to work in Canada never gives a certain yes', () => {
   assert.equal(at({ ...inCanada, authorised: false }).status, 'not_met');
 });
 
+test('answers given for Germany change nothing here', () => {
+  const answered = {
+    ...base,
+    education: base.education.map((e) => ({ ...e, recognition: { DE: 'partial' }, recognised_where_earned: true, occupation: { DE: '2513' } })),
+    languages: base.languages.map((l) => ({ ...l, level: 'C1' })).concat({ test: 'goethe', language: 'de', date: '2026-05-01', level: 'B1' }),
+    experience: base.experience.map((j) => ({ ...j, matches_qualification: true })),
+    job_offers: [...(base.job_offers ?? []), { country: 'DE', salary: { amount: 60000, currency: 'EUR', per: 'year' }, permanent: true }],
+  };
+  assert.deepEqual(evaluateRoute(pack, answered, dates), evaluateRoute(pack, base, dates));
+});
+
 test('only rounds this program could enter are compared', () => {
   const { draws } = evaluateRoute(pack, base, dates).competitiveness;
   assert.ok(draws.every((d) => !/^(Canadian Experience Class|Provincial Nominee)/.test(d.category)));

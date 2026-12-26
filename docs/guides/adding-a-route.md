@@ -244,6 +244,9 @@ export default function resolve(known, { shared }) {
 A real one also needs the date the result stops counting. Canada's
 [`language.mjs`](../../routes/ca/_shared/facts/language.mjs) shows how.
 
+[`engine/entries.mjs`](../../engine/entries.mjs) has helpers for reading the entries of a profile, such as
+"does any of these pass, or is it unknown?". Use them before writing your own.
+
 Four rules for a resolver:
 
 1. **No number in the code.** Read it from the `.yml` file, which names its source.

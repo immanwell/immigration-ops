@@ -1,0 +1,18 @@
+# Language levels, lowest first. The Residence Act defines its own terms by the Common European
+# Framework: einfache is A1, hinreichende A2, ausreichende B1, gute B2, and beherrschen C1.
+#
+# A level comes from the certificate. Test scores such as IELTS are not converted here, because none
+# of the pages checked gives a table for it.
+verified: 2026-12-26
+review_by: 2027-03-26
+
+sources:
+  - id: definitions
+    title: Residence Act (AufenthG), section 2
+    url: https://www.gesetze-im-internet.de/aufenthg_2004/__2.html
+    kind: official
+    checked: 2026-12-26
+
+scale:
+  levels: [A1, A2, B1, B2, C1, C2]
+  source: definitions

@@ -165,6 +165,22 @@
               "null"
             ]
           },
+          "months": { "description": "How long the contract runs. Leave it out for a permanent one.", "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "permanent": { "type": ["boolean", "null"] },
+          "matches_qualification": { "type": ["boolean", "null"] },
+          "needs_qualification": { "type": ["boolean", "null"] },
+          "salary": {
+            "description": "Before tax.",
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["amount", "currency", "per"],
+            "properties": {
+              "amount": { "type": "number", "minimum": 0 },
+              "currency": { "$ref": "#/$defs/currency" },
+              "per": { "enum": ["year", "month"] },
+              "equivalents": { "$ref": "#/$defs/amounts" }
+            }
+          },
           "state": {
             "$ref": "#/$defs/state"
           }
@@ -347,6 +363,14 @@
               "null"
             ]
           },
+          "recognition": {
+            "description": "Whether a country recognises it, by country code.",
+            "type": ["object", "null"],
+            "propertyNames": { "format": "country-code" },
+            "additionalProperties": { "enum": ["full", "partial", "none"] }
+          },
+          "recognised_where_earned": { "type": ["boolean", "null"] },
+          "occupation": { "$ref": "#/$defs/occupation" },
           "state": {
             "$ref": "#/$defs/state"
           }
@@ -509,6 +533,7 @@
               "null"
             ]
           },
+          "matches_qualification": { "type": ["boolean", "null"] },
           "state": {
             "$ref": "#/$defs/state"
           }
