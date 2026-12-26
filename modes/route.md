@@ -14,7 +14,7 @@ Use it as `route <id>`, for example `route ca/express-entry-fsw`. With no id, li
 
 ## The summary
 
-**Two sentences first:** do they meet the requirements, and how do they stand against the rounds they could really be invited in?
+**Two sentences first:** do they meet the requirements, and, if the route has rounds, how do they stand against the ones they could really be invited in?
 
 Then up to six short points, only the ones that matter for this person:
 
