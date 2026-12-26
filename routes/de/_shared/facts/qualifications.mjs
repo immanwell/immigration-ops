@@ -1,7 +1,7 @@
 /** Whether a qualification counts in Germany, and how. */
 
 import { anyEntry, countryCode, given } from '../../../../engine/entries.mjs';
-import { getFact } from '../../../../engine/facts.mjs';
+import { getFact, monthsAt, parseDate } from '../../../../engine/facts.mjs';
 import { COUNTRY, inGroups, iscoOf } from './common.mjs';
 
 /** Finished by the date, or the reason nobody can tell. */
@@ -10,7 +10,7 @@ const finished = ({ completed }, asOf) => {
   return completed !== null && completed <= asOf;
 };
 
-export function addQualifications(facts, { degree, vocational, shortage_groups: shortage }, asOf) {
+export function addQualifications(facts, { degree, vocational, shortage_groups: shortage }, { recent_degree: recent }, asOf) {
   const entries = getFact(facts, 'profile.education').value;
   if (!entries) return;
   const places = entries.map((entry, i) => countryCode(entry.country, `education/${i}/country`));
@@ -31,6 +31,10 @@ export function addQualifications(facts, { degree, vocational, shortage_groups: 
   const either = [...degree.levels, ...vocational.levels];
 
   facts.set('de.skilled_worker.degree', any(degree.levels, recognised('full')));
+  // The recent degree has to be a recognised one too (guidance 18g.1.2.7).
+  const age = ({ completed }) => monthsAt(parseDate(asOf, 'asOf')) - monthsAt(parseDate(completed, 'completed'));
+  facts.set('de.skilled_worker.recent_degree', any(degree.levels, (entry, i) =>
+    (age(entry) <= recent.years * 12 ? recognised('full')(entry, i) : false)));
   facts.set('de.skilled_worker.vocational', any(vocational.levels, recognised('full')));
   facts.set('de.qualification.partly_recognised', any(either, recognised('partial')));
   facts.set('de.qualification.accepted', any(either, (entry, i) =>

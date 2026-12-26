@@ -18,11 +18,15 @@ adviser_register:
 # covers everything below it.
 fact_labels:
   de.skilled_worker: whether Germany recognises your qualification in full
+  de.skilled_worker.recent_degree: whether you have a recognised degree from the last three years
   de.qualification.accepted: whether your qualification is recognised where you earned it
   de.qualification.partly_recognised: whether Germany recognises your qualification in part
   de.qualification.shortage_group: the occupation your qualification leads to
   de.language.german: your German level
   de.language.english: your English level
+  de.experience.it_years_in_7: your years of IT work in the last seven
+  de.offer.suitable: a job offer in Germany
+  de.offer: whether a job offer reaches the salary limit of the year
   de.experience: your years of work since you qualified
   de.funds: whether your savings cover a year
   de.stay: any lawful stay of six months in Germany in the last five years
