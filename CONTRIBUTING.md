@@ -26,8 +26,10 @@ If you cannot find an official source, do not guess. Open an issue and say what 
 | **Engine or mode change** | Code or AI workflow behaviour | Yes. Wait for the issue to be accepted before writing code. |
 | **Docs and translations** | Fixes, clearer wording, guides | No for small fixes. |
 
-Route and origin packs open for contribution when v0.1.0 ships the pack format and the
-validator. Until then, route requests with official links are the most useful contribution.
+Two guides walk you through the common ones: [adding a route](docs/guides/adding-a-route.md) and
+[verifying a rule](docs/guides/verifying-a-rule.md).
+
+The origin pack format comes in v0.3.0. Until then, tell us what you know in the origin pack form.
 
 ## Before you start
 
@@ -68,12 +70,16 @@ npm test
 
 ## What a rule update needs
 
+[Verifying a rule](docs/guides/verifying-a-rule.md) has the steps. In short:
+
 - The official URL, on a government domain listed in that country's `country.yml`.
 - The exact text from the page that states the new value, quoted in the pull request.
 - Updated `checked` and `verified` dates.
 - Updated test personas (fixtures) if an expected result changes. If none changes, say why.
 
-## What a route or origin pack needs
+## What a route pack needs
+
+[Adding a route](docs/guides/adding-a-route.md) has the steps and an example. In short:
 
 - Data that passes the schema.
 - A source for every requirement, grid line, fee and timeline.

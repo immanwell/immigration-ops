@@ -45,5 +45,5 @@ Updated by releases. Safe to overwrite.
 ## If you want to back up your data
 
 Keep your user layer in a **private** repository of your own, or copy it somewhere you
-control. Do not remove the ignore rules in a fork that has a public remote. The `doctor`
-command (v0.1.0) warns when a user file is tracked by git.
+control. Do not remove the ignore rules in a fork that has a public remote. `npm run doctor`
+says when a user file is tracked by git, and when other accounts on your computer can read one.

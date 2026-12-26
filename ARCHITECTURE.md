@@ -4,7 +4,7 @@ A short map of how immigration-ops is put together. The reasoning behind each ch
 [design document](docs/design/2026-11-15-immigration-ops-design.md). The boundary between the
 tool's files and your files is in [DATA_CONTRACT.md](DATA_CONTRACT.md).
 
-This describes the target for v0.1.0. Parts not yet built are marked.
+This describes what is built. Planned parts are marked.
 
 ## Principles
 
@@ -18,43 +18,60 @@ This describes the target for v0.1.0. Parts not yet built are marked.
 ## Component map
 
 ```
-            routes/<country>/<route>/           origins/<country>/
-            route.yml  points.yml  fixtures/    origin.yml          (planned)
-                       \                          /
-   config/profile.yml   \                        /
+     routes/<country>/                              origins/<country>/
+     country.yml  _shared/  <route>/                origin.yml          (planned)
+                       \                              /
+   config/profile.yml   \                            /
    (yours)       ───────► engine/ (deterministic) ◄──── as-of date
-                           facts, rules, points,
-                           levers, clocks
-                                  │ JSON
-                                  ▼
-                 modes/*.md (AI: interview, explain, plan, draft)
+                           facts ► rules, points ► levers, clocks
                                   │
                                   ▼
-          reports/   data/tracker.md   data/documents.md          (yours)
+                 scripts/assess.mjs (JSON)   scripts/report.mjs (Markdown, every number)
+                                  │
+                                  ▼
+                 modes/*.md (AI: interviews, explains, writes "In short")
+                                  │
+                                  ▼
+          config/   reports/   data/ (planned)                      (yours)
 ```
 
 | Part | Path | State |
 |---|---|---|
 | Path contract | `engine/paths.mjs` | Built |
-| Engine | `engine/` | Planned, v0.1.0 |
-| Route packs | `routes/` | Planned, v0.1.0 onward |
+| Profile to facts | `engine/facts.mjs`, `engine/profile.mjs` | Built |
+| Rules and points | `engine/rules.mjs`, `engine/points.mjs` | Built |
+| One route, one person, one date | `engine/evaluate.mjs` | Built |
+| What changes the result | `engine/levers.mjs`, `engine/clocks.mjs` | Built |
+| Pack loading and schemas | `engine/pack.mjs`, `engine/schema.mjs`, `engine/schema/` | Built |
+| Canada's own facts | `routes/ca/_shared/` | Built |
+| Route packs | `routes/ca/express-entry-fsw/` | One built, more in v0.2.0 |
+| Commands | `scripts/`: `assess`, `report`, `validate`, `doctor` | Built |
+| Modes | `modes/onboard.md`, `modes/route.md` | Built, more from v0.2.0 |
 | Origin packs | `origins/` | Planned, v0.3.0 |
-| Scripts | `scripts/` (`assess`, `validate`, `doctor`) | Planned, v0.1.0 |
-| Modes | `modes/` | Planned, v0.1.0 onward |
+
+Only `engine/pack.mjs` and `engine/schema.mjs` read files. The rest of the engine takes data and
+returns data, so it can run in a browser later.
+
+## How uncertainty travels
+
+Every fact has a state: `verified`, `assumed`, `planned` or `missing`. A rule on a missing fact is
+unknown, never "no". A result that needed an assumed or planned fact says so. A number can also be
+marked `at_least`, when part of it could not be counted: it can meet a minimum, and it can never
+fail one. Facts carry a `reason`, and `scripts/reasons.mjs` turns each into a sentence.
 
 ## Data flow
 
 ```
-onboard ──► config/profile.yml ──► assess (engine, every active route) ──► route matrix
-                                          │
-                                          ├──► route (one route in depth) ──► reports/NNN-*.md
-                                          └──► plan ──► data/documents.md, data/tracker.md
+onboard ──► config/profile.yml ──► route (one route in depth) ──► reports/NNN-*.md
+                                    │
+                                    ├──► assess: every route side by side    (planned, v0.2.0)
+                                    └──► plan: documents and tracker         (planned, v0.3.0)
 ```
 
 ## Quality gates
 
 - `npm test`: unit tests, next to the code they test.
-- `npm run validate` (v0.1.0): every pack passes its schema, cites an official source for
+- `npm run validate`: every pack passes its schema, cites an official source for
   every value, and matches its hand-worked test personas.
 - CI runs both on every pull request, checks internal links, and checks the pull request title.
 - Scheduled jobs (v0.4.0) watch official sources and announcement feeds, and open an issue
@@ -64,5 +81,6 @@ onboard ──► config/profile.yml ──► assess (engine, every active rout
 
 - The reasoning: `docs/design/2026-11-15-immigration-ops-design.md`
 - The boundary: `DATA_CONTRACT.md`
+- Adding a route: `docs/guides/adding-a-route.md`
 - The first build: `docs/plans/2026-11-15-v0.1.0-first-route.md`
 - Rules for AI assistants working here: `AGENTS.md`
