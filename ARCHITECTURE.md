@@ -38,12 +38,13 @@ This describes what is built. Planned parts are marked.
 | Part | Path | State |
 |---|---|---|
 | Path contract | `engine/paths.mjs` | Built |
-| Profile to facts | `engine/facts.mjs`, `engine/profile.mjs` | Built |
+| Profile to facts | `engine/facts.mjs`, `engine/profile.mjs`, `engine/entries.mjs` | Built |
 | Rules and points | `engine/rules.mjs`, `engine/points.mjs` | Built |
 | One route, one person, one date | `engine/evaluate.mjs` | Built |
 | What changes the result | `engine/levers.mjs`, `engine/clocks.mjs` | Built |
 | Pack loading and schemas | `engine/pack.mjs`, `engine/schema.mjs`, `engine/schema/` | Built |
 | Canada's own facts | `routes/ca/_shared/` | Built |
+| Germany's own facts | `routes/de/_shared/` | Built, its routes come in v0.2.0 |
 | Route packs | `routes/ca/express-entry-fsw/` | One built, more in v0.2.0 |
 | Commands | `scripts/`: `assess`, `report`, `validate`, `doctor` | Built |
 | Modes | `modes/onboard.md`, `modes/route.md` | Built, more from v0.2.0 |
