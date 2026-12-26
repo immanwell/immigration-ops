@@ -118,6 +118,58 @@ points: [fsw-grid, crs]
 competitiveness: { kind: draw-cutoffs, grid: crs, draws: draws, program: fsw }
 
 levers:
+  # Without a complete result there is no level to add to, so these show what two levels would give.
+  # 7 is the least this route accepts. 9 is where the ranking score gives most for work and education.
+  - id: english-first-7
+    label: English at CLB 7 in every ability, as your first official language
+    when: &no-english-score
+      all:
+        - not: { fact: ca.language.first.clb_min, op: exists }
+        - any:
+            - not: { fact: ca.language.first.language, op: exists }
+            - { fact: ca.language.first.language, op: eq, value: en }
+    raise_to:
+      ca.language.first.clb.speaking: 7
+      ca.language.first.clb.listening: 7
+      ca.language.first.clb.reading: 7
+      ca.language.first.clb.writing: 7
+      ca.language.first.clb_min: 7
+      ca.language.en_min: 7
+  - id: english-first-9
+    label: English at CLB 9 in every ability, as your first official language
+    when: *no-english-score
+    raise_to:
+      ca.language.first.clb.speaking: 9
+      ca.language.first.clb.listening: 9
+      ca.language.first.clb.reading: 9
+      ca.language.first.clb.writing: 9
+      ca.language.first.clb_min: 9
+      ca.language.en_min: 9
+  - id: french-first-7
+    label: French at NCLC 7 in every ability, as your first official language
+    when: &no-french-score
+      all:
+        - not: { fact: ca.language.first.clb_min, op: exists }
+        - any:
+            - not: { fact: ca.language.first.language, op: exists }
+            - { fact: ca.language.first.language, op: eq, value: fr }
+    raise_to:
+      ca.language.first.clb.speaking: 7
+      ca.language.first.clb.listening: 7
+      ca.language.first.clb.reading: 7
+      ca.language.first.clb.writing: 7
+      ca.language.first.clb_min: 7
+      ca.language.fr_min: 7
+  - id: french-first-9
+    label: French at NCLC 9 in every ability, as your first official language
+    when: *no-french-score
+    raise_to:
+      ca.language.first.clb.speaking: 9
+      ca.language.first.clb.listening: 9
+      ca.language.first.clb.reading: 9
+      ca.language.first.clb.writing: 9
+      ca.language.first.clb_min: 9
+      ca.language.fr_min: 9
   - id: english-one-level
     label: One level higher in every English ability, your first official language
     when: { fact: ca.language.first.language, op: eq, value: en }

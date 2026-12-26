@@ -24,7 +24,8 @@ function result(name, levels, more) {
 const english = (levels, more) => result('celpip-general', levels, more);
 const french = (levels, more) => result('tef-canada', levels, { score_column: 'ancien-score', ...more });
 const FIRST = { first_official_language: true };
-const crs = (languages) => evaluateRoute(pack, { ...base, languages }, dates).points.crs.total;
+const evaluated = (languages) => evaluateRoute(pack, { ...base, languages }, dates);
+const crs = (languages) => evaluated(languages).points.crs.total;
 const lever = (languages, id) => runLevers(pack, { ...base, languages }, dates).find((l) => l.id === id);
 
 test('a language lever promises what the person would really gain', () => {
@@ -46,6 +47,39 @@ test('a language lever promises what the person would really gain', () => {
 test('a lever for the other first language is not shown', () => {
   assert.equal(lever([english([8, 8, 8, 8], FIRST)], 'french-one-level'), undefined);
   assert.equal(lever([english([10, 10, 10, 10], FIRST)], 'english-one-level'), undefined);
+});
+
+test('someone with no complete result sees what a test would give', () => {
+  const same = (n) => [n, n, n, n];
+  const planned = { test: 'ielts-general', state: 'planned', date: null, first_official_language: true };
+  const partly = { ...english(same(8), FIRST), scores: { ...english(same(8)).scores, writing: null } };
+  const expired = english(same(8), { ...FIRST, date: '2020-01-01' });
+  const cases = [
+    ['english-first-7', [planned], [english(same(7), FIRST)]],
+    ['english-first-9', [planned], [english(same(9), FIRST)]],
+    ['english-first-9', [planned, french(same(7))], [english(same(9), FIRST), french(same(7))]],
+    ['english-first-7', [partly], [english([8, 8, 8, 7], FIRST)]],
+    ['english-first-9', [expired], [english(same(9), FIRST)]],
+    ['english-first-9', [], [english(same(9), FIRST)]],
+    ['french-first-7', [], [french(same(7), FIRST)]],
+    ['french-first-9', [], [french(same(9), FIRST)]],
+  ];
+  for (const [id, now, then] of cases) {
+    const found = lever(now, id);
+    assert.ok(found, `${id} is shown for ${JSON.stringify(now)}`);
+    assert.equal(found.points.crs.delta, crs(then) - crs(now), id);
+    assert.deepEqual(found.eligibility, { before: 'unknown', after: evaluated(then).eligibility.status }, id);
+  }
+});
+
+test('the levels for a first result are shown only when they apply', () => {
+  const chose = (name) => [{ test: name, state: 'planned', date: null, first_official_language: true }];
+  assert.equal(lever(chose('ielts-general'), 'french-first-7'), undefined);
+  assert.equal(lever(chose('tef-canada'), 'english-first-7'), undefined);
+  assert.ok(lever(chose('tef-canada'), 'french-first-7'));
+  for (const id of ['english-first-7', 'english-first-9', 'french-first-9']) {
+    assert.equal(lever([english([5, 5, 5, 5], FIRST)], id), undefined, id);
+  }
 });
 
 test('unstated permission to work in Canada never gives a certain yes', () => {
