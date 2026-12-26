@@ -163,8 +163,12 @@ documents:
 fees:
   - { id: visa, label: National visa, amount: 75, currency: EUR, per: applicant, source: visa-fee }
   - { id: permit, label: "Residence permit, when it is issued in Germany", amount: 100, currency: EUR, per: applicant, source: permit-fee }
-  - { id: degree-statement, label: "Statement of Comparability for a degree, if you need one", amount: 208, currency: EUR, per: applicant, source: degree-statement }
+  - { id: degree-statement, label: "Statement of Comparability for a degree, if you need one", amount: 208, currency: EUR, per: applicant, optional: true, source: degree-statement }
 
 timeline:
   - { id: search, label: "Longest first stay, to look for work", duration: { max: 12, unit: months }, source: card }
   - { id: follow-up, label: "Longest extension, with an offer of skilled work, no other permit open to you, and the approval of the Federal Employment Agency", duration: { max: 24, unit: months }, source: card }
+
+next:
+  - { id: work-permit, label: "A work permit such as the EU Blue Card, once you have a job offer that meets its conditions", source: guidance }
+  - { id: follow-up-card, label: "A second Opportunity Card for up to two years, with an offer of skilled work and no other permit open to you", source: card }

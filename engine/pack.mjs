@@ -142,7 +142,7 @@ function linkProblems({ route, grids, country, shared, dir }, at) {
   if (route.country !== country.code) report(at.route, `country ${route.country} does not match ${country.code} in country.yml`);
 
   const sources = route.sources.map((s) => s.id);
-  const lists = ['sources', 'requirements', 'not_checked', 'levers', 'documents', 'fees', 'timeline'];
+  const lists = ['sources', 'requirements', 'not_checked', 'levers', 'documents', 'fees', 'timeline', 'next'];
   for (const list of lists) {
     const ids = (route[list] ?? []).map((item) => item.id);
     for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) report(at.route, `${list}: ${id} is there twice`);

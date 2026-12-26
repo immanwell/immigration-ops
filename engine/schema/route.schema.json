@@ -148,6 +148,22 @@
           "amount": { "type": "number", "minimum": 0 },
           "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
           "per": { "enum": ["applicant", "partner", "child", "person", "family"] },
+          "optional": { "description": "Only some people pay it, so it stays out of the total.", "type": "boolean" },
+          "source": { "$ref": "#/$defs/slug" }
+        }
+      }
+    },
+    "next": {
+      "description": "What the status can turn into later.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "source"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "label": { "$ref": "#/$defs/text" },
+          "after": { "$ref": "#/$defs/duration" },
           "source": { "$ref": "#/$defs/slug" }
         }
       }
